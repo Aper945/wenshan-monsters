@@ -1,0 +1,2109 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="文山怪獸大冒險：木柵老街區可玩原型。探索木柵國小、文山公民會館、集應廟、木柵市場與景美溪畔，答題或戰鬥收服原創怪獸。">
+<link rel="icon" href="data:,">
+<title>文山怪獸大冒險-木柵老街區原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e3f4e7; --bg2:#cdeeda; --panel:#fbfff8; --panel2:#eef9ef;
+  --ink:#173b2a; --muted:#4c6b5a; --line:#173b2a;
+  --green:#1d7a4f; --green2:#35a86b; --tea:#8fce62; --wood:#8a5a33; --wood2:#c98d54;
+  --blue:#2477a8; --river:#57b8d6; --red:#d9534f; --gold:#f2b33d; --pink:#ffb3ba;
+  --shadow:0 6px 0 rgba(23,59,42,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e241a; --bg2:#123024; --panel:#183528; --panel2:#1d4030;
+    --ink:#eafff1; --muted:#b9d8c4; --line:#0a1a12;
+    --green:#35a86b; --green2:#57c785; --shadow:0 6px 0 rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  font-size:18px; line-height:1.55;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(143,206,98,.35), transparent 34rem),
+    radial-gradient(circle at 92% 8%, rgba(87,184,214,.30), transparent 30rem),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button{font:inherit; cursor:pointer; min-height:44px}
+button:focus-visible,[tabindex]:focus-visible,textarea:focus-visible{outline:4px solid var(--gold); outline-offset:2px}
+.app{max-width:1220px; margin:0 auto; padding:14px 14px 34px}
+.topbar{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between}
+.brand{display:flex; align-items:center; gap:12px; min-width:0}
+.brand-badge{
+  width:54px;height:54px;flex:0 0 auto;border:3px solid var(--line);border-radius:14px;
+  background:linear-gradient(180deg,#bfe8a8 0 55%,#7a4b28 56% 100%);
+  box-shadow:var(--shadow); position:relative; overflow:hidden;
+}
+.brand-badge::before,.brand-badge::after{content:"";position:absolute;bottom:8px;width:8px;height:30px;background:#a06a3a;border:2px solid #5d3a1e;border-radius:4px 4px 0 0}
+.brand-badge::before{left:11px}.brand-badge::after{right:11px}
+.brand-badge span{position:absolute;left:7px;right:7px;bottom:24px;height:7px;background:#7a4b28;border:2px solid #5d3a1e;border-radius:4px;z-index:1}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:0;font-weight:900;letter-spacing:.02em}
+.subtitle{margin:2px 0 0;color:var(--muted);font-weight:700;font-size:16px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{
+  border:3px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);
+  padding:9px 16px;font-weight:900;box-shadow:0 4px 0 rgba(23,59,42,.35);
+  transition:transform .08s ease, box-shadow .08s ease, background .15s ease;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(23,59,42,.35)}
+.btn.primary{background:var(--green);color:#fff}
+.btn.gold{background:var(--gold);color:#3d2a05}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.danger{background:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
+.tab{
+  flex:1 1 160px;border:3px solid var(--line);border-radius:16px;padding:11px 14px;
+  background:var(--panel);color:var(--ink);font-weight:900;font-size:19px;box-shadow:var(--shadow);
+}
+.tab[aria-selected="true"]{background:var(--green);color:#fff}
+.hud{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:3px solid var(--line);
+  border-radius:999px;padding:6px 14px;font-weight:900;box-shadow:0 3px 0 rgba(23,59,42,.25)
+}
+.chip .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);display:inline-block}
+.chip.quest-chip{background:#fff3cf;color:#4a3205}
+@media (prefers-color-scheme: dark){.chip.quest-chip{background:#4a3a12;color:#ffe9a8}}
+.game-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.map-card{
+  background:#123d2a;border:4px solid var(--line);border-radius:22px;padding:12px;
+  box-shadow:0 10px 0 rgba(23,59,42,.25);
+}
+canvas#map{width:100%;height:auto;display:block;border-radius:14px;background:#79c98a}
+.controls-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:12px 4px 2px;color:#eafff1;
+}
+.dpad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:5px}
+.dpad button{
+  border:3px solid #0a1a12;border-radius:14px;background:#fbfff8;color:#173b2a;
+  font-size:24px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.4);touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.dpad button:active,.dpad button.pressed{background:var(--gold);transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.dpad .up{grid-column:2;grid-row:1}.dpad .left{grid-column:1;grid-row:2}
+.dpad .center{grid-column:2;grid-row:2;background:#35a86b;color:#fff;font-size:15px}
+.dpad .right{grid-column:3;grid-row:2}.dpad .down{grid-column:2;grid-row:3}
+.control-hint{flex:1 1 200px;text-align:center;font-weight:700;color:#cdeeda;font-size:16px}
+#investigateBtn{font-size:21px;padding:14px 22px;border-radius:18px;align-self:center}
+#investigateBtn.ready{animation:pulse 1s ease-in-out infinite;background:var(--gold);color:#3d2a05}
+@keyframes pulse{0%,100%{box-shadow:0 4px 0 rgba(23,59,42,.35)}50%{box-shadow:0 4px 0 rgba(23,59,42,.35),0 0 0 7px rgba(242,179,61,.45)}}
+.side{display:grid;gap:14px}
+.card{
+  background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow);
+}
+.card h2{margin:0 0 8px;font-size:22px;font-weight:900}
+.card p{margin:6px 0}
+.quest-title{font-size:21px;font-weight:900;color:var(--green)}
+@media (prefers-color-scheme: dark){.quest-title{color:var(--tea)}}
+.progress-track{height:20px;border:3px solid var(--line);border-radius:999px;background:var(--panel2);overflow:hidden;margin:10px 0 4px}
+.progress-fill{height:100%;width:0;background:repeating-linear-gradient(45deg,var(--green2) 0 14px,var(--green) 14px 28px);transition:width .4s ease}
+.landmark-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
+.landmark-list li{display:flex;gap:9px;align-items:center;font-weight:700}
+.landmark-list .mark{
+  width:28px;height:28px;flex:0 0 auto;border:3px solid var(--line);border-radius:9px;
+  display:grid;place-items:center;background:var(--panel2);font-size:16px;color:var(--gold);
+}
+.landmark-list li.done .mark{background:var(--green);color:#fff}
+.landmark-list li:not(.done){color:var(--muted)}
+.help-list{margin:6px 0 0;padding-left:22px}
+.help-list li{margin:4px 0}
+kbd{
+  background:var(--panel2);border:2px solid var(--line);border-bottom-width:4px;border-radius:7px;
+  padding:0 7px;font-family:inherit;font-weight:900;font-size:.92em;white-space:nowrap;
+}
+.section-head{margin:4px 0 14px}
+.section-head h2{font-size:clamp(26px,4vw,36px);margin:0;font-weight:900}
+.section-head p{margin:6px 0 0;color:var(--muted);font-weight:700;max-width:760px}
+.dex-summary{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:16px}
+.dex-summary .big{font-size:34px;font-weight:900;line-height:1}
+.dex-summary .progress-track{flex:1 1 240px;margin:0}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.monster-card,.char-card{
+  background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:8px;
+}
+.sprite-stage{
+  border:3px solid var(--line);border-radius:16px;min-height:222px;display:grid;place-items:center;
+  background:
+    radial-gradient(circle at 50% 88%, rgba(53,168,107,.35) 0 34%, transparent 35%),
+    linear-gradient(180deg,#bfeaff 0 62%,#9ede8f 63% 100%);
+  padding:10px;
+}
+.sprite-stage canvas{width:200px;max-width:100%;height:auto}
+.monster-card h3,.char-card h3{margin:2px 0 0;font-size:23px;font-weight:900}
+.tag{display:inline-block;align-self:flex-start;background:var(--panel2);border:2px solid var(--line);border-radius:999px;padding:2px 11px;font-weight:900;font-size:15px}
+.monster-card p,.char-card p{margin:0}
+.knowledge{background:var(--panel2);border:2px dashed var(--green);border-radius:14px;padding:10px 12px}
+.knowledge strong{color:var(--green)}
+@media (prefers-color-scheme: dark){.knowledge strong{color:var(--tea)}}
+.locked-note{color:var(--muted);font-weight:700}
+.palette{display:flex;gap:6px;align-items:center}
+.palette span{width:26px;height:26px;border-radius:8px;border:3px solid var(--line);display:inline-block}
+.char-card ul{margin:0;padding-left:20px}
+.char-card li{margin:3px 0}
+.overlay{
+  position:fixed;inset:0;z-index:50;background:rgba(10,32,22,.62);
+  display:grid;place-items:center;padding:14px;overflow-y:auto;
+}
+.modal{
+  width:min(680px,100%);max-height:calc(100dvh - 28px);overflow-y:auto;
+  background:var(--panel);color:var(--ink);border:4px solid var(--line);border-radius:24px;
+  box-shadow:0 12px 0 rgba(0,0,0,.35);padding:20px;
+}
+.modal.wide{width:min(820px,100%)}
+.modal h2{margin:0 0 10px;font-size:28px;font-weight:900;line-height:1.25}
+.dialogue-head{display:flex;gap:16px;align-items:center}
+.dialogue-sprite{
+  flex:0 0 auto;width:162px;height:162px;border:3px solid var(--line);border-radius:18px;
+  background:linear-gradient(180deg,#bfeaff 0 62%,#9ede8f 63% 100%);display:grid;place-items:center;
+}
+.dialogue-sprite canvas{width:150px;height:150px}
+.speaker{font-size:23px;font-weight:900;color:var(--green)}
+@media (prefers-color-scheme: dark){.speaker{color:var(--tea)}}
+.dialogue-text{font-size:21px;line-height:1.65;margin:14px 0 6px;min-height:3.3em}
+.dialogue-dots{display:flex;gap:6px;margin:8px 0 14px}
+.dialogue-dots span{width:13px;height:13px;border-radius:50%;border:2px solid var(--line);background:var(--panel2)}
+.dialogue-dots span.on{background:var(--gold)}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+.modal-actions .btn{font-size:19px;padding:11px 20px}
+.battle-scene{
+  position:relative;border:3px solid var(--line);border-radius:18px;overflow:hidden;min-height:368px;
+  background:
+    radial-gradient(circle at 82% 16%, #fff3b0 0 34px, transparent 35px),
+    linear-gradient(180deg,#aee3ff 0 55%,#8fd07e 56% 100%);
+}
+.battle-monster{position:absolute;right:5%;top:14px;text-align:center}
+.battle-monster canvas{width:min(200px,46vw);height:auto}
+.battle-partner{position:absolute;left:5%;bottom:8px;text-align:center}
+.battle-partner canvas{width:min(150px,30vw);height:auto}
+.battle-name{
+  display:inline-block;background:rgba(251,255,248,.94);color:#173b2a;border:3px solid #173b2a;
+  border-radius:999px;padding:2px 13px;font-weight:900;
+}
+.hp-wrap{width:min(240px,52vw);margin:6px auto 0;background:rgba(251,255,248,.94);border:3px solid #173b2a;border-radius:14px;padding:6px 10px;color:#173b2a;font-weight:900;font-size:15px}
+.hp-track{height:16px;border:2px solid #173b2a;border-radius:999px;overflow:hidden;background:#e5e5e5}
+.hp-fill{height:100%;background:#35a86b;transition:width .45s ease,background .3s ease}
+.tea-ball{
+  position:absolute;left:22%;bottom:110px;width:52px;height:52px;border-radius:50%;
+  border:4px solid #173b2a;background:linear-gradient(180deg,#57b8d6 0 46%,#173b2a 47% 54%,#fbfff8 55% 100%);
+  display:none;z-index:3;
+}
+.tea-ball::after{content:"";position:absolute;left:50%;top:50%;width:15px;height:15px;transform:translate(-50%,-50%);border-radius:50%;background:#f2b33d;border:3px solid #173b2a}
+.tea-ball.throw{display:block;animation:throwBall .75s ease-in-out forwards}
+@keyframes throwBall{
+  0%{transform:translate(0,0) rotate(0)}
+  55%{transform:translate(46vw,-120px) rotate(300deg)}
+  100%{transform:translate(52vw,-52px) rotate(420deg) scale(.82)}
+}
+@media (min-width:700px){
+  @keyframes throwBall{
+    0%{transform:translate(0,0) rotate(0)}
+    55%{transform:translate(330px,-130px) rotate(300deg)}
+    100%{transform:translate(390px,-56px) rotate(420deg) scale(.82)}
+  }
+}
+.shake{animation:shake .45s ease-in-out}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(5px)}}
+.bounce{animation:bounce .55s ease-in-out}
+@keyframes bounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-22px)}}
+.battle-msg{
+  font-size:20px;font-weight:700;background:var(--panel2);border:3px solid var(--line);
+  border-radius:16px;padding:12px 15px;margin:14px 0;min-height:3.2em;
+}
+.battle-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.battle-actions .btn{font-size:19px;padding:13px 10px}
+.question-box h3{font-size:23px;margin:4px 0 12px;line-height:1.45}
+.option-btn{
+  display:block;width:100%;text-align:left;margin:9px 0;border:3px solid var(--line);border-radius:15px;
+  background:var(--panel);color:var(--ink);padding:13px 16px;font-size:19px;font-weight:800;
+  box-shadow:0 4px 0 rgba(23,59,42,.3);
+}
+.option-btn.correct{background:#c9f2d4;color:#14532d;border-color:#14532d}
+.option-btn.wrong{background:#ffd6d3;color:#7a1f1a;border-color:#7a1f1a}
+.explain{background:#fff3cf;color:#4a3205;border:3px solid var(--gold);border-radius:15px;padding:12px 15px;font-size:18px;font-weight:700;margin-top:12px}
+.learn-list{margin:10px 0;padding-left:24px;font-size:19px}
+.learn-list li{margin:7px 0}
+textarea{
+  width:100%;min-height:110px;border:3px solid var(--line);border-radius:15px;padding:12px;
+  font:inherit;font-size:15px;background:var(--panel2);color:var(--ink);word-break:break-all;
+}
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,24px);z-index:80;max-width:min(92vw,560px);
+  background:#173b2a;color:#eafff1;border:3px solid #0a1a12;border-radius:16px;
+  padding:12px 18px;font-weight:900;font-size:18px;box-shadow:0 8px 0 rgba(0,0,0,.3);
+  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font-size:15px}
+@media (max-width:920px){
+  .game-grid{grid-template-columns:1fr}
+  .side{grid-template-columns:1fr}
+  .control-hint{order:3;flex-basis:100%}
+  #investigateBtn{flex:1}
+}
+@media (max-width:560px){
+  body{font-size:17px}
+  .app{padding:10px 10px 30px}
+  .brand-badge{width:46px;height:46px}
+  .tab{flex-basis:100px;font-size:17px;padding:10px 6px}
+  .map-card{padding:8px;border-radius:18px}
+  .dpad{grid-template-columns:50px 50px 50px;grid-template-rows:50px 50px 50px}
+  .dialogue-head{align-items:flex-start}
+  .dialogue-sprite{width:112px;height:112px}
+  .dialogue-sprite canvas{width:100px;height:100px}
+  .dialogue-text{font-size:19px}
+  .battle-actions{grid-template-columns:1fr 1fr}
+  .battle-actions .btn{font-size:17px;padding:12px 6px}
+  .battle-scene{min-height:348px}
+  .modal{padding:16px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true"><span></span></div>
+      <div>
+        <h1>木柵老街區大冒險</h1>
+        <p class="subtitle">文山小小調查員出發！認識家鄉，收服怪獸。</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="saveBtn" type="button">存檔碼</button>
+      <button class="btn" id="replayIntroBtn" type="button">重看開場</button>
+      <button class="btn" id="resetBtn" type="button">重新開始</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="遊戲頁面">
+    <button class="tab" role="tab" id="tab-game" aria-selected="true" data-view="game" type="button">冒險地圖</button>
+    <button class="tab" role="tab" id="tab-dex" aria-selected="false" data-view="dex" type="button">怪獸圖鑑</button>
+    <button class="tab" role="tab" id="tab-char" aria-selected="false" data-view="char" type="button">角色設定圖</button>
+  </nav>
+
+  <div class="hud" aria-label="冒險進度">
+    <span class="chip"><span class="dot" style="background:#c98d54"></span>木樁 <span id="hudStakes">0 / 3</span></span>
+    <span class="chip"><span class="dot" style="background:#35a86b"></span>已收服 <span id="hudCaught">0 / 5</span></span>
+    <span class="chip"><span class="dot" style="background:#57b8d6"></span>已調查地標 <span id="hudPlaces">0 / 5</span></span>
+    <span class="chip quest-chip">任務：<span id="hudQuest">修復木柵欄</span></span>
+  </div>
+
+  <main>
+    <section id="view-game" aria-labelledby="tab-game">
+      <div class="game-grid">
+        <div class="map-card">
+          <canvas id="map" width="1920" height="1280" aria-label="木柵老街區冒險地圖：木柵國小、文山公民會館、集應廟、木柵市場與景美溪畔"></canvas>
+          <div class="controls-bar">
+            <div class="dpad" aria-label="方向控制">
+              <button class="up" data-dir="up" type="button" aria-label="向上移動">▲</button>
+              <button class="left" data-dir="left" type="button" aria-label="向左移動">◀</button>
+              <button class="center" type="button" aria-hidden="true" tabindex="-1">茶</button>
+              <button class="right" data-dir="right" type="button" aria-label="向右移動">▶</button>
+              <button class="down" data-dir="down" type="button" aria-label="向下移動">▼</button>
+            </div>
+            <p class="control-hint" id="nearHint">走到地標旁邊，再按「調查」聽故事。</p>
+            <button class="btn gold" id="investigateBtn" type="button">調查</button>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="card">
+            <h2>主線任務</h2>
+            <p class="quest-title" id="questTitle">修復木柵欄</p>
+            <p id="questText">收集 3 根木樁，或收服柵欄獸，再回到景美溪畔找阿柵爺爺。</p>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="questBar"></div></div>
+            <p id="questProgressText" style="font-weight:900">木樁 0 / 3</p>
+            <p style="color:var(--muted);font-weight:700">木樁線索：公民會館旁的花園、老樹下、景美溪畔。</p>
+          </div>
+
+          <div class="card">
+            <h2>地標調查清單</h2>
+            <ul class="landmark-list" id="landmarkList"></ul>
+          </div>
+
+          <div class="card">
+            <h2>怎麼玩</h2>
+            <ul class="help-list">
+              <li>移動：<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 或 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>，手機用方向鈕。</li>
+              <li>調查：靠近地標後按 <kbd>E</kbd>、<kbd>空白鍵</kbd> 或「調查」鈕。</li>
+              <li>在高草叢和溪邊蘆葦走動，可能遇見怪獸。</li>
+              <li>收服方式：答對在地知識題，或戰鬥削弱後丟茶香球。</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h2>調查員小提醒</h2>
+            <p>到溪邊只觀察、不下水；看見野生動物不要抓。把垃圾帶走，家鄉會更漂亮。</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-dex" aria-labelledby="tab-dex" hidden>
+      <div class="section-head">
+        <h2>怪獸圖鑑</h2>
+        <p>收服怪獸後，牠的介紹和真實小知識就會打開。還沒遇見的怪獸，先看剪影和出沒地點猜猜看！</p>
+      </div>
+      <div class="dex-summary">
+        <div><div class="big" id="dexRate">0%</div><div style="font-weight:900;color:var(--muted)">收集率</div></div>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="dexBar"></div></div>
+        <div style="font-weight:900" id="dexCount">已收服 0 / 5 隻</div>
+        <button class="btn primary" type="button" data-goto="game">回到地圖冒險</button>
+      </div>
+      <div class="card-grid" id="dexGrid"></div>
+    </section>
+
+    <section id="view-char" aria-labelledby="tab-char" hidden>
+      <div class="section-head">
+        <h2>角色設定圖</h2>
+        <p>全部原創插畫角色：平滑曲線、剪影簡單、顏色清楚，放大投影也清晰，小朋友也能照著畫。主色是茶綠、木柵棕和景美溪藍。</p>
+      </div>
+      <div class="card-grid" id="charGrid"></div>
+    </section>
+  </main>
+
+  <footer>木柵老街區原型・地點與歷史小知識請配合實地走讀一起認識家鄉</footer>
+</div>
+
+<!-- Dialogue -->
+<div class="overlay" id="dialogueOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="speakerName">
+    <div class="dialogue-head">
+      <div class="dialogue-sprite"><canvas id="dialogueCanvas" width="300" height="300" aria-hidden="true"></canvas></div>
+      <div>
+        <div class="speaker" id="speakerName">阿柵爺爺</div>
+        <div id="dialoguePlace" style="font-weight:900;color:var(--muted)"></div>
+      </div>
+    </div>
+    <p class="dialogue-text" id="dialogueText" aria-live="polite"></p>
+    <div class="dialogue-dots" id="dialogueDots" aria-hidden="true"></div>
+    <div class="modal-actions">
+      <button class="btn" id="dialogueSkip" type="button">跳過</button>
+      <button class="btn primary" id="dialogueNext" type="button">下一句</button>
+    </div>
+  </div>
+</div>
+
+<!-- Battle -->
+<div class="overlay" id="battleOverlay" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="battleTitle">
+    <h2 id="battleTitle">遇見怪獸了！</h2>
+    <div class="battle-scene">
+      <div class="tea-ball" id="teaBall" aria-hidden="true"></div>
+      <div class="battle-monster">
+        <span class="battle-name" id="battleMonsterName">怪獸</span>
+        <div class="hp-wrap">體力
+          <div class="hp-track"><div class="hp-fill" id="hpFill" style="width:100%"></div></div>
+          <span id="hpText"></span>
+        </div>
+        <canvas id="battleMonsterCanvas" width="400" height="400" aria-hidden="true"></canvas>
+      </div>
+      <div class="battle-partner">
+        <canvas id="battlePartnerCanvas" width="300" height="300" aria-hidden="true"></canvas>
+        <br><span class="battle-name">夥伴・茶苞仔</span>
+      </div>
+    </div>
+    <p class="battle-msg" id="battleMsg" aria-live="polite"></p>
+
+    <div class="battle-actions" id="battleActions">
+      <button class="btn primary" id="actQuestion" type="button">答題收服</button>
+      <button class="btn gold" id="actAttack" type="button">茶香拍拍</button>
+      <button class="btn blue" id="actBall" type="button">丟茶香球</button>
+      <button class="btn" id="actRun" type="button">先離開</button>
+    </div>
+
+    <div class="question-box" id="questionBox" hidden>
+      <h3 id="questionText"></h3>
+      <div id="optionList"></div>
+      <div class="explain" id="explainBox" hidden></div>
+      <div class="modal-actions">
+        <button class="btn primary" id="questionContinue" type="button" hidden>繼續</button>
+      </div>
+    </div>
+
+    <div class="modal-actions" id="captureActions" hidden>
+      <button class="btn" id="captureDex" type="button">查看圖鑑</button>
+      <button class="btn primary" id="captureContinue" type="button">繼續冒險</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quest complete -->
+<div class="overlay" id="completeOverlay" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="completeTitle">
+    <h2 id="completeTitle">木柵欄修好了！</h2>
+    <p style="font-size:20px;font-weight:700">太棒了，文山小小調查員！你和阿柵爺爺、茶苞仔一起把景美溪畔的木柵欄修復完成。忘記霧散開了，老街的故事又清楚了。</p>
+    <h3 style="font-size:23px;margin:16px 0 4px">這次學到的重點</h3>
+    <ul class="learn-list">
+      <li>「木柵」地名來自清代墾民沿著景美溪築木柵欄，防禦和保護聚落。</li>
+      <li>木柵國小在 1905 年創校，前身是景尾公學校內湖分校，曾借集應廟上課。</li>
+      <li>文山公民會館原是 1927 年的校長宿舍，後院有復原的木柵欄。</li>
+      <li>集應廟、木柵市場和景美溪畔，都是認識木柵生活與歷史的好地方。</li>
+      <li>夥伴茶苞仔的靈感來自貓空茶芽；貓空以鐵觀音茶聞名。</li>
+    </ul>
+    <p id="completeStats" style="font-weight:900"></p>
+    <div class="modal-actions">
+      <button class="btn" id="completeDex" type="button">查看圖鑑</button>
+      <button class="btn primary" id="completeContinue" type="button">繼續探索老街</button>
+    </div>
+  </div>
+</div>
+
+<!-- Save code -->
+<div class="overlay" id="saveOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
+    <h2 id="saveTitle">存檔碼</h2>
+    <p>複製下面這串存檔碼保存起來；下次打開遊戲時，把存檔碼貼回來按「讀取存檔」，就能接著冒險。</p>
+    <label for="saveCode" style="font-weight:900">你的存檔碼</label>
+    <textarea id="saveCode" spellcheck="false"></textarea>
+    <div class="modal-actions">
+      <button class="btn" id="saveClose" type="button">關閉</button>
+      <button class="btn blue" id="saveLoad" type="button">讀取存檔</button>
+      <button class="btn primary" id="saveCopy" type="button">複製存檔碼</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset -->
+<div class="overlay" id="resetOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <h2 id="resetTitle">重新開始冒險？</h2>
+    <p>目前收集的木樁、怪獸和地標紀錄會清空，回到開場重新出發。</p>
+    <div class="modal-actions">
+      <button class="btn" id="resetCancel" type="button">先不要</button>
+      <button class="btn danger" id="resetConfirm" type="button">確定重新開始</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ Data ============ */
+var MONSTERS = [
+  {id:"fence", name:"柵欄獸", title:"木柵欄守護獸", habitat:"高草叢、景美溪畔", hp:90, move:"木樁靠靠",
+   desc:"身體由三根木樁和橫木組成，頭頂常長著小草。牠最喜歡站在聚落邊邊，確認大家都平安。",
+   knowledge:"「木柵」這個地名，來自清代墾民沿景美溪築起木柵欄防禦聚落。柵欄獸就是從這個故事誕生的。"},
+  {id:"lion", name:"廟口獅", title:"集應廟小守護者", habitat:"集應廟附近的草叢", hp:100, move:"石獅子吼",
+   desc:"石頭做的身體、捲捲的鬃毛，脖子上掛著小金鈴。牠在廟口站得很端正，其實很喜歡聽小朋友讀書的聲音。",
+   knowledge:"木柵國小的前身曾借集應廟上課。廟口的石獅子象徵守護，參觀廟宇時要保持安靜、尊重別人。"},
+  {id:"tree", name:"老樹爺", title:"老街遮蔭長者", habitat:"老街草叢、大樹旁", hp:110, move:"落葉旋風",
+   desc:"樹冠像一把大傘，鬍子是垂下來的氣根，頭上還住著小鳥。夏天站在牠旁邊，風會變得涼涼的。",
+   knowledge:"大樹能遮蔭、淨化空氣，也是小鳥和昆蟲的家。文山區綠意很多，珍惜老樹就是珍惜家鄉。"},
+  {id:"basket", name:"市場菜籃怪", title:"木柵市場小幫手", habitat:"木柵市場附近", hp:80, move:"蔬菜彈跳",
+   desc:"菜籃身體裡裝著高麗菜、紅蘿蔔和番茄，走起路來搖搖晃晃。牠記得市場裡每一攤的招呼聲。",
+   knowledge:"傳統市場是認識日常食物的好地方。買菜時認識蔬菜的季節，也要珍惜食物、不浪費。"},
+  {id:"turtle", name:"溪石龜", title:"景美溪石頭龜", habitat:"景美溪畔蘆葦邊", hp:95, move:"溪水泡泡",
+   desc:"背殼像溪邊的大石頭，還長著一點青苔。牠走得很慢，但對景美溪的水聲記得最清楚。",
+   knowledge:"景美溪流經木柵，是許多生物的家。在溪邊只觀察、不抓野生動物，也不把垃圾留在水邊。"}
+];
+var MONSTER_BY_ID = {};
+MONSTERS.forEach(function(m){ MONSTER_BY_ID[m.id]=m; });
+
+var LANDMARKS = [
+  {id:"school", name:"木柵國小", x:160, y:212, labelX:160, labelY:38,
+   lines:[
+     {who:"investigator", name:"文山小小調查員", text:"這裡是木柵國小！學校在 1905 年創校，已經陪伴木柵小朋友學習超過一百年了。"},
+     {who:"grandpa", name:"阿柵爺爺", text:"以前學校的前身是景尾公學校內湖分校，教室不夠用的時候，還曾經借集應廟上課呢。"},
+     {who:"chabao", name:"茶苞仔", text:"在廟裡上課？那下課鐘聲會不會跟廟口的鈴鐺一起響？好想聽聽看！"},
+     {who:"grandpa", name:"阿柵爺爺", text:"記住喔，學校和老街是一起長大的。認識學校的歷史，就是認識自己的家鄉。"}
+   ]},
+  {id:"hall", name:"文山公民會館", x:500, y:212, labelX:500, labelY:38,
+   lines:[
+     {who:"grandpa", name:"阿柵爺爺", text:"這棟木造老房子是文山公民會館，它原本是 1927 年的校長宿舍。"},
+     {who:"investigator", name:"文山小小調查員", text:"校長以前住在這裡，現在變成大家辦活動、認識文山故事的地方。"},
+     {who:"chabao", name:"茶苞仔", text:"快看後院！那裡有復原的木柵欄，跟阿柵爺爺長得好像親戚！"},
+     {who:"grandpa", name:"阿柵爺爺", text:"沒錯。站在那排木柵欄前面，就能想像以前的人怎麼保護聚落，也能明白「木柵」地名的由來。"}
+   ]},
+  {id:"temple", name:"集應廟", x:800, y:212, labelX:800, labelY:38,
+   lines:[
+     {who:"grandpa", name:"阿柵爺爺", text:"集應廟是木柵老街重要的信仰中心，陪伴居民生活了很久很久。"},
+     {who:"investigator", name:"文山小小調查員", text:"木柵國小的前身曾經借集應廟上課，所以廟和學校之間有一段特別的緣分。"},
+     {who:"chabao", name:"茶苞仔", text:"廟口獅站得好端正，好像在說：小朋友，讀書要專心喔！"},
+     {who:"grandpa", name:"阿柵爺爺", text:"來參觀時放輕腳步、保持安靜，尊重正在拜拜的人，這也是調查員的禮貌。"}
+   ]},
+  {id:"market", name:"木柵市場", x:150, y:492, labelX:150, labelY:348,
+   lines:[
+     {who:"chabao", name:"茶苞仔", text:"哇，木柵市場好熱鬧！蔬菜、水果、早餐的香味全部飄過來了。"},
+     {who:"grandpa", name:"阿柵爺爺", text:"市場是老街的心臟。每天清晨，攤販和居民在這裡打招呼，交換一天的生活消息。"},
+     {who:"investigator", name:"文山小小調查員", text:"市場菜籃怪就是從這裡誕生的。認識食物從哪裡來，才會更珍惜每一餐。"},
+     {who:"grandpa", name:"阿柵爺爺", text:"跟著家人買菜時，可以觀察不同季節的蔬菜，這也是最生活化的家鄉調查。"}
+   ]},
+  {id:"river", name:"景美溪畔", x:770, y:532, labelX:770, labelY:548,
+   lines:[
+     {who:"grandpa", name:"阿柵爺爺", text:"這條溪叫做景美溪。清代墾民沿著溪邊築起木柵欄，防禦並保護自己的聚落。"},
+     {who:"investigator", name:"文山小小調查員", text:"原來「木柵」這個地名，就是從那一排木柵欄來的！"},
+     {who:"chabao", name:"茶苞仔", text:"溪石龜最喜歡躲在蘆葦邊聽水聲。我們只看、不抓，牠才會安心住在這裡。"},
+     {who:"grandpa", name:"阿柵爺爺", text:"記住，溪邊不下水、不亂丟垃圾。保護景美溪，就是保護木柵的故事。"}
+   ]}
+];
+
+var QUESTIONS = [
+  {q:"「木柵」這個地名是怎麼來的？", options:["清代墾民沿景美溪築木柵欄保護聚落","山上有一座木頭做的城堡","以前這裡專門賣木頭柵欄玩具","溪邊長滿了像柵欄的竹子"], a:0,
+   why:"清代墾民沿著景美溪築木柵欄防禦聚落，「木柵」地名就是這樣來的。"},
+  {q:"木柵國小是在哪一年創校的？", options:["1905 年","1950 年","2000 年","1820 年"], a:0,
+   why:"木柵國小在 1905 年創校，已經超過一百年了。"},
+  {q:"木柵國小的前身曾經借哪裡上課？", options:["集應廟","木柵市場","貓空纜車站","動物園"], a:0,
+   why:"木柵國小前身是景尾公學校內湖分校，曾借集應廟上課。"},
+  {q:"文山公民會館原本是什麼建築？", options:["1927 年的校長宿舍","古代的城門","火車站","茶工廠"], a:0,
+   why:"文山公民會館原是 1927 年的校長宿舍，現在是社區活動與認識文山的地方。"},
+  {q:"文山公民會館後院復原了什麼，讓人看見地名的由來？", options:["木柵欄","石橋","水車","燈塔"], a:0,
+   why:"公民會館後院有復原的木柵欄，站在前面就能想像以前聚落的樣子。"},
+  {q:"流經木柵老街旁邊的溪叫什麼名字？", options:["景美溪","淡水河","基隆河","新店溪"], a:0,
+   why:"景美溪流經木柵，清代墾民就是沿著這條溪築木柵欄。"},
+  {q:"木柵和貓空都在台北市的哪一區？", options:["文山區","大安區","士林區","內湖區"], a:0,
+   why:"木柵、景美和貓空都在文山區，是我們的家鄉範圍。"},
+  {q:"貓空最有名的茶是什麼？", options:["鐵觀音","珍珠奶茶","檸檬紅茶","冬瓜茶"], a:0,
+   why:"貓空以鐵觀音茶聞名，茶苞仔的靈感就來自貓空的茶芽。"},
+  {q:"在木柵市場最適合觀察什麼？", options:["日常食物和居民生活","海底動物","飛機起降","雪景"], a:0,
+   why:"傳統市場能看見日常食物、季節蔬菜和居民的生活樣貌。"},
+  {q:"參觀集應廟時，調查員應該怎麼做？", options:["放輕腳步、保持安靜、尊重別人","大聲奔跑玩耍","爬到廟口獅身上","把供品拿走"], a:0,
+   why:"廟宇是信仰場所，參觀時保持安靜、尊重別人最有禮貌。"},
+  {q:"老樹對社區有什麼好處？", options:["遮蔭、淨化空氣，也是小動物的家","擋住所有陽光","讓街道變髒","沒有任何用處"], a:0,
+   why:"大樹能遮蔭、淨化空氣，也是小鳥和昆蟲的家。"},
+  {q:"到景美溪畔調查時，哪一個做法正確？", options:["只觀察、不下水、不亂丟垃圾","跳進溪裡游泳","抓溪邊的動物回家","把垃圾丟進水裡"], a:0,
+   why:"溪邊要只觀察、不下水、不亂丟垃圾，保護自己也保護生態。"}
+];
+
+var CHARACTERS = [
+  {id:"investigator", name:"文山小小調查員", role:"主角・玩家化身", palette:["#1d7a4f","#2477a8","#f2b33d","#8a5a33"],
+   desc:"背著調查背包、拿著文山調查筆記本的小學生。茶香球和筆記本是他的標誌道具。",
+   points:["綠色調查帽上有小葉子徽章","藍綠色外套配木柵棕背包","之後可開放換髮型、膚色與校服配色"]},
+  {id:"grandpa", name:"阿柵爺爺", role:"引導角色・木柵欄守護者", palette:["#c98d54","#8a5a33","#57a84f","#ffffff"],
+   desc:"由老木柵欄化成的守護者，頭上長著小草，鬍子像垂下來的藤。負責講地名由來和老街故事。",
+   points:["木頭身體看得出木紋和橫木","白色長鬍子加慈祥笑容","拄著木杖，腳像樹根一樣穩"]},
+  {id:"chabao", name:"茶苞仔", role:"夥伴・貓空茶芽怪獸", palette:["#57a84f","#a8dd8a","#fff3cf","#ffb3ba"],
+   desc:"從貓空茶園跑下來的小茶芽，圓滾滾、好奇心旺盛。負責提示、吐槽和陪調查員戰鬥。",
+   points:["頭頂兩片嫩葉是招牌","奶油色肚子像茶湯","未來可進化成鐵觀音王"]},
+  {id:"fence", name:"柵欄獸", role:"怪獸・木柵地名象徵", palette:["#c98d54","#8a5a33","#57a84f","#173b2a"],
+   desc:"三根木樁組成的守護獸，是整個木柵老街區最具代表性的怪獸。",
+   points:["尖尖的木樁頭和橫木身體","頭頂小草顯示年代久遠","收服牠也能完成修復任務"]},
+  {id:"lion", name:"廟口獅", role:"怪獸・集應廟守護者", palette:["#7d94a6","#d9534f","#f2b33d","#fbfff8"],
+   desc:"石獅子模樣的怪獸，威風但心地善良，喜歡聽小朋友讀書。",
+   points:["捲捲鬃毛和石頭身體","脖子上的金鈴是亮點","表情嚴肅但眼睛圓圓的"]},
+  {id:"tree", name:"老樹爺", role:"怪獸・老街遮蔭長者", palette:["#2e7d46","#57a84f","#8a5a33","#f2994a"],
+   desc:"樹冠像大傘的老樹怪獸，頭上有鳥巢，走到哪裡都帶來涼風。",
+   points:["大樹冠加果實和鳥巢","樹幹臉和氣根鬍子","樹枝手臂像在招手"]},
+  {id:"basket", name:"市場菜籃怪", role:"怪獸・木柵市場小幫手", palette:["#d9a45b","#57a84f","#f2994a","#d9534f"],
+   desc:"裝滿蔬菜的菜籃怪獸，搖搖晃晃地在市場裡幫忙，記得每一攤的招呼聲。",
+   points:["高麗菜、紅蘿蔔、番茄探出頭","菜籃編織紋路清楚","小腳走路一搖一擺"]},
+  {id:"turtle", name:"溪石龜", role:"怪獸・景美溪石頭龜", palette:["#7d94a6","#57a84f","#57b8d6","#fbfff8"],
+   desc:"背殼像溪石的烏龜怪獸，動作慢但記憶力最好，記得景美溪每一種水聲。",
+   points:["石頭背殼長著青苔","綠色頭和粉紅臉頰","身邊常有小水滴"] }
+];
+
+var OPENING = [
+  {who:"grandpa", name:"阿柵爺爺", place:"景美溪畔", text:"小小調查員，你來得正好！景美溪畔的木柵欄破了一個大洞，老街的怪獸也都躲起來了。"},
+  {who:"chabao", name:"茶苞仔", place:"夥伴登場", text:"我是茶苞仔，從貓空茶園跑下來的茶芽怪獸！我會陪你一起調查、一起收服怪獸。"},
+  {who:"grandpa", name:"阿柵爺爺", place:"主線任務", text:"想修好木柵欄，有兩個方法：收集 3 根木樁，或是收服柵欄獸。木樁藏在公民會館旁、老樹下和溪畔。"},
+  {who:"investigator", name:"文山小小調查員", place:"出發準備", text:"我會先去調查木柵國小、公民會館、集應廟、木柵市場和景美溪畔，把家鄉的故事找回來！"},
+  {who:"chabao", name:"茶苞仔", place:"小提醒", text:"在高草叢和蘆葦邊走動可能遇見怪獸。答對知識題就能收服，也可以戰鬥削弱後丟茶香球。走吧！"}
+];
+
+/* ============ State ============ */
+var state = freshState();
+function freshState(){
+  return { captured:{}, visited:{}, stakes:{}, repaired:false, seenOpening:false,
+           player:{x:480,y:330}, facing:1 };
+}
+var partner = {x:430,y:355};
+var keys = {};
+var currentView = "game";
+var encounterCooldownUntil = 0;
+var lastTileKey = "";
+var grassDistance = 0;
+var firstBattleDone = false;
+var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function $(id){ return document.getElementById(id); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function dist(ax,ay,bx,by){ var dx=ax-bx, dy=ay-by; return Math.sqrt(dx*dx+dy*dy); }
+function stakeCount(){ return Object.keys(state.stakes).length; }
+function caughtCount(){ return Object.keys(state.captured).length; }
+function visitedCount(){ return Object.keys(state.visited).length; }
+function canRepair(){ return stakeCount()>=3 || !!state.captured.fence; }
+
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+
+/* ============ Smooth vector-style character art (all original, drawn in code) ============
+   Each character is illustrated with smooth bezier curves, ellipses and
+   gradients in a 200x200 design space, rendered onto a 400x400 canvas so
+   edges stay clean and anti-aliased at every size: large in the dex /
+   character sheets / dialogue / battle, small on the game map, and sharp
+   when projected. No pixel grid, no mosaic. */
+var SPRITE_SIZE = 400; /* render resolution; design space is 200x200 */
+var spriteCache = {};
+var OUTLINE = "#173b2a";
+
+function makePainter(ctx){
+  var P = { ctx: ctx };
+  function style(fill, sw){
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = OUTLINE;
+    ctx.lineWidth = (sw === undefined ? 4.5 : sw);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+  }
+  P.grad = function(y0, y1, c0, c1){
+    var g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, c0); g.addColorStop(1, c1);
+    return g;
+  };
+  P.ell = function(x, y, rx, ry, fill, sw){
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    style(fill, sw); ctx.fill(); if (sw !== 0) ctx.stroke();
+  };
+  P.circ = function(x, y, r, fill, sw){ P.ell(x, y, r, r, fill, sw); };
+  P.rr = function(x, y, w, h, r, fill, sw){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    style(fill, sw); ctx.fill(); if (sw !== 0) ctx.stroke();
+  };
+  /* freeform smooth shape: fn(ctx) builds the path */
+  P.shape = function(fn, fill, sw){
+    ctx.beginPath(); fn(ctx); ctx.closePath();
+    style(fill, sw); ctx.fill(); if (sw !== 0) ctx.stroke();
+  };
+  P.line = function(x1, y1, x2, y2, color, w){
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.stroke();
+  };
+  P.qline = function(x1, y1, cx, cy, x2, y2, color, w){
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cx, cy, x2, y2);
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.stroke();
+  };
+  /* thick limb with a dark outline underneath */
+  P.limb = function(x1, y1, x2, y2, w, color){
+    P.line(x1, y1, x2, y2, OUTLINE, w + 7);
+    P.line(x1, y1, x2, y2, color, w);
+  };
+  P.qlimb = function(x1, y1, cx, cy, x2, y2, w, color){
+    P.qline(x1, y1, cx, cy, x2, y2, OUTLINE, w + 7);
+    P.qline(x1, y1, cx, cy, x2, y2, color, w);
+  };
+  /* pointed leaf extending from (x,y) at angle (radians) */
+  P.leaf = function(x, y, len, wid, angle, fill){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * 0.45, -wid, len, 0);
+    ctx.quadraticCurveTo(len * 0.45, wid, 0, 0);
+    ctx.closePath();
+    style(fill, 3.5); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(3, 0); ctx.lineTo(len * 0.85, 0);
+    ctx.strokeStyle = "rgba(23,59,42,.45)"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.restore();
+  };
+  P.grass = function(x, y, h, color){
+    P.leaf(x, y, h, h * 0.30, -Math.PI / 2 - 0.45, color);
+    P.leaf(x + 4, y, h * 1.15, h * 0.30, -Math.PI / 2, color);
+    P.leaf(x + 8, y, h * 0.9, h * 0.30, -Math.PI / 2 + 0.45, color);
+  };
+  /* big glossy eye with sparkle highlights */
+  P.eye = function(x, y, rx, ry){
+    P.ell(x, y, rx, ry, "#ffffff", 3.5);
+    P.ell(x, y + ry * 0.08, rx * 0.78, ry * 0.82, "#1c2b22", 0);
+    P.circ(x - rx * 0.28, y - ry * 0.34, rx * 0.34, "#ffffff", 0);
+    P.circ(x + rx * 0.30, y + ry * 0.36, rx * 0.18, "#ffffff", 0);
+    /* tiny plus sparkle */
+    var sx = x + rx * 0.34, sy = y - ry * 0.05, s = rx * 0.30;
+    P.line(sx - s, sy, sx + s, sy, "#ffffff", 2.4);
+    P.line(sx, sy - s, sx, sy + s, "#ffffff", 2.4);
+  };
+  P.cheek = function(x, y){
+    ctx.save(); ctx.globalAlpha = 0.75;
+    P.ell(x, y, 9, 6, "#ffb3ba", 0);
+    ctx.restore();
+  };
+  P.smile = function(x, y, w, color){
+    ctx.beginPath();
+    ctx.arc(x, y - w * 0.55, w * 0.62, Math.PI * 0.22, Math.PI * 0.78);
+    ctx.strokeStyle = color || "#7a3a2a"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.stroke();
+  };
+  P.openSmile = function(x, y, w, h){
+    P.shape(function(c){
+      c.moveTo(x - w / 2, y);
+      c.quadraticCurveTo(x, y + h * 1.7, x + w / 2, y);
+      c.quadraticCurveTo(x, y + h * 0.35, x - w / 2, y);
+    }, "#7a3a2a", 3.5);
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(x, y + h * 0.72, w * 0.26, h * 0.30, 0, 0, Math.PI * 2);
+    ctx.clip();
+    P.ell(x, y + h * 0.78, w * 0.28, h * 0.34, "#ff8fa3", 0);
+    ctx.restore();
+  };
+  P.flower = function(x, y, r, petal){
+    for (var i = 0; i < 5; i++){
+      var a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+      P.circ(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.78, petal, 2.5);
+    }
+    P.circ(x, y, r * 0.62, "#f2b33d", 2.5);
+  };
+  /* wooden plank with a pointed top */
+  P.plank = function(x, y, w, h, fill){
+    P.shape(function(c){
+      c.moveTo(x, y + h);
+      c.lineTo(x, y + w * 0.55);
+      c.quadraticCurveTo(x + w * 0.12, y + w * 0.10, x + w / 2, y);
+      c.quadraticCurveTo(x + w * 0.88, y + w * 0.10, x + w, y + w * 0.55);
+      c.lineTo(x + w, y + h);
+      c.quadraticCurveTo(x + w / 2, y + h + 6, x, y + h);
+    }, fill, 4.5);
+  };
+  P.grain = function(x, y0, y1, color){
+    P.qline(x, y0, x + 5, (y0 + y1) / 2, x, y1, color, 3);
+  };
+  P.drop = function(x, y, s, fill){
+    P.shape(function(c){
+      c.moveTo(x, y - s);
+      c.quadraticCurveTo(x + s * 0.85, y + s * 0.25, x + s * 0.62, y + s * 0.72);
+      c.quadraticCurveTo(x, y + s * 1.15, x - s * 0.62, y + s * 0.72);
+      c.quadraticCurveTo(x - s * 0.85, y + s * 0.25, x, y - s);
+    }, fill, 3);
+    P.circ(x - s * 0.25, y + s * 0.35, s * 0.18, "#ffffff", 0);
+  };
+  return P;
+}
+
+function drawCharacter(ctx, id){
+  var P = makePainter(ctx);
+  var wood = P.grad(30, 185, "#d9a45b", "#a06a3a");
+  var woodDark = P.grad(30, 185, "#b57a45", "#7a4b28");
+  var leafGreen = P.grad(20, 185, "#8fce62", "#3f9142");
+  var skin = P.grad(20, 120, "#ffd9ae", "#f6c79b");
+
+  if (id === "investigator"){
+    /* backpack */
+    P.rr(36, 94, 128, 80, 28, woodDark);
+    P.rr(28, 120, 28, 42, 12, "#8a5a33");
+    P.rr(144, 120, 28, 42, 12, "#8a5a33");
+    /* legs + shoes */
+    P.rr(70, 152, 22, 24, 9, skin);
+    P.rr(108, 152, 22, 24, 9, skin);
+    P.rr(56, 170, 42, 17, 8, "#d9534f");
+    P.rr(102, 170, 42, 17, 8, "#d9534f");
+    P.line(58, 182, 96, 182, "#fbfff8", 4);
+    P.line(104, 182, 142, 182, "#fbfff8", 4);
+    /* shorts */
+    P.rr(60, 134, 80, 32, 12, "#2b4a7a");
+    P.line(100, 140, 100, 162, "#1d3557", 4);
+    /* torso: blue jacket, cream shirt */
+    P.rr(54, 90, 92, 60, 22, P.grad(90, 150, "#2f8ac2", "#1d6391"));
+    P.shape(function(c){
+      c.moveTo(86, 94); c.lineTo(114, 94); c.lineTo(108, 148); c.lineTo(92, 148);
+    }, "#fbfff8", 3.5);
+    /* green scarf */
+    P.ell(100, 94, 32, 13, "#1d7a4f");
+    P.shape(function(c){
+      c.moveTo(116, 100); c.lineTo(132, 104); c.lineTo(126, 128); c.lineTo(112, 118);
+    }, "#35a86b", 3.5);
+    /* tea-ball badge */
+    P.circ(72, 120, 13, "#57b8d6");
+    P.line(60, 120, 84, 120, OUTLINE, 4);
+    P.circ(72, 120, 5, "#f2b33d", 2.5);
+    P.circ(67, 113, 3, "#ffffff", 0);
+    /* arms */
+    P.limb(60, 104, 40, 140, 20, "#1d6391");
+    P.circ(39, 145, 11, skin);
+    P.limb(140, 104, 156, 130, 20, "#1d6391");
+    /* notebook in the right hand */
+    ctx.save(); ctx.translate(162, 140); ctx.rotate(-0.14);
+    P.rr(-17, -26, 36, 50, 6, "#fff3cf");
+    P.rr(-17, -26, 8, 50, 4, "#c98d54", 3);
+    P.line(-2, -12, 13, -12, "#b57a45", 3.5);
+    P.line(-2, -2, 13, -2, "#b57a45", 3.5);
+    P.line(-2, 8, 9, 8, "#b57a45", 3.5);
+    P.leaf(2, 20, 13, 5, -0.7, "#57a84f");
+    ctx.restore();
+    P.circ(152, 136, 10, skin);
+    /* hair behind face */
+    P.rr(52, 36, 18, 58, 9, "#4a2f1d");
+    P.rr(130, 36, 18, 58, 9, "#4a2f1d");
+    /* ears + face */
+    P.circ(57, 68, 10, skin);
+    P.circ(143, 68, 10, skin);
+    P.ell(100, 66, 45, 43, skin);
+    /* fringe */
+    P.shape(function(c){
+      c.moveTo(58, 52);
+      c.quadraticCurveTo(72, 36, 86, 50);
+      c.quadraticCurveTo(100, 36, 114, 50);
+      c.quadraticCurveTo(128, 36, 142, 52);
+      c.quadraticCurveTo(100, 34, 58, 52);
+    }, "#4a2f1d", 3.5);
+    /* cap with leaf badge */
+    P.shape(function(c){
+      c.moveTo(56, 46);
+      c.quadraticCurveTo(62, 8, 100, 8);
+      c.quadraticCurveTo(138, 8, 144, 46);
+      c.quadraticCurveTo(100, 34, 56, 46);
+    }, P.grad(8, 46, "#35a86b", "#1d7a4f"));
+    P.ell(100, 47, 58, 13, "#145c3a");
+    P.leaf(120, 20, 27, 10, -0.55, "#8fce62");
+    /* face features */
+    P.qline(72, 62, 82, 57, 92, 62, "#4a2f1d", 4.5);
+    P.qline(108, 62, 118, 57, 128, 62, "#4a2f1d", 4.5);
+    P.eye(82, 72, 9.5, 13);
+    P.eye(118, 72, 9.5, 13);
+    P.qline(100, 80, 104, 85, 99, 88, "#e0a878", 3.5);
+    P.smile(100, 94, 17);
+    P.cheek(67, 86);
+    P.cheek(133, 86);
+
+  } else if (id === "grandpa"){
+    /* side fence posts + crossbars */
+    P.plank(20, 54, 32, 118, woodDark);
+    P.plank(148, 54, 32, 118, woodDark);
+    P.grain(32, 86, 156, "rgba(93,58,30,.55)");
+    P.grain(164, 86, 156, "rgba(93,58,30,.55)");
+    P.rr(12, 94, 54, 17, 8, "#7a4b28");
+    P.rr(134, 94, 54, 17, 8, "#7a4b28");
+    P.rr(12, 142, 54, 16, 8, "#7a4b28");
+    P.rr(134, 142, 54, 16, 8, "#7a4b28");
+    /* cane (behind hand, in front of post) */
+    P.line(170, 96, 176, 180, OUTLINE, 15);
+    P.line(170, 96, 176, 180, "#7a4b28", 8);
+    P.circ(169, 90, 11, "#8a5a33");
+    P.leaf(169, 82, 24, 9, -0.9, "#57a84f");
+    /* root feet */
+    P.ell(70, 181, 26, 11, "#7a4b28");
+    P.ell(130, 181, 26, 11, "#7a4b28");
+    /* central wooden body */
+    P.shape(function(c){
+      c.moveTo(58, 176);
+      c.lineTo(58, 62);
+      c.quadraticCurveTo(58, 34, 100, 34);
+      c.quadraticCurveTo(142, 34, 142, 62);
+      c.lineTo(142, 176);
+      c.quadraticCurveTo(100, 186, 58, 176);
+    }, wood);
+    P.grain(68, 120, 168, "rgba(122,75,40,.5)");
+    P.grain(133, 120, 168, "rgba(122,75,40,.5)");
+    /* grass hair + flower */
+    P.grass(72, 40, 26, "#57a84f");
+    P.grass(94, 34, 30, "#35a86b");
+    P.grass(114, 38, 24, "#8fce62");
+    P.flower(126, 34, 7, "#ffb3ba");
+    /* face */
+    P.ell(100, 84, 35, 37, P.grad(50, 120, "#f6d3a0", "#eec08a"));
+    /* bushy white brows */
+    P.qline(72, 74, 84, 66, 95, 73, OUTLINE, 14);
+    P.qline(72, 74, 84, 66, 95, 73, "#ffffff", 9);
+    P.qline(105, 73, 116, 66, 128, 74, OUTLINE, 14);
+    P.qline(105, 73, 116, 66, 128, 74, "#ffffff", 9);
+    P.eye(85, 86, 8.5, 11.5);
+    P.eye(115, 86, 8.5, 11.5);
+    P.ell(100, 98, 9, 11, "#e0a05f");
+    P.cheek(71, 98);
+    P.cheek(129, 98);
+    /* long wavy beard */
+    P.shape(function(c){
+      c.moveTo(68, 106);
+      c.quadraticCurveTo(64, 132, 76, 142);
+      c.quadraticCurveTo(74, 158, 88, 162);
+      c.quadraticCurveTo(92, 176, 100, 178);
+      c.quadraticCurveTo(108, 176, 112, 162);
+      c.quadraticCurveTo(126, 158, 124, 142);
+      c.quadraticCurveTo(136, 132, 132, 106);
+      c.quadraticCurveTo(116, 120, 100, 120);
+      c.quadraticCurveTo(84, 120, 68, 106);
+    }, P.grad(106, 178, "#ffffff", "#e8e8e8"));
+    P.qline(84, 126, 82, 146, 88, 160, "#cfd8dc", 3.5);
+    P.qline(100, 130, 100, 152, 100, 170, "#cfd8dc", 3.5);
+    P.qline(116, 126, 118, 146, 112, 160, "#cfd8dc", 3.5);
+    /* moustache + smile over beard top */
+    P.ell(85, 110, 17, 9, "#ffffff");
+    P.ell(115, 110, 17, 9, "#ffffff");
+    P.smile(100, 116, 13);
+    /* arms */
+    P.limb(62, 118, 40, 148, 19, "#b57a45");
+    P.circ(39, 152, 11, "#c98d54");
+    P.limb(138, 118, 160, 140, 19, "#b57a45");
+    P.circ(164, 144, 11, "#c98d54");
+
+  } else if (id === "chabao"){
+    /* stubby feet */
+    P.ell(70, 181, 25, 12, "#2e7d46");
+    P.ell(130, 181, 25, 12, "#2e7d46");
+    P.line(62, 176, 62, 185, "#1d5c30", 3.5);
+    P.line(122, 176, 122, 185, "#1d5c30", 3.5);
+    /* round tea-bud body */
+    P.shape(function(c){
+      c.moveTo(100, 36);
+      c.bezierCurveTo(140, 36, 163, 76, 163, 117);
+      c.bezierCurveTo(163, 157, 136, 182, 100, 182);
+      c.bezierCurveTo(64, 182, 37, 157, 37, 117);
+      c.bezierCurveTo(37, 76, 60, 36, 100, 36);
+    }, P.grad(36, 182, "#a8dd6e", "#4da33f"));
+    /* soft highlight + cream belly */
+    ctx.save(); ctx.globalAlpha = 0.35;
+    P.ell(64, 78, 13, 26, "#ffffff", 0);
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = 0.9;
+    P.ell(100, 152, 35, 27, "#fff3cf", 0);
+    ctx.restore();
+    /* tea sprout: two leaves + centre bud */
+    P.line(100, 40, 100, 22, "#2e7d46", 7);
+    P.leaf(100, 24, 48, 18, -2.62, "#57a84f");
+    P.leaf(100, 24, 48, 18, -0.52, "#6fbf4a");
+    P.leaf(100, 22, 27, 10, -Math.PI / 2, "#8fce62");
+    /* huge glossy eyes */
+    P.eye(73, 99, 15, 21);
+    P.eye(127, 99, 15, 21);
+    P.smile(100, 124, 13);
+    P.cheek(50, 121);
+    P.cheek(150, 121);
+    /* little teapot held in front */
+    P.shape(function(c){ /* spout */
+      c.moveTo(76, 142);
+      c.quadraticCurveTo(56, 136, 52, 124);
+      c.quadraticCurveTo(66, 122, 78, 132);
+    }, "#8a5a33");
+    ctx.beginPath(); /* handle */
+    ctx.arc(128, 148, 15, -Math.PI * 0.45, Math.PI * 0.55);
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 13; ctx.lineCap = "round"; ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(128, 148, 15, -Math.PI * 0.45, Math.PI * 0.55);
+    ctx.strokeStyle = "#8a5a33"; ctx.lineWidth = 7; ctx.stroke();
+    P.ell(100, 152, 31, 23, P.grad(130, 175, "#c98d54", "#8a5a33"));
+    P.ell(100, 133, 17, 8, "#7a4b28");
+    P.circ(100, 127, 6.5, "#f2b33d", 3);
+    ctx.save(); ctx.globalAlpha = 0.4;
+    P.ell(86, 146, 8, 12, "#ffffff", 0);
+    ctx.restore();
+    /* arms hugging the teapot */
+    P.qlimb(46, 130, 56, 150, 76, 154, 17, "#3f9142");
+    P.qlimb(154, 130, 144, 150, 124, 154, 17, "#3f9142");
+    P.ell(78, 154, 11, 9, "#57a84f");
+    P.ell(122, 154, 11, 9, "#57a84f");
+
+  } else if (id === "fence"){
+    /* arms behind crossbars */
+    P.limb(30, 130, 15, 156, 18, "#8a5a33");
+    P.limb(170, 130, 185, 156, 18, "#8a5a33");
+    /* feet */
+    P.ell(64, 182, 25, 11, "#7a4b28");
+    P.ell(136, 182, 25, 11, "#7a4b28");
+    /* three pointed planks */
+    P.plank(22, 46, 38, 128, woodDark);
+    P.plank(140, 46, 38, 128, woodDark);
+    P.plank(68, 26, 64, 150, wood);
+    P.grain(36, 84, 140, "rgba(93,58,30,.5)");
+    P.grain(160, 84, 140, "rgba(93,58,30,.5)");
+    P.grain(80, 118, 160, "rgba(122,75,40,.45)");
+    P.grain(122, 118, 160, "rgba(122,75,40,.45)");
+    /* grass tufts on plank tops */
+    P.grass(28, 52, 22, "#57a84f");
+    P.grass(152, 52, 22, "#8fce62");
+    P.grass(92, 30, 20, "#57a84f");
+    /* crossbars with golden nails */
+    P.rr(12, 124, 176, 19, 9, "#7a4b28");
+    P.rr(12, 152, 176, 17, 8, "#7a4b28");
+    [41, 100, 159].forEach(function(x){
+      P.circ(x, 133, 5, "#f2b33d", 2.5);
+      P.circ(x, 160, 4.5, "#f2b33d", 2.5);
+    });
+    /* fists over the crossbar ends */
+    P.circ(15, 162, 13, "#a06a3a");
+    P.circ(185, 162, 13, "#a06a3a");
+    /* determined face on the centre plank */
+    P.qline(76, 66, 88, 60, 96, 67, "#5d3a1e", 6);
+    P.qline(104, 67, 112, 60, 124, 66, "#5d3a1e", 6);
+    P.eye(87, 80, 9.5, 13.5);
+    P.eye(113, 80, 9.5, 13.5);
+    P.ell(100, 94, 7.5, 8.5, "#a06a3a");
+    P.cheek(74, 96);
+    P.cheek(126, 96);
+    P.openSmile(100, 104, 28, 13);
+    P.rr(90, 103, 20, 7, 3, "#ffffff", 2.5); /* teeth */
+
+  } else if (id === "lion"){
+    /* tail */
+    P.qlimb(152, 150, 186, 138, 184, 104, 13, "#5f7a8c");
+    P.circ(184, 96, 15, "#7d94a6");
+    P.circ(176, 86, 10, "#7d94a6");
+    /* paws */
+    P.ell(62, 179, 29, 13, "#7d94a6");
+    P.ell(138, 179, 29, 13, "#7d94a6");
+    P.line(54, 172, 54, 184, "#3d5566", 3.5);
+    P.line(130, 172, 130, 184, "#3d5566", 3.5);
+    /* ears */
+    P.circ(50, 42, 17, "#7d94a6");
+    P.circ(150, 42, 17, "#7d94a6");
+    P.circ(50, 42, 8, "#5f7a8c", 3);
+    P.circ(150, 42, 8, "#5f7a8c", 3);
+    /* curly stone mane: ring of scallops */
+    for (var i = 0; i < 12; i++){
+      var a = i * Math.PI / 6;
+      P.circ(100 + Math.cos(a) * 54, 94 + Math.sin(a) * 54,
+             i % 2 ? 23 : 26, i % 2 ? "#68879c" : "#7d94a6");
+    }
+    P.circ(100, 94, 56, "#5f7a8c");
+    /* stone face */
+    P.ell(100, 96, 47, 49, P.grad(50, 145, "#d7e4ec", "#aebfca"));
+    /* forehead curl */
+    ctx.beginPath(); ctx.arc(100, 62, 11, Math.PI * 0.2, Math.PI * 1.9);
+    ctx.strokeStyle = "#5f7a8c"; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(100, 62, 4.5, 0, Math.PI * 2);
+    ctx.strokeStyle = "#5f7a8c"; ctx.lineWidth = 4; ctx.stroke();
+    /* fierce-but-cute brows + eyes */
+    P.qline(66, 80, 80, 72, 92, 81, "#3d5566", 7);
+    P.qline(108, 81, 120, 72, 134, 80, "#3d5566", 7);
+    P.eye(81, 94, 10, 13.5);
+    P.eye(119, 94, 10, 13.5);
+    /* cheek swirls */
+    ctx.beginPath(); ctx.arc(64, 112, 7, Math.PI * 0.3, Math.PI * 1.8);
+    ctx.strokeStyle = "#7d94a6"; ctx.lineWidth = 4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(136, 112, 7, Math.PI * 1.2, Math.PI * 2.7);
+    ctx.strokeStyle = "#7d94a6"; ctx.lineWidth = 4; ctx.stroke();
+    /* muzzle, red nose, fangs */
+    P.ell(100, 124, 29, 21, "#eef4f7");
+    P.ell(100, 113, 14, 10, "#d9534f");
+    P.circ(95, 115, 2.6, "#7a1f1a", 0);
+    P.circ(105, 115, 2.6, "#7a1f1a", 0);
+    P.line(100, 122, 100, 130, "#3d5566", 4);
+    P.qline(100, 130, 90, 138, 80, 132, "#3d5566", 4.5);
+    P.qline(100, 130, 110, 138, 120, 132, "#3d5566", 4.5);
+    P.shape(function(c){ c.moveTo(82, 132); c.lineTo(92, 133); c.lineTo(87, 144); }, "#ffffff", 3);
+    P.shape(function(c){ c.moveTo(108, 133); c.lineTo(118, 132); c.lineTo(113, 144); }, "#ffffff", 3);
+    /* red collar + golden bell */
+    P.rr(60, 146, 80, 19, 9, "#d9534f");
+    P.circ(100, 171, 15, P.grad(156, 186, "#ffd97a", "#f2b33d"));
+    P.line(87, 176, 113, 176, "#b57a1e", 4);
+    P.circ(100, 181, 3.5, "#7a4b28", 0);
+    P.circ(94, 164, 4, "#ffffff", 0);
+
+  } else if (id === "tree"){
+    /* branch arms with leaf hands */
+    P.qlimb(76, 120, 52, 108, 38, 92, 17, "#7a4b28");
+    P.qlimb(124, 120, 148, 108, 162, 92, 17, "#7a4b28");
+    P.circ(34, 86, 17, "#57a84f");
+    P.circ(24, 96, 12, "#35a86b");
+    P.circ(166, 86, 17, "#57a84f");
+    P.circ(176, 96, 12, "#35a86b");
+    /* root feet */
+    P.ell(70, 181, 27, 12, "#6e4525");
+    P.ell(130, 181, 27, 12, "#6e4525");
+    /* trunk body */
+    P.shape(function(c){
+      c.moveTo(68, 176);
+      c.quadraticCurveTo(66, 120, 74, 94);
+      c.quadraticCurveTo(100, 84, 126, 94);
+      c.quadraticCurveTo(134, 120, 132, 176);
+      c.quadraticCurveTo(100, 186, 68, 176);
+    }, P.grad(90, 182, "#a06a3a", "#6e4525"));
+    P.grain(78, 128, 168, "rgba(74,47,29,.55)");
+    P.grain(124, 128, 168, "rgba(74,47,29,.55)");
+    /* canopy: scalloped cloud of leaves */
+    P.circ(56, 68, 33, "#2e7d46");
+    P.circ(144, 68, 33, "#2e7d46");
+    P.circ(74, 40, 32, "#35a86b");
+    P.circ(126, 40, 32, "#35a86b");
+    P.circ(100, 56, 42, "#2e7d46");
+    ctx.save(); ctx.globalAlpha = 0.55;
+    P.circ(80, 44, 17, "#8fce62", 0);
+    P.circ(124, 62, 14, "#57a84f", 0);
+    P.circ(58, 74, 12, "#57a84f", 0);
+    ctx.restore();
+    /* fruit */
+    [[52, 58, "#f2994a"], [148, 50, "#d9534f"], [158, 82, "#f2994a"], [96, 30, "#d9534f"]].forEach(function(f){
+      P.circ(f[0], f[1], 8, f[2], 3);
+      P.circ(f[0] - 2.5, f[1] - 2.5, 2.4, "#ffffff", 0);
+    });
+    /* nest + baby bird */
+    P.ell(134, 30, 13, 11, "#57b8d6");
+    P.circ(145, 22, 9.5, "#57b8d6");
+    P.shape(function(c){ c.moveTo(153, 20); c.lineTo(164, 24); c.lineTo(153, 28); }, "#f2b33d", 3);
+    P.circ(147, 20, 2.6, "#173b2a", 0);
+    P.shape(function(c){
+      c.moveTo(112, 38);
+      c.quadraticCurveTo(134, 54, 156, 38);
+      c.quadraticCurveTo(134, 46, 112, 38);
+    }, "#8a5a33");
+    P.qline(118, 42, 134, 50, 150, 42, "#6e4525", 3);
+    /* gentle old face on the trunk */
+    P.qline(76, 112, 86, 106, 95, 112, "#c9b18c", 7);
+    P.qline(105, 112, 114, 106, 124, 112, "#c9b18c", 7);
+    P.eye(86, 122, 8.5, 11.5);
+    P.eye(114, 122, 8.5, 11.5);
+    P.ell(100, 133, 8, 10, "#6e4525");
+    P.cheek(74, 134);
+    P.cheek(126, 134);
+    /* moss beard with smile */
+    P.shape(function(c){
+      c.moveTo(74, 140);
+      c.quadraticCurveTo(72, 158, 84, 162);
+      c.quadraticCurveTo(88, 174, 100, 175);
+      c.quadraticCurveTo(112, 174, 116, 162);
+      c.quadraticCurveTo(128, 158, 126, 140);
+      c.quadraticCurveTo(112, 150, 100, 150);
+      c.quadraticCurveTo(88, 150, 74, 140);
+    }, P.grad(140, 175, "#a8c686", "#57a84f"));
+    P.smile(100, 156, 14, "#2e5c30");
+
+  } else if (id === "basket"){
+    /* feet + arms */
+    P.ell(68, 182, 23, 11, "#7a4b28");
+    P.ell(132, 182, 23, 11, "#7a4b28");
+    P.limb(40, 128, 20, 150, 17, "#b57a45");
+    P.limb(160, 128, 180, 150, 17, "#b57a45");
+    P.circ(19, 154, 11, "#c98d54");
+    P.circ(181, 154, 11, "#c98d54");
+    /* vegetables peeking out */
+    P.ell(30, 78, 16, 27, "#7a4b8c");               /* eggplant */
+    P.leaf(30, 54, 18, 8, -1.2, "#57a84f");
+    P.circ(58, 60, 31, P.grad(30, 90, "#a8dd8a", "#57a84f")); /* cabbage */
+    ctx.beginPath(); ctx.arc(58, 60, 20, Math.PI * 0.15, Math.PI * 1.5);
+    ctx.strokeStyle = "rgba(46,125,70,.6)"; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(58, 60, 11, Math.PI * 1.1, Math.PI * 2.6);
+    ctx.strokeStyle = "rgba(46,125,70,.6)"; ctx.lineWidth = 3.5; ctx.stroke();
+    P.leaf(104, 40, 30, 9, -1.95, "#57a84f");        /* carrot greens */
+    P.leaf(104, 40, 34, 9, -Math.PI / 2, "#35a86b");
+    P.leaf(104, 40, 30, 9, -1.2, "#8fce62");
+    P.shape(function(c){                            /* carrot */
+      c.moveTo(88, 44);
+      c.quadraticCurveTo(104, 36, 120, 44);
+      c.quadraticCurveTo(114, 72, 104, 92);
+      c.quadraticCurveTo(94, 72, 88, 44);
+    }, P.grad(40, 92, "#ffb35c", "#e07f2e"));
+    P.qline(94, 56, 104, 60, 114, 56, "#c96a1e", 3.5);
+    P.qline(97, 70, 104, 73, 111, 70, "#c96a1e", 3.5);
+    P.circ(144, 62, 29, P.grad(34, 90, "#ff8a7a", "#d9534f")); /* tomato */
+    P.leaf(144, 36, 20, 8, -0.6, "#2e7d46");
+    P.leaf(144, 36, 20, 8, -2.5, "#35a86b");
+    ctx.save(); ctx.globalAlpha = 0.5;
+    P.ell(133, 52, 7, 11, "#ffffff", 0);
+    ctx.restore();
+    /* woven basket body */
+    var basketPath = function(c){
+      c.moveTo(34, 94);
+      c.lineTo(166, 94);
+      c.quadraticCurveTo(162, 146, 152, 166);
+      c.quadraticCurveTo(100, 182, 48, 166);
+      c.quadraticCurveTo(38, 146, 34, 94);
+    };
+    P.shape(basketPath, P.grad(94, 178, "#e8b96e", "#c98d54"));
+    ctx.save();
+    ctx.beginPath(); basketPath(ctx); ctx.closePath(); ctx.clip();
+    [58, 82, 106, 130].forEach(function(x){
+      P.qline(x, 92, x - 4, 136, x - 8, 180, "rgba(138,90,51,.65)", 4);
+    });
+    [116, 138, 158].forEach(function(y){
+      P.qline(30, y, 100, y + 10, 170, y, "rgba(138,90,51,.65)", 4);
+    });
+    ctx.restore();
+    P.shape(basketPath, "rgba(0,0,0,0)", 4.5);
+    /* rim */
+    P.rr(26, 84, 148, 23, 11, "#b57a45");
+    P.line(34, 95, 166, 95, "rgba(93,58,30,.5)", 3.5);
+    /* cheerful face */
+    P.qline(68, 118, 80, 112, 91, 118, "#7a4b28", 5);
+    P.qline(109, 118, 120, 112, 132, 118, "#7a4b28", 5);
+    P.eye(80, 129, 10, 14);
+    P.eye(120, 129, 10, 14);
+    P.cheek(58, 142);
+    P.cheek(142, 142);
+    P.openSmile(100, 142, 27, 14);
+
+  } else if (id === "turtle"){
+    /* water drops */
+    P.drop(28, 34, 11, "#57b8d6");
+    P.drop(178, 30, 9, "#57b8d6");
+    /* tail */
+    P.shape(function(c){
+      c.moveTo(30, 128);
+      c.quadraticCurveTo(8, 124, 6, 138);
+      c.quadraticCurveTo(16, 148, 32, 144);
+    }, "#57a84f");
+    /* legs + feet */
+    P.ell(56, 179, 27, 12, "#2e7d46");
+    P.ell(132, 179, 27, 12, "#2e7d46");
+    P.line(48, 172, 48, 184, "#1d5c30", 3.5);
+    P.line(124, 172, 124, 184, "#1d5c30", 3.5);
+    /* stone shell dome */
+    var shellPath = function(c){
+      c.moveTo(24, 144);
+      c.bezierCurveTo(24, 84, 56, 44, 96, 44);
+      c.bezierCurveTo(136, 44, 166, 84, 166, 144);
+      c.bezierCurveTo(166, 158, 138, 166, 96, 166);
+      c.bezierCurveTo(52, 166, 24, 158, 24, 144);
+    };
+    P.shape(shellPath, P.grad(44, 166, "#9db4c2", "#5f7a8c"));
+    ctx.save();
+    ctx.beginPath(); shellPath(ctx); ctx.closePath(); ctx.clip();
+    /* shell plate lines */
+    P.qline(62, 46, 52, 104, 58, 166, "rgba(61,85,102,.7)", 4);
+    P.qline(96, 42, 96, 104, 96, 168, "rgba(61,85,102,.7)", 4);
+    P.qline(130, 46, 140, 104, 134, 166, "rgba(61,85,102,.7)", 4);
+    P.qline(20, 104, 96, 122, 170, 104, "rgba(61,85,102,.7)", 4);
+    /* moss patches */
+    ctx.globalAlpha = 0.85;
+    P.ell(66, 72, 24, 15, "#57a84f", 0);
+    P.ell(122, 92, 20, 13, "#57a84f", 0);
+    P.ell(48, 124, 16, 11, "#8fce62", 0);
+    ctx.globalAlpha = 0.35;
+    P.ell(58, 66, 20, 26, "#ffffff", 0);
+    ctx.restore();
+    P.shape(shellPath, "rgba(0,0,0,0)", 4.5);
+    /* cream belly band */
+    P.ell(96, 158, 56, 13, "#fff3cf");
+    /* sprout growing on the shell */
+    P.line(84, 50, 84, 34, "#2e7d46", 6);
+    P.leaf(84, 36, 34, 13, -2.62, "#57a84f");
+    P.leaf(84, 36, 34, 13, -0.52, "#8fce62");
+    /* neck + head */
+    P.limb(148, 122, 162, 110, 24, "#57a84f");
+    P.ell(163, 100, 30, 33, P.grad(68, 132, "#8fce62", "#3f9142"));
+    P.qline(152, 80, 164, 74, 176, 80, "#2e7d46", 5);
+    P.eye(168, 96, 11, 15);
+    P.cheek(150, 116);
+    P.circ(186, 108, 2.6, "#2e7d46", 0);
+    P.qline(172, 120, 182, 126, 190, 118, "#2e7d46", 4.5);
+  }
+}
+
+function tintedCopy(src, color){
+  var c = document.createElement("canvas");
+  c.width = SPRITE_SIZE; c.height = SPRITE_SIZE;
+  var x = c.getContext("2d");
+  x.drawImage(src, 0, 0);
+  x.globalCompositeOperation = "source-in";
+  x.fillStyle = color;
+  x.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+  return c;
+}
+function spriteImage(id, silhouette){
+  var key = id + (silhouette ? "-sil" : "");
+  if (spriteCache[key]) return spriteCache[key];
+  var out = document.createElement("canvas");
+  out.width = SPRITE_SIZE; out.height = SPRITE_SIZE;
+  var ctx = out.getContext("2d");
+  ctx.scale(SPRITE_SIZE / 200, SPRITE_SIZE / 200);
+  drawCharacter(ctx, id);
+  if (silhouette) out = tintedCopy(out, "#334155");
+  spriteCache[key] = out;
+  return out;
+}
+function drawSprite(ctx, id, x, y, size, opts){
+  opts = opts || {};
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  if (opts.flip){ ctx.translate(x + size, y); ctx.scale(-1, 1); ctx.translate(-x, -y); }
+  ctx.drawImage(spriteImage(id, opts.silhouette), x, y, size, size);
+  ctx.restore();
+}
+function paintCanvas(canvas, id, silhouette){
+  var ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(spriteImage(id, silhouette), 0, 0, canvas.width, canvas.height);
+}
+
+/* ============ Map ============ */
+var mapCanvas = $("map"), mctx = mapCanvas.getContext("2d");
+var W = 960, H = 640;
+var COLLIDERS = [
+  {x:40,y:56,w:240,h:124},   /* school */
+  {x:400,y:56,w:200,h:124},  /* hall */
+  {x:680,y:56,w:240,h:124},  /* temple */
+  {x:40,y:366,w:220,h:104},  /* market */
+  {x:360,y:366,w:180,h:96},  /* old street houses */
+  {x:404,y:496,w:64,h:14},   /* fence left */
+  {x:492,y:496,w:64,h:14}    /* fence right */
+];
+var TREES = [
+  {x:330,y:96,r:30},{x:90,y:262,r:28},{x:905,y:268,r:30},{x:300,y:440,r:28},
+  {x:625,y:408,r:38},{x:880,y:452,r:28},{x:585,y:300,r:26}
+];
+var GRASS_ZONES = [
+  {x:292,y:216,w:128,h:76,pool:["fence","tree","fence"]},
+  {x:612,y:216,w:150,h:76,pool:["lion","fence","tree"]},
+  {x:792,y:322,w:128,h:128,pool:["lion","basket","tree"]},
+  {x:272,y:356,w:76,h:104,pool:["basket","tree","basket"]},
+  {x:560,y:492,w:368,h:34,pool:["turtle","fence","turtle"]},
+  {x:276,y:492,w:104,h:34,pool:["turtle","fence"]}
+];
+var STAKES = [
+  {id:"stake-hall", x:648, y:222, hint:"公民會館旁花園"},
+  {id:"stake-tree", x:682, y:462, hint:"老樹下"},
+  {id:"stake-river", x:318, y:532, hint:"景美溪畔"}
+];
+var FENCE_POINT = {x:480,y:512,name:"破損的木柵欄"};
+
+function seeded(n){ var x = Math.sin(n*127.1)*43758.5453; return x - Math.floor(x); }
+function rect(x,y,w,h,c){ mctx.fillStyle=c; mctx.fillRect(x,y,w,h); }
+function label(text,x,y,visited){
+  mctx.font = "900 25px 'Noto Sans TC',sans-serif";
+  var w = mctx.measureText(text).width + 30;
+  mctx.fillStyle = "rgba(251,255,248,.95)";
+  mctx.strokeStyle = "#173b2a"; mctx.lineWidth = 4;
+  roundRect(x-w/2,y-20,w,40,14); mctx.fill(); mctx.stroke();
+  mctx.fillStyle = "#173b2a"; mctx.textAlign="center"; mctx.textBaseline="middle";
+  mctx.fillText(text,x,y+1);
+  if(visited){
+    mctx.fillStyle="#f2b33d"; mctx.strokeStyle="#173b2a"; mctx.lineWidth=3;
+    mctx.beginPath(); mctx.arc(x+w/2-2,y-18,13,0,Math.PI*2); mctx.fill(); mctx.stroke();
+    mctx.fillStyle="#173b2a"; mctx.font="900 16px sans-serif"; mctx.fillText("★",x+w/2-2,y-17);
+  }
+}
+function roundRect(x,y,w,h,r){
+  mctx.beginPath();
+  mctx.moveTo(x+r,y); mctx.arcTo(x+w,y,x+w,y+h,r); mctx.arcTo(x+w,y+h,x,y+h,r);
+  mctx.arcTo(x,y+h,x,y,r); mctx.arcTo(x,y,x+w,y,r); mctx.closePath();
+}
+function drawBuilding(kind,x,y,w,h){
+  if(kind==="school"){
+    rect(x,y+34,w,h-34,"#fff3cf"); rect(x-8,y+18,w+16,24,"#2477a8"); rect(x+18,y,w-36,24,"#1d6a94");
+    rect(x+w/2-3,y-34,6,38,"#7a4b28"); rect(x+w/2+3,y-34,34,20,"#35a86b"); rect(x+w/2+10,y-29,10,10,"#f2b33d");
+    for(var i=0;i<4;i++){ rect(x+22+i*56,y+58,34,34,"#bfeaff"); rect(x+22+i*56,y+58,34,6,"#2477a8"); }
+    rect(x+w/2-24,y+h-46,48,46,"#8a5a33"); rect(x+w/2-4,y+h-46,8,46,"#6e4525");
+    rect(x+10,y+h-14,w-20,8,"#e8d9ae");
+  } else if(kind==="hall"){
+    rect(x,y+38,w,h-38,"#e8d3ae"); rect(x-10,y+20,w+20,26,"#5d3a1e"); rect(x+16,y,w-32,26,"#7a4b28");
+    for(var j=0;j<3;j++){ rect(x+24+j*58,y+60,38,40,"#fff8e6"); rect(x+24+j*58,y+60,38,5,"#8a5a33"); rect(x+41+j*58,y+60,4,40,"#8a5a33"); }
+    rect(x+8,y+h-30,w-16,12,"#a06a3a");
+    for(var k=0;k<5;k++) rect(x+18+k*42,y+h-18,8,18,"#7a4b28");
+  } else if(kind==="temple"){
+    rect(x,y+42,w,h-42,"#f7e3c3");
+    rect(x-12,y+22,w+24,24,"#d9534f"); rect(x+14,y,w-28,28,"#e07f2e"); rect(x+w/2-30,y-12,60,16,"#d9534f");
+    for(var p=0;p<5;p++) rect(x+18+p*52,y+52,14,h-52,"#c0392b");
+    rect(x+w/2-34,y+58,68,52,"#7a2a20"); rect(x+w/2-24,y+66,48,36,"#f2b33d");
+    rect(x+30,y+48,18,26,"#d9534f"); rect(x+w-48,y+48,18,26,"#d9534f");
+    rect(x+36,y+54,6,10,"#f2b33d"); rect(x+w-42,y+54,6,10,"#f2b33d");
+    rect(x+8,y+h-12,w-16,8,"#d9c9a3");
+  } else if(kind==="market"){
+    var cols=["#d9534f","#35a86b","#f2b33d"];
+    for(var s=0;s<3;s++){
+      var sx=x+s*74;
+      rect(sx+6,y+34,62,h-34,"#fff3cf");
+      for(var stripe=0;stripe<4;stripe++) rect(sx+stripe*18,y+12,18,26, stripe%2? "#fbfff8":cols[s]);
+      rect(sx+10,y+62,52,12,"#8a5a33");
+      rect(sx+14,y+48,12,12,"#57a84f"); rect(sx+30,y+48,12,12,"#f2994a"); rect(sx+46,y+48,12,12,"#d9534f");
+      rect(sx+14,y+82,16,16,"#c98d54"); rect(sx+38,y+82,16,16,"#a06a3a");
+    }
+  } else if(kind==="houses"){
+    rect(x,y+36,w,h-36,"#f2e2c4"); rect(x-6,y+18,w+12,24,"#8a5a33"); rect(x+20,y,w-40,22,"#6e4525");
+    for(var q=0;q<3;q++){ rect(x+22+q*54,y+56,32,30,"#bfeaff"); rect(x+22+q*54,y+56,32,5,"#8a5a33"); }
+    rect(x+w/2-20,y+h-40,40,40,"#7a4b28");
+    rect(x+16,y+96,44,18,"#d9534f"); rect(x+w-60,y+96,44,18,"#2477a8");
+  }
+}
+function drawTree(t,time){
+  rect(t.x-7,t.y+6,14,34,"#7a4b28");
+  var sway = reducedMotion?0:Math.sin(time/700+t.x)*2;
+  mctx.fillStyle="#2e7d46";
+  [[0,-26,t.r],[ -t.r*.7,-8,t.r*.72],[t.r*.7,-8,t.r*.72],[0,2,t.r*.8]].forEach(function(c){
+    mctx.beginPath(); mctx.arc(t.x+c[0]+sway,t.y+c[1],c[2],0,Math.PI*2); mctx.fill();
+  });
+  mctx.fillStyle="#57a84f";
+  [[-12,-34,13],[14,-20,11],[0,-6,12]].forEach(function(c){
+    mctx.beginPath(); mctx.arc(t.x+c[0]+sway,t.y+c[1],c[2],0,Math.PI*2); mctx.fill();
+  });
+  mctx.fillStyle="#f2994a";
+  [[-18,-18],[10,-40],[22,-6]].forEach(function(c){ mctx.fillRect(t.x+c[0]+sway,t.y+c[1],6,6); });
+}
+function drawMap(time){
+  mctx.setTransform(2,0,0,2,0,0); /* 1920x1280 canvas, 960x640 design space */
+  /* grass */
+  for(var gy=0;gy<16;gy++) for(var gx=0;gx<24;gx++){
+    rect(gx*40,gy*40,40,40,(gx+gy)%2? "#7cc98a":"#86d193");
+  }
+  /* flower / grass dots */
+  for(var i=0;i<130;i++){
+    var dx=seeded(i*3+1)*940+10, dy=seeded(i*3+2)*500+10;
+    rect(dx,dy,5,5, i%7===0? "#fff3cf":(i%5===0? "#ffb3ba":"#57a84f"));
+  }
+  /* paths */
+  mctx.fillStyle="#e8d9ae";
+  mctx.fillRect(0,272,W,44); mctx.fillRect(140,180,44,300); mctx.fillRect(478,180,44,320);
+  mctx.fillRect(778,180,44,340); mctx.fillRect(0,452,W,36);
+  mctx.fillStyle="#d9c48c";
+  for(var px=10;px<W;px+=46){ mctx.fillRect(px,290,24,7); mctx.fillRect(px+18,468,24,7); }
+  /* river bank + river */
+  rect(0,516,W,30,"#ecd9a0");
+  var grad=mctx.createLinearGradient(0,546,0,640);
+  grad.addColorStop(0,"#57b8d6"); grad.addColorStop(1,"#2477a8");
+  mctx.fillStyle=grad; mctx.fillRect(0,546,W,94);
+  mctx.strokeStyle="rgba(255,255,255,.75)"; mctx.lineWidth=4; mctx.lineCap="round";
+  for(var wv=0;wv<26;wv++){
+    var wx=((wv*83 + (reducedMotion?0:time/28))%1020)-40;
+    var wy=566+(wv%4)*18;
+    mctx.beginPath(); mctx.moveTo(wx,wy); mctx.lineTo(wx+30,wy); mctx.stroke();
+  }
+  /* tall grass zones */
+  GRASS_ZONES.forEach(function(z,zi){
+    rect(z.x,z.y,z.w,z.h, zi>=4? "#a8c686":"#4da866");
+    for(var b=0;b<z.w*z.h/260;b++){
+      var bx=z.x+seeded(zi*100+b*2)* (z.w-8)+4;
+      var by=z.y+seeded(zi*100+b*2+1)*(z.h-14)+10;
+      var sway=reducedMotion?0:Math.sin(time/450+b)*2;
+      mctx.strokeStyle=b%3? "#2e7d46":"#8fce62"; mctx.lineWidth=4;
+      mctx.beginPath(); mctx.moveTo(bx,by); mctx.lineTo(bx+sway,by-15); mctx.stroke();
+      mctx.beginPath(); mctx.moveTo(bx+6,by); mctx.lineTo(bx+9+sway,by-12); mctx.stroke();
+    }
+  });
+  /* hall garden fence */
+  mctx.fillStyle="#a06a3a";
+  for(var f=0;f<4;f++) mctx.fillRect(616+f*18,196,9,42);
+  mctx.fillRect(612,208,76,7); mctx.fillRect(612,226,76,7);
+  /* buildings */
+  drawBuilding("school",40,56,240,124);
+  drawBuilding("hall",400,56,200,124);
+  drawBuilding("temple",680,56,240,124);
+  drawBuilding("market",40,366,220,104);
+  drawBuilding("houses",360,366,180,96);
+  /* broken fence by river */
+  function fenceRun(x1,x2,broken){
+    mctx.fillStyle="#a06a3a";
+    for(var fx=x1;fx<x2;fx+=24){
+      var top = broken && fx>x1+30 ? 492+((fx*7)%14) : 478;
+      mctx.fillRect(fx,top,13,532-top);
+      mctx.beginPath(); mctx.moveTo(fx,top); mctx.lineTo(fx+6,top-11); mctx.lineTo(fx+13,top); mctx.fill();
+    }
+    mctx.fillStyle="#7a4b28";
+    mctx.fillRect(x1-4,496,x2-x1+8,9); mctx.fillRect(x1-4,516,x2-x1+8,9);
+  }
+  if(state.repaired){
+    fenceRun(404,556,false);
+    mctx.fillStyle="#57a84f";
+    for(var lf=0;lf<6;lf++) mctx.fillRect(420+lf*24,462,9,12);
+  } else {
+    fenceRun(404,468,true); fenceRun(492,556,true);
+    rect(466,520,30,8,"#8a5a33"); rect(472,506,8,22,"#a06a3a");
+  }
+  /* trees */
+  TREES.forEach(function(t){ drawTree(t,time); });
+  /* stakes */
+  STAKES.forEach(function(s,si){
+    if(state.stakes[s.id]) return;
+    var bob=reducedMotion?0:Math.sin(time/320+si*2)*4;
+    mctx.fillStyle="rgba(23,59,42,.25)";
+    mctx.beginPath(); mctx.ellipse(s.x,s.y+16,20,7,0,0,Math.PI*2); mctx.fill();
+    rect(s.x-7,s.y-24+bob,14,38,"#c98d54");
+    mctx.fillStyle="#c98d54";
+    mctx.beginPath(); mctx.moveTo(s.x-7,s.y-24+bob); mctx.lineTo(s.x,s.y-38+bob); mctx.lineTo(s.x+7,s.y-24+bob); mctx.fill();
+    rect(s.x-12,s.y-8+bob,24,7,"#7a4b28");
+    mctx.fillStyle="#f2b33d"; mctx.font="900 24px sans-serif"; mctx.textAlign="center";
+    mctx.fillText("★",s.x+20,s.y-30+bob);
+  });
+  /* labels */
+  label("木柵國小",160,34,state.visited.school);
+  label("文山公民會館",500,34,state.visited.hall);
+  label("集應廟",800,34,state.visited.temple);
+  label("木柵市場",150,346,state.visited.market);
+  label("景美溪畔",770,600,state.visited.river);
+  label(state.repaired? "修好的木柵欄":"破損的木柵欄",480,452,state.repaired);
+  /* grandpa */
+  var gbob=reducedMotion?0:Math.sin(time/500)*2;
+  mctx.fillStyle="rgba(23,59,42,.28)";
+  mctx.beginPath(); mctx.ellipse(364,512,30,8,0,0,Math.PI*2); mctx.fill();
+  drawSprite(mctx,"grandpa",324,430+gbob,80,{});
+  /* partner */
+  var pbob=reducedMotion?0:Math.abs(Math.sin(time/180))*4;
+  mctx.fillStyle="rgba(23,59,42,.28)";
+  mctx.beginPath(); mctx.ellipse(partner.x,partner.y+22,20,7,0,0,Math.PI*2); mctx.fill();
+  drawSprite(mctx,"chabao",partner.x-28,partner.y-32-pbob,56,{flip:state.facing<0});
+  /* player */
+  var moving = keys.up||keys.down||keys.left||keys.right;
+  var walkBob = (moving && !reducedMotion)? Math.abs(Math.sin(time/110))*5 : 0;
+  mctx.fillStyle="rgba(23,59,42,.3)";
+  mctx.beginPath(); mctx.ellipse(state.player.x,state.player.y+28,26,8,0,0,Math.PI*2); mctx.fill();
+  drawSprite(mctx,"investigator",state.player.x-36,state.player.y-44-walkBob,72,{flip:state.facing<0});
+  /* nearby marker */
+  var near = nearestInteractable();
+  if(near){
+    var my = near.y-58 + (reducedMotion?0:Math.sin(time/240)*5);
+    mctx.fillStyle="#f2b33d"; mctx.strokeStyle="#173b2a"; mctx.lineWidth=4;
+    mctx.beginPath(); mctx.arc(near.x,my,17,0,Math.PI*2); mctx.fill(); mctx.stroke();
+    mctx.fillStyle="#173b2a"; mctx.font="900 24px sans-serif"; mctx.textAlign="center"; mctx.textBaseline="middle";
+    mctx.fillText("!",near.x,my+1);
+  }
+}
+function collides(x,y){
+  if(x<30||x>W-30||y<44||y>540) return true;
+  var box={x:x-15,y:y+8,w:30,h:18};
+  for(var i=0;i<COLLIDERS.length;i++){
+    var c=COLLIDERS[i];
+    if(box.x<c.x+c.w && box.x+box.w>c.x && box.y<c.y+c.h && box.y+box.h>c.y) return true;
+  }
+  for(var j=0;j<TREES.length;j++){
+    if(dist(x,y+14,TREES[j].x,TREES[j].y+22)<26) return true;
+  }
+  return false;
+}
+function nearestInteractable(){
+  var best=null,bestD=92;
+  LANDMARKS.forEach(function(l){
+    var d=dist(state.player.x,state.player.y,l.x,l.y);
+    if(d<bestD){ bestD=d; best={type:"landmark",id:l.id,name:l.name,x:l.x,y:l.y}; }
+  });
+  var fd=dist(state.player.x,state.player.y,FENCE_POINT.x,FENCE_POINT.y);
+  var gd=dist(state.player.x,state.player.y,372,486);
+  if(Math.min(fd,gd)<bestD){
+    best={type:"fence",id:"fence",name:state.repaired? "修好的木柵欄":"阿柵爺爺與木柵欄",x:480,y:500};
+  }
+  return best;
+}
+function zoneAt(x,y){
+  for(var i=0;i<GRASS_ZONES.length;i++){
+    var z=GRASS_ZONES[i];
+    if(x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h) return z;
+  }
+  return null;
+}
+function anyModalOpen(){
+  return !!document.querySelector(".overlay:not([hidden])");
+}
+var lastTime=0;
+function loop(time){
+  var dt=Math.min(0.05,(time-lastTime)/1000||0.016); lastTime=time;
+  if(currentView==="game" && !anyModalOpen()){
+    var vx=0,vy=0;
+    if(keys.left)vx-=1; if(keys.right)vx+=1; if(keys.up)vy-=1; if(keys.down)vy+=1;
+    if(vx||vy){
+      var len=Math.sqrt(vx*vx+vy*vy), speed=185;
+      if(vx) state.facing=vx>0?1:-1;
+      var nx=state.player.x+vx/len*speed*dt;
+      var ny=state.player.y+vy/len*speed*dt;
+      if(!collides(nx,state.player.y)) state.player.x=nx;
+      if(!collides(state.player.x,ny)) state.player.y=ny;
+      if(zoneAt(state.player.x,state.player.y)) grassDistance += speed*dt;
+      checkStakes(); checkEncounter();
+    }
+    /* partner follows */
+    var tx=state.player.x-state.facing*44, ty=state.player.y+16;
+    var pd=dist(partner.x,partner.y,tx,ty);
+    if(pd>8){
+      var ps=Math.min(pd,230*dt);
+      partner.x+=(tx-partner.x)/pd*ps; partner.y+=(ty-partner.y)/pd*ps;
+    }
+    updateNearHint();
+  }
+  drawMap(time||0);
+  requestAnimationFrame(loop);
+}
+function checkStakes(){
+  STAKES.forEach(function(s){
+    if(!state.stakes[s.id] && dist(state.player.x,state.player.y,s.x,s.y)<36){
+      state.stakes[s.id]=true;
+      updateHUD();
+      if(stakeCount()>=3 && !state.repaired){
+        toast("收集到 3 根木樁了！回景美溪畔找阿柵爺爺修復木柵欄。");
+      } else {
+        toast("找到一根木樁！（"+s.hint+"）目前 "+stakeCount()+" / 3 根。");
+      }
+    }
+  });
+}
+function checkEncounter(){
+  if(Date.now()<encounterCooldownUntil) return;
+  var z=zoneAt(state.player.x,state.player.y);
+  if(!z) return;
+  /* First time in the grass, guarantee an encounter so every student
+     experiences the catch loop during a short classroom trial. */
+  if(!firstBattleDone && caughtCount()===0 && grassDistance>80){
+    startBattle(z.pool[Math.floor(Math.random()*z.pool.length)]);
+    return;
+  }
+  var tileKey=Math.floor(state.player.x/40)+","+Math.floor(state.player.y/40);
+  if(tileKey===lastTileKey) return;
+  lastTileKey=tileKey;
+  if(Math.random()<0.18){
+    startBattle(z.pool[Math.floor(Math.random()*z.pool.length)]);
+  }
+}
+function stepMove(dir){
+  if(currentView!=="game"||anyModalOpen())return;
+  var step=16, dx=dir==="left"?-step:dir==="right"?step:0, dy=dir==="up"?-step:dir==="down"?step:0;
+  if(dx)state.facing=dx>0?1:-1;
+  if(dx&&!collides(state.player.x+dx,state.player.y))state.player.x+=dx;
+  if(dy&&!collides(state.player.x,state.player.y+dy))state.player.y+=dy;
+  if(zoneAt(state.player.x,state.player.y))grassDistance+=step;
+  checkStakes(); checkEncounter(); updateNearHint();
+}
+var lastHint="";
+function updateNearHint(){
+  var near=nearestInteractable();
+  var btn=$("investigateBtn");
+  var text=near? "可以調查「"+near.name+"」！按調查聽故事。" : "走到地標旁邊，再按「調查」聽故事。高草叢裡可能有怪獸！";
+  if(text!==lastHint){ lastHint=text; $("nearHint").textContent=text; }
+  btn.classList.toggle("ready",!!near);
+  btn.textContent=near? "調查！" : "調查";
+}
+
+/* ============ Dialogue ============ */
+var dialogue={lines:[],index:0,onDone:null,place:""};
+function openDialogue(lines,place,onDone){
+  dialogue={lines:lines,index:0,onDone:onDone||null,place:place||""};
+  $("dialogueOverlay").hidden=false;
+  renderDialogue();
+  setTimeout(function(){ $("dialogueNext").focus(); },30);
+}
+function renderDialogue(){
+  var line=dialogue.lines[dialogue.index];
+  $("speakerName").textContent=line.name;
+  $("dialoguePlace").textContent=line.place||dialogue.place||"";
+  $("dialogueText").textContent=line.text;
+  paintCanvas($("dialogueCanvas"),line.who,false);
+  var dots=$("dialogueDots"); dots.innerHTML="";
+  dialogue.lines.forEach(function(_,i){
+    var s=document.createElement("span");
+    if(i<=dialogue.index)s.className="on";
+    dots.appendChild(s);
+  });
+  $("dialogueNext").textContent=dialogue.index>=dialogue.lines.length-1? "完成":"下一句";
+}
+function closeDialogue(finished){
+  $("dialogueOverlay").hidden=true;
+  var cb=dialogue.onDone; dialogue.onDone=null;
+  if(finished && cb) cb();
+}
+$("dialogueNext").addEventListener("click",function(){
+  if(dialogue.index>=dialogue.lines.length-1) closeDialogue(true);
+  else { dialogue.index++; renderDialogue(); }
+});
+$("dialogueSkip").addEventListener("click",function(){ closeDialogue(true); });
+
+function investigate(){
+  if(anyModalOpen()||currentView!=="game") return;
+  var near=nearestInteractable();
+  if(!near){ toast("附近沒有可以調查的地標，走近木柵國小、公民會館、集應廟、市場或溪畔試試。"); return; }
+  if(near.type==="landmark"){
+    var lm=null;
+    LANDMARKS.forEach(function(l){ if(l.id===near.id)lm=l; });
+    openDialogue(lm.lines,lm.name,function(){
+      if(!state.visited[lm.id]){
+        state.visited[lm.id]=true; updateHUD();
+        toast("調查完成："+lm.name+"（"+visitedCount()+" / 5）");
+        if(visitedCount()===5) setTimeout(function(){ toast("五個地標全部調查完成，你是真正的木柵小專家！"); },600);
+      }
+    });
+  } else {
+    investigateFence();
+  }
+}
+function investigateFence(){
+  if(state.repaired){
+    openDialogue([
+      {who:"grandpa",name:"阿柵爺爺",place:"修好的木柵欄",text:"看，木柵欄站得直直的。以前的人用它保護聚落，現在換我們用故事守護家鄉。"},
+      {who:"chabao",name:"茶苞仔",place:"修好的木柵欄",text:"還沒收服的怪獸躲在草叢和蘆葦邊，圖鑑還沒集滿喔，繼續冒險吧！"}
+    ],"修好的木柵欄",null);
+    return;
+  }
+  if(canRepair()){
+    var how=state.captured.fence? "你收服了柵欄獸，牠願意幫忙把木樁一根根扶正。" : "你收集到 3 根木樁，正好可以補上破洞。";
+    openDialogue([
+      {who:"grandpa",name:"阿柵爺爺",place:"破損的木柵欄",text:how},
+      {who:"investigator",name:"文山小小調查員",place:"修復中",text:"我扶著木樁，阿柵爺爺綁橫木，茶苞仔負責喊口號：一、二、三，站好！"},
+      {who:"chabao",name:"茶苞仔",place:"修復中",text:"成功了！木柵欄修好了，景美溪的水聲聽起來都更開心了！"}
+    ],"破損的木柵欄",function(){
+      state.repaired=true; updateHUD(); showComplete();
+    });
+  } else {
+    openDialogue([
+      {who:"grandpa",name:"阿柵爺爺",place:"破損的木柵欄",text:"木柵欄還破著一個洞。收集 3 根木樁，或收服柵欄獸，就能把它修好。"},
+      {who:"chabao",name:"茶苞仔",place:"線索",text:"木樁線索在公民會館旁花園、老樹下和景美溪畔。柵欄獸喜歡躲在高草叢裡！"},
+      {who:"grandpa",name:"阿柵爺爺",place:"目前進度",text:"你現在有 "+stakeCount()+" 根木樁。慢慢來，先去調查地標、認識怪獸，故事會帶你找到答案。"}
+    ],"破損的木柵欄",null);
+  }
+}
+function showComplete(){
+  $("completeStats").textContent="目前進度：已收服怪獸 "+caughtCount()+" / 5 隻，已調查地標 "+visitedCount()+" / 5 個。可以繼續探索，把圖鑑集滿！";
+  $("completeOverlay").hidden=false;
+  setTimeout(function(){ $("completeContinue").focus(); },30);
+}
+$("completeContinue").addEventListener("click",function(){ $("completeOverlay").hidden=true; });
+$("completeDex").addEventListener("click",function(){ $("completeOverlay").hidden=true; switchView("dex"); });
+
+/* ============ Battle ============ */
+var battle=null;
+var lastQuestionIndex=-1;
+function startBattle(id){
+  firstBattleDone=true;
+  var m=MONSTER_BY_ID[id];
+  battle={id:id,hp:m.hp,maxHp:m.hp,busy:false,answeredCorrect:false};
+  $("battleTitle").textContent="遇見"+m.name+"了！";
+  $("battleMonsterName").textContent=m.name+"・"+m.title;
+  paintCanvas($("battleMonsterCanvas"),id,false);
+  paintCanvas($("battlePartnerCanvas"),"chabao",false);
+  $("battleActions").hidden=false;
+  $("questionBox").hidden=true;
+  $("captureActions").hidden=true;
+  $("teaBall").className="tea-ball";
+  setBattleMsg(state.captured[id]
+    ? m.name+"又出現了！你已經收服過牠，可以再練習答題或戰鬥，也可以先離開。"
+    : "野生的"+m.name+"從"+(id==="turtle"?"蘆葦邊":"草叢裡")+"探出頭來！答對知識題可以直接收服，或先用茶香拍拍削弱牠。");
+  updateHp();
+  $("battleOverlay").hidden=false;
+  setTimeout(function(){ $("actQuestion").focus(); },30);
+}
+function setBattleMsg(t){ $("battleMsg").textContent=t; }
+function updateHp(){
+  var pct=Math.max(0,Math.round(battle.hp/battle.maxHp*100));
+  var fill=$("hpFill");
+  fill.style.width=pct+"%";
+  fill.style.background=pct>50? "#35a86b":(pct>25? "#f2b33d":"#d9534f");
+  $("hpText").textContent=battle.hp+" / "+battle.maxHp;
+}
+function endBattle(){
+  $("battleOverlay").hidden=true;
+  battle=null;
+  encounterCooldownUntil=Date.now()+2500;
+  lastTileKey="";
+}
+function shakeEl(el,cls){
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+}
+$("actRun").addEventListener("click",function(){
+  if(!battle||battle.busy)return;
+  toast("先離開了。怪獸還在附近，準備好再回來。");
+  endBattle();
+});
+$("actAttack").addEventListener("click",function(){
+  if(!battle||battle.busy)return;
+  battle.busy=true;
+  var m=MONSTER_BY_ID[battle.id];
+  var dmg=16+Math.floor(Math.random()*15);
+  battle.hp=Math.max(6,battle.hp-dmg);
+  shakeEl($("battleMonsterCanvas"),"shake");
+  shakeEl($("battlePartnerCanvas"),"bounce");
+  updateHp();
+  var hint=battle.hp<=battle.maxHp*0.35? "牠有點累了，現在丟茶香球成功機會很高！" : "牠還很有精神，可以再拍拍，或試著答題收服。";
+  setBattleMsg("茶苞仔使出茶香拍拍，造成 "+dmg+" 點影響！"+m.name+"使出"+m.move+"回擊，茶苞仔靈活地躲開了。"+hint);
+  setTimeout(function(){ if(battle)battle.busy=false; },500);
+});
+$("actBall").addEventListener("click",function(){
+  if(!battle||battle.busy)return;
+  battle.busy=true;
+  var m=MONSTER_BY_ID[battle.id];
+  var ratio=battle.hp/battle.maxHp;
+  var chance=ratio<=0.35?0.92:(ratio<=0.65?0.6:0.28);
+  var ball=$("teaBall");
+  ball.className="tea-ball"; void ball.offsetWidth; ball.className="tea-ball throw";
+  setBattleMsg("丟出茶香球！球在空中畫出一道茶香弧線……");
+  setTimeout(function(){
+    if(!battle)return;
+    if(Math.random()<chance){
+      captureMonster("茶香球輕輕晃了三下，停住了！");
+    } else {
+      shakeEl($("battleMonsterCanvas"),"shake");
+      setBattleMsg(m.name+"搖搖身體，茶香球彈開了！先用茶香拍拍削弱牠，或答對知識題，收服會更容易。");
+      ball.className="tea-ball";
+      battle.busy=false;
+    }
+  },820);
+});
+$("actQuestion").addEventListener("click",function(){
+  if(!battle||battle.busy)return;
+  showQuestion();
+});
+function shuffled(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; }
+  return a;
+}
+function showQuestion(){
+  var idx;
+  do{ idx=Math.floor(Math.random()*QUESTIONS.length); }while(idx===lastQuestionIndex);
+  lastQuestionIndex=idx;
+  var q=QUESTIONS[idx];
+  battle.question=q; battle.answeredCorrect=false;
+  $("battleActions").hidden=true;
+  $("questionBox").hidden=false;
+  $("explainBox").hidden=true;
+  $("questionContinue").hidden=true;
+  $("questionText").textContent="知識題："+q.q;
+  setBattleMsg("答對這一題，"+MONSTER_BY_ID[battle.id].name+"就會被你的家鄉知識打動！");
+  var opts=shuffled(q.options.map(function(text,i){ return {text:text,correct:i===q.a}; }));
+  var list=$("optionList"); list.innerHTML="";
+  opts.forEach(function(opt){
+    var b=document.createElement("button");
+    b.type="button"; b.className="option-btn"; b.textContent=opt.text;
+    b.addEventListener("click",function(){ answerQuestion(b,opt); });
+    list.appendChild(b);
+  });
+  var first=list.querySelector("button"); if(first)first.focus();
+}
+function answerQuestion(btn,opt){
+  if(!battle||battle.busy)return;
+  var q=battle.question;
+  var buttons=$("optionList").querySelectorAll("button");
+  buttons.forEach(function(b){
+    b.disabled=true;
+    if(b.textContent===q.options[q.a]) b.classList.add("correct");
+  });
+  battle.answeredCorrect=opt.correct;
+  var ex=$("explainBox");
+  ex.hidden=false;
+  if(opt.correct){
+    ex.textContent="答對了！"+q.why;
+    setBattleMsg("太厲害了！"+MONSTER_BY_ID[battle.id].name+"眼睛亮了起來，好像在說：你真的認識家鄉！");
+  } else {
+    btn.classList.add("wrong");
+    battle.hp=Math.max(6,battle.hp-10);
+    updateHp();
+    ex.textContent="差一點點。正確答案是「"+q.options[q.a]+"」。"+q.why+"（茶苞仔趁機拍拍，怪獸體力下降了一點。）";
+    setBattleMsg("沒關係，學到新知識也是一種收穫。可以再答一題，或改用戰鬥加茶香球。");
+  }
+  var cont=$("questionContinue");
+  cont.hidden=false;
+  cont.textContent=opt.correct? "收服牠！":"回到戰鬥選項";
+  cont.focus();
+}
+$("questionContinue").addEventListener("click",function(){
+  if(!battle)return;
+  if(battle.answeredCorrect){
+    $("questionBox").hidden=true;
+    captureMonster("知識的力量打動了牠！");
+  } else {
+    $("questionBox").hidden=true;
+    $("battleActions").hidden=false;
+    setBattleMsg("接下來要怎麼做？可以再答一題、用茶香拍拍削弱牠，或丟茶香球試試看。");
+  }
+});
+function captureMonster(prefix){
+  var m=MONSTER_BY_ID[battle.id];
+  var isNew=!state.captured[battle.id];
+  state.captured[battle.id]=true;
+  battle.busy=false;
+  $("battleActions").hidden=true;
+  $("questionBox").hidden=true;
+  $("captureActions").hidden=false;
+  $("teaBall").className="tea-ball";
+  shakeEl($("battleMonsterCanvas"),"bounce");
+  var extra="";
+  if(battle.id==="fence" && !state.repaired) extra="柵欄獸願意幫忙修復木柵欄，回景美溪畔找阿柵爺爺吧！";
+  else if(caughtCount()===5) extra="五隻怪獸全部收服，圖鑑集滿了！";
+  setBattleMsg(prefix+(isNew? "成功收服"+m.name+"，牠的資料已經寫進圖鑑。" : m.name+"開心地跟你打招呼。")+extra);
+  updateHUD();
+  $("captureContinue").focus();
+}
+$("captureContinue").addEventListener("click",endBattle);
+$("captureDex").addEventListener("click",function(){ endBattle(); switchView("dex"); });
+
+/* ============ HUD / Dex / Characters ============ */
+function updateHUD(){
+  $("hudStakes").textContent=stakeCount()+" / 3";
+  $("hudCaught").textContent=caughtCount()+" / 5";
+  $("hudPlaces").textContent=visitedCount()+" / 5";
+  $("hudQuest").textContent=state.repaired? "已完成，繼續收集怪獸":"修復木柵欄";
+  var title=$("questTitle"), text=$("questText"), bar=$("questBar"), prog=$("questProgressText");
+  if(state.repaired){
+    title.textContent="主線完成：木柵欄修好了";
+    text.textContent="繼續探索老街：收服全部 5 隻怪獸，調查全部 5 個地標，把圖鑑集滿。";
+    bar.style.width="100%";
+    prog.textContent="怪獸 "+caughtCount()+" / 5・地標 "+visitedCount()+" / 5";
+  } else if(canRepair()){
+    title.textContent="回景美溪畔修復木柵欄";
+    text.textContent=state.captured.fence? "你收服了柵欄獸！去找阿柵爺爺，一起把木柵欄修好。" : "木樁收集完成！去景美溪畔找阿柵爺爺，把木柵欄修好。";
+    bar.style.width="100%";
+    prog.textContent="材料準備好了";
+  } else {
+    title.textContent="修復木柵欄";
+    text.textContent="收集 3 根木樁，或收服柵欄獸，再回到景美溪畔找阿柵爺爺。";
+    bar.style.width=Math.round(stakeCount()/3*100)+"%";
+    prog.textContent="木樁 "+stakeCount()+" / 3"+(state.captured.fence? "・已收服柵欄獸":"");
+  }
+  var list=$("landmarkList"); list.innerHTML="";
+  LANDMARKS.forEach(function(l){
+    var li=document.createElement("li");
+    if(state.visited[l.id])li.className="done";
+    li.innerHTML='<span class="mark">'+(state.visited[l.id]?"★":"○")+'</span><span>'+l.name+(state.visited[l.id]?"（已調查）":"")+'</span>';
+    list.appendChild(li);
+  });
+  renderDex();
+}
+function renderDex(){
+  var grid=$("dexGrid"); if(!grid)return;
+  grid.innerHTML="";
+  MONSTERS.forEach(function(m){
+    var got=!!state.captured[m.id];
+    var card=document.createElement("article");
+    card.className="monster-card";
+    card.innerHTML=
+      '<div class="sprite-stage"><canvas width="400" height="400" aria-label="'+(got?m.name:"尚未收服的怪獸剪影")+'"></canvas></div>'+
+      '<span class="tag">'+(got? "已收服":"尚未收服")+'・出沒：'+m.habitat+'</span>'+
+      '<h3>'+(got? m.name+"・"+m.title : "？？？")+'</h3>'+
+      (got
+        ? '<p>'+m.desc+'</p><div class="knowledge"><strong>真實小知識：</strong>'+m.knowledge+'</div>'
+        : '<p class="locked-note">在'+m.habitat+'走動，遇見牠後答題或戰鬥收服，就能打開介紹。</p>');
+    grid.appendChild(card);
+    paintCanvas(card.querySelector("canvas"),m.id,!got);
+  });
+  var pct=Math.round(caughtCount()/5*100);
+  $("dexRate").textContent=pct+"%";
+  $("dexBar").style.width=pct+"%";
+  $("dexCount").textContent="已收服 "+caughtCount()+" / 5 隻";
+}
+function renderCharacters(){
+  var grid=$("charGrid"); grid.innerHTML="";
+  CHARACTERS.forEach(function(c){
+    var card=document.createElement("article");
+    card.className="char-card";
+    var palette=c.palette.map(function(col){ return '<span style="background:'+col+'" title="'+col+'"></span>'; }).join("");
+    var points=c.points.map(function(p){ return "<li>"+p+"</li>"; }).join("");
+    card.innerHTML=
+      '<div class="sprite-stage"><canvas width="400" height="400" aria-label="'+c.name+'角色設定圖"></canvas></div>'+
+      '<span class="tag">'+c.role+'</span><h3>'+c.name+'</h3><p>'+c.desc+'</p>'+
+      '<div class="palette" aria-label="角色配色">'+palette+'</div><ul>'+points+'</ul>';
+    grid.appendChild(card);
+    paintCanvas(card.querySelector("canvas"),c.id,false);
+  });
+}
+
+/* ============ Views ============ */
+function switchView(view){
+  currentView=view; keys={};
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.setAttribute("aria-selected",t.dataset.view===view? "true":"false");
+  });
+  $("view-game").hidden=view!=="game";
+  $("view-dex").hidden=view!=="dex";
+  $("view-char").hidden=view!=="char";
+  if(view==="dex")renderDex();
+  window.scrollTo({top:0,behavior:reducedMotion?"auto":"smooth"});
+}
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click",function(){ switchView(t.dataset.view); });
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click",function(){ switchView(b.dataset.goto); });
+});
+
+/* ============ Input ============ */
+var KEYMAP={ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right"};
+document.addEventListener("keydown",function(e){
+  if(e.target && (e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT"))return;
+  if(KEYMAP[e.code] && currentView==="game" && !anyModalOpen()){
+    keys[KEYMAP[e.code]]=true; e.preventDefault();
+    if(!e.repeat)stepMove(KEYMAP[e.code]);
+  } else if((e.code==="KeyE"||e.code==="Space") && currentView==="game" && !anyModalOpen()){
+    e.preventDefault(); investigate();
+  } else if(e.code==="Enter" && !$("dialogueOverlay").hidden){
+    e.preventDefault(); $("dialogueNext").click();
+  } else if(e.code==="Escape"){
+    if(!$("saveOverlay").hidden)$("saveOverlay").hidden=true;
+    else if(!$("resetOverlay").hidden)$("resetOverlay").hidden=true;
+    else if(!$("completeOverlay").hidden)$("completeOverlay").hidden=true;
+    else if(!$("dialogueOverlay").hidden)closeDialogue(true);
+    else if(!$("battleOverlay").hidden && battle && !battle.busy)endBattle();
+  }
+});
+document.addEventListener("keyup",function(e){
+  if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false;
+});
+window.addEventListener("blur",function(){ keys={}; });
+document.querySelectorAll(".dpad button[data-dir]").forEach(function(btn){
+  var dir=btn.dataset.dir;
+  function press(e){ e.preventDefault(); keys[dir]=true; btn.classList.add("pressed"); stepMove(dir); }
+  function release(e){ if(e)e.preventDefault(); keys[dir]=false; btn.classList.remove("pressed"); }
+  btn.addEventListener("pointerdown",press);
+  btn.addEventListener("pointerup",release);
+  btn.addEventListener("pointerleave",release);
+  btn.addEventListener("pointercancel",release);
+  btn.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+});
+$("investigateBtn").addEventListener("click",investigate);
+
+/* ============ Save code / reset / intro ============ */
+function encodeSave(){
+  var data={v:1,captured:Object.keys(state.captured),visited:Object.keys(state.visited),
+            stakes:Object.keys(state.stakes),repaired:state.repaired,
+            player:{x:Math.round(state.player.x),y:Math.round(state.player.y)}};
+  return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+function decodeSave(code){
+  var data=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+  if(!data||data.v!==1)throw new Error("bad save");
+  var s=freshState(); s.seenOpening=true;
+  (data.captured||[]).forEach(function(id){ if(MONSTER_BY_ID[id])s.captured[id]=true; });
+  (data.visited||[]).forEach(function(id){ s.visited[id]=true; });
+  (data.stakes||[]).forEach(function(id){ s.stakes[id]=true; });
+  s.repaired=!!data.repaired;
+  if(data.player){ s.player.x=clamp(+data.player.x||480,40,920); s.player.y=clamp(+data.player.y||330,60,530); }
+  return s;
+}
+$("saveBtn").addEventListener("click",function(){
+  $("saveCode").value=encodeSave();
+  $("saveOverlay").hidden=false;
+  setTimeout(function(){ $("saveCode").select(); },30);
+});
+$("saveClose").addEventListener("click",function(){ $("saveOverlay").hidden=true; });
+$("saveCopy").addEventListener("click",function(){
+  var ta=$("saveCode"); ta.select();
+  function done(){ toast("存檔碼複製好了，貼在筆記本或記事本保存。"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(done,function(){ document.execCommand("copy"); done(); });
+  } else { document.execCommand("copy"); done(); }
+});
+$("saveLoad").addEventListener("click",function(){
+  try{
+    state=decodeSave($("saveCode").value);
+    partner={x:state.player.x-44,y:state.player.y+16};
+    $("saveOverlay").hidden=true;
+    updateHUD(); switchView("game");
+    toast("存檔讀取成功，接著冒險吧！");
+  }catch(err){
+    toast("這串存檔碼讀不出來，請確認有完整複製。");
+  }
+});
+$("resetBtn").addEventListener("click",function(){ $("resetOverlay").hidden=false; });
+$("resetCancel").addEventListener("click",function(){ $("resetOverlay").hidden=true; });
+$("resetConfirm").addEventListener("click",function(){
+  $("resetOverlay").hidden=true;
+  state=freshState(); partner={x:430,y:355}; encounterCooldownUntil=0; lastTileKey=""; grassDistance=0; firstBattleDone=false;
+  updateHUD(); switchView("game");
+  openDialogue(OPENING,"開場",function(){ state.seenOpening=true; });
+});
+$("replayIntroBtn").addEventListener("click",function(){
+  switchView("game");
+  openDialogue(OPENING,"開場",function(){ state.seenOpening=true; });
+});
+
+/* ============ Init ============ */
+renderCharacters();
+updateHUD();
+updateNearHint();
+requestAnimationFrame(loop);
+openDialogue(OPENING,"開場",function(){
+  state.seenOpening=true;
+  toast("用方向鍵或方向鈕移動，先去調查地標，或到草叢遇怪！");
+});
+</script>
+</body>
+</html>
