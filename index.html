@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="文山怪獸大冒險：木柵老街區 3D 可玩原型。在 3D 街區中探索木柵國小、文山公民會館、集應廟、木柵市場與景美溪畔，答題或戰鬥收服原創怪獸。">
+<meta name="description" content="文山怪獸大冒險：木柵老街區與貓空茶山 3D 冒險。修復木柵欄後搭貓空纜車上山，探索茶園、壺穴、樟樹步道與炭窯遺址，找回失傳的製茶步驟，答題或戰鬥收服原創怪獸。">
 <link rel="icon" href="data:,">
-<title>文山怪獸大冒險-木柵老街區原型</title>
+<title>文山怪獸大冒險-木柵老街區與貓空茶山</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -288,6 +288,23 @@ textarea{
 @media (prefers-color-scheme: dark){.cert-next{background:#4a3a12;color:#ffe9a8}}
 #confettiCanvas{position:fixed;inset:0;z-index:60;pointer-events:none}
 #certBtn{margin-top:10px;width:100%}
+.dex-area-head{grid-column:1/-1;margin:8px 0 0;font-size:26px;font-weight:900}
+.dex-area-head small{color:var(--muted);font-size:17px;margin-left:8px}
+.travel-modal{text-align:center;overflow:hidden}
+.travel-scene{position:relative;height:280px;border:3px solid var(--line);border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,#aee3ff 0 52%,#8fd07e 53% 100%)}
+.travel-hill{position:absolute;left:-10%;right:-10%;bottom:-38%;height:78%;border-radius:50% 50% 0 0;
+  background:radial-gradient(circle at 30% 18%,#57a84f,#2e7d46 72%)}
+.travel-hill.back{bottom:-16%;height:66%;opacity:.55;background:radial-gradient(circle at 70% 15%,#8fce62,#4da866 75%)}
+.travel-cable{position:absolute;left:-4%;right:-4%;top:16%;height:5px;background:#3d5566;border-radius:3px;transform:rotate(-7deg)}
+.travel-cabin{position:absolute;top:9%;left:0;width:104px;animation:travelRide 2.4s ease-in-out forwards}
+.travel-cabin .hanger{width:8px;height:44px;background:#3d5566;margin:0 auto;border-radius:4px}
+.travel-cabin .cabin-body{height:82px;border:4px solid #173b2a;border-radius:20px;background:linear-gradient(180deg,#57b8d6 0 46%,#fbfff8 47% 100%);
+  display:grid;place-items:center;font-weight:900;color:#173b2a;font-size:19px;box-shadow:0 8px 0 rgba(23,59,42,.3)}
+@keyframes travelRide{0%{transform:translate(-130px,58px)}100%{transform:translate(calc(min(680px,92vw) - 40px),-26px)}}
+.travel-text{font-size:23px;font-weight:900;margin:16px 0 4px}
+.travel-sub{color:var(--muted);font-weight:700;margin:0}
+@media (prefers-reduced-motion: reduce){.travel-cabin{animation:none;left:42%}}
 footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font-size:15px}
 @media (max-width:920px){
   .game-grid{grid-template-columns:1fr}
@@ -324,8 +341,8 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
     <div class="brand">
       <div class="brand-badge" aria-hidden="true"><span></span></div>
       <div>
-        <h1>木柵老街區大冒險</h1>
-        <p class="subtitle">文山小小調查員出發！在 3D 老街區認識家鄉，收服怪獸。</p>
+        <h1 id="gameTitle">木柵老街區大冒險</h1>
+        <p class="subtitle" id="gameSubtitle">文山小小調查員出發！在 3D 老街區認識家鄉，收服怪獸。</p>
       </div>
     </div>
     <div class="top-actions">
@@ -342,8 +359,8 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
   </nav>
 
   <div class="hud" aria-label="冒險進度">
-    <span class="chip"><span class="dot" style="background:#c98d54"></span>木樁 <span id="hudStakes">0 / 3</span></span>
-    <span class="chip"><span class="dot" style="background:#35a86b"></span>已收服 <span id="hudCaught">0 / 5</span></span>
+    <span class="chip"><span class="dot" style="background:#c98d54"></span><span id="hudStakesLabel">木樁</span> <span id="hudStakes">0 / 3</span></span>
+    <span class="chip"><span class="dot" style="background:#35a86b"></span>已收服 <span id="hudCaught">0 / 11</span></span>
     <span class="chip"><span class="dot" style="background:#57b8d6"></span>已調查地標 <span id="hudPlaces">0 / 5</span></span>
     <span class="chip quest-chip">任務：<span id="hudQuest">修復木柵欄</span></span>
   </div>
@@ -352,7 +369,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
     <section id="view-game" aria-labelledby="tab-game">
       <div class="game-grid">
         <div class="map-card">
-          <div id="map3d" role="img" aria-label="木柵老街區 3D 冒險地圖：木柵國小、文山公民會館、集應廟、木柵市場與景美溪畔">
+          <div id="map3d" role="img" aria-label="文山怪獸大冒險 3D 地圖：木柵老街區與貓空茶山">
             <span class="map3d-chip" id="mapChip">3D 老街區・拖曳轉視角・V 切換</span>
             <span class="zoom-chip" id="zoomChip">俯視・跟隨主角</span>
             <div class="zoom-controls" aria-label="視角與縮放控制">
@@ -360,7 +377,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
               <button id="zoomOutBtn" type="button" aria-label="縮小地圖">－</button>
               <button id="modeTopBtn" class="mode-btn active" type="button" aria-pressed="true" aria-label="俯視視角，跟隨主角">俯視</button>
               <button id="modeEyeBtn" class="mode-btn" type="button" aria-pressed="false" aria-label="平視視角，站在主角背後看街景">平視</button>
-              <button id="modePanoBtn" class="mode-btn" type="button" aria-pressed="false" aria-label="全景圖，看整個老街區">全景</button>
+              <button id="modePanoBtn" class="mode-btn" type="button" aria-pressed="false" aria-label="全景圖，看整個區域">全景</button>
             </div>
           </div>
           <div class="controls-bar">
@@ -384,7 +401,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
             <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="questBar"></div></div>
             <p id="questProgressText" style="font-weight:900">木樁 0 / 3</p>
             <button class="btn gold" id="certBtn" type="button" hidden>查看調查員證書</button>
-            <p style="color:var(--muted);font-weight:700">木樁線索：公民會館旁的花園、老樹下、景美溪畔。</p>
+            <p id="questNote" style="color:var(--muted);font-weight:700">木樁線索：公民會館旁的花園、老樹下、景美溪畔。修好木柵欄後，西北邊的貓空纜車站就會開放！</p>
           </div>
 
           <div class="card">
@@ -402,12 +419,14 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
               <li>調查：靠近地標後按 <kbd>E</kbd>、<kbd>空白鍵</kbd> 或「調查」鈕。</li>
               <li>在高草叢和溪邊蘆葦走動，可能遇見怪獸。</li>
               <li>收服方式：答對在地知識題，或戰鬥削弱後丟茶香球。</li>
+              <li>貓空茶山：修好木柵欄後，到老街區西北邊的貓空纜車站按「調查」搭纜車上山；在貓空纜車站也能搭回老街區。</li>
+              <li>貓空任務：找茶農阿姨接「找回失傳的製茶步驟」，依序完成採茶、萎凋、揉捻、烘焙，茶苞仔會進化成採茶獸！</li>
             </ul>
           </div>
 
           <div class="card">
             <h2>調查員小提醒</h2>
-            <p>到溪邊只觀察、不下水；看見野生動物不要抓。把垃圾帶走，家鄉會更漂亮。</p>
+            <p>到溪邊只觀察、不下水；看見野生動物不要抓。在茶園走步道、不踩茶樹，把垃圾帶走，家鄉會更漂亮。</p>
           </div>
         </aside>
       </div>
@@ -421,7 +440,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
       <div class="dex-summary">
         <div><div class="big" id="dexRate">0%</div><div style="font-weight:900;color:var(--muted)">收集率</div></div>
         <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="dexBar"></div></div>
-        <div style="font-weight:900" id="dexCount">已收服 0 / 5 隻</div>
+        <div style="font-weight:900" id="dexCount">已收服 0 / 11 隻</div>
         <button class="btn primary" type="button" data-goto="game">回到地圖冒險</button>
       </div>
       <div class="card-grid" id="dexGrid"></div>
@@ -436,7 +455,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
     </section>
   </main>
 
-  <footer>木柵老街區原型・地點與歷史小知識請配合實地走讀一起認識家鄉</footer>
+  <footer id="gameFooter">木柵老街區・貓空茶山・地點與歷史小知識請配合實地走讀一起認識家鄉</footer>
 </div>
 
 <!-- Dialogue -->
@@ -474,7 +493,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
       </div>
       <div class="battle-partner">
         <canvas id="battlePartnerCanvas" width="300" height="300" aria-hidden="true"></canvas>
-        <br><span class="battle-name">夥伴・茶苞仔</span>
+        <br><span class="battle-name" id="battlePartnerName">夥伴・茶苞仔</span>
       </div>
     </div>
     <p class="battle-msg" id="battleMsg" aria-live="polite"></p>
@@ -506,9 +525,9 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
 <div class="overlay" id="completeOverlay" hidden>
   <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="completeTitle">
     <h2 id="completeTitle">木柵欄修好了！</h2>
-    <p style="font-size:20px;font-weight:700">太棒了，文山小小調查員！你和阿柵爺爺、茶苞仔一起把景美溪畔的木柵欄修復完成。忘記霧散開了，老街的故事又清楚了。</p>
+    <p id="completeBody" style="font-size:20px;font-weight:700">太棒了，文山小小調查員！你和阿柵爺爺、茶苞仔一起把景美溪畔的木柵欄修復完成。忘記霧散開了，老街的故事又清楚了。</p>
     <h3 style="font-size:23px;margin:16px 0 4px">這次學到的重點</h3>
-    <ul class="learn-list">
+    <ul class="learn-list" id="completeLearn">
       <li>「木柵」地名來自清代墾民沿著景美溪築木柵欄，防禦和保護聚落。</li>
       <li>木柵國小在 1905 年創校，前身是景尾公學校內湖分校，曾借集應廟上課。</li>
       <li>文山公民會館原是 1927 年的校長宿舍，後院有復原的木柵欄。</li>
@@ -518,7 +537,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
     <p id="completeStats" style="font-weight:900"></p>
     <div class="modal-actions">
       <button class="btn" id="completeDex" type="button">查看圖鑑</button>
-      <button class="btn primary" id="completeContinue" type="button">繼續探索老街</button>
+      <button class="btn primary" id="completeContinue" type="button">繼續探索</button>
     </div>
   </div>
 </div>
@@ -532,15 +551,47 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
       <input id="certName" type="text" maxlength="12" autocomplete="off" placeholder="例：小明">
     </div>
     <p class="cert-note">不填名字，證書會寫「文山小小調查員」。姓名只會出現在證書圖片上，不會上傳到任何地方。可以截圖，或下載圖片分享給老師和家人。</p>
-    <canvas id="certCanvas" width="1600" height="1130" role="img" aria-label="文山小小調查員證書：完成修復木柵欄、調查五個地標、收服五隻怪獸"></canvas>
-    <p class="cert-next">下一站預告：貓空茶山即將開放，敬請期待！</p>
+    <canvas id="certCanvas" width="1600" height="1130" role="img" aria-label="文山小小調查員證書"></canvas>
+    <p class="cert-next" id="certNext">下一站：貓空茶山已經開放！到老街區西北邊的貓空纜車站，搭纜車上山調查鐵觀音的秘密。</p>
     <div class="modal-actions">
       <button class="btn" id="certDex" type="button">查看圖鑑</button>
       <button class="btn blue" id="certDownload" type="button">下載證書圖片</button>
-      <button class="btn primary" id="certContinue" type="button">繼續探索老街</button>
+      <button class="btn primary" id="certContinue" type="button">繼續探索</button>
     </div>
   </div>
   <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+</div>
+
+<!-- Gondola travel -->
+<div class="overlay" id="travelOverlay" hidden>
+  <div class="modal travel-modal" role="dialog" aria-modal="true" aria-labelledby="travelText">
+    <div class="travel-scene" aria-hidden="true">
+      <div class="travel-hill back"></div>
+      <div class="travel-hill"></div>
+      <div class="travel-cable"></div>
+      <div class="travel-cabin" id="travelCabin">
+        <div class="hanger"></div>
+        <div class="cabin-body">貓空纜車</div>
+      </div>
+    </div>
+    <p class="travel-text" id="travelText">搭貓空纜車前往貓空茶山……</p>
+    <p class="travel-sub" id="travelSub">從山下慢慢升上茶園，景美溪和老街在腳下變小了。</p>
+  </div>
+</div>
+
+<!-- Standalone knowledge quiz (tea-making steps) -->
+<div class="overlay" id="quizOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <h2 id="quizTitle">製茶知識題</h2>
+    <div class="question-box">
+      <h3 id="quizQuestion"></h3>
+      <div id="quizOptions"></div>
+      <div class="explain" id="quizExplain" hidden></div>
+      <div class="modal-actions">
+        <button class="btn primary" id="quizContinue" type="button" hidden>完成這一步！</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Save code -->
@@ -577,21 +628,39 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
 "use strict";
 /* ============ Data ============ */
 var MONSTERS = [
-  {id:"fence", name:"柵欄獸", title:"木柵欄守護獸", habitat:"高草叢、景美溪畔", hp:90, move:"木樁靠靠",
+  {id:"fence", area:"street", name:"柵欄獸", title:"木柵欄守護獸", habitat:"高草叢、景美溪畔", hp:90, move:"木樁靠靠",
    desc:"身體由三根木樁和橫木組成，頭頂常長著小草。牠最喜歡站在聚落邊邊，確認大家都平安。",
    knowledge:"「木柵」這個地名，來自清代墾民沿景美溪築起木柵欄防禦聚落。柵欄獸就是從這個故事誕生的。"},
-  {id:"lion", name:"廟口獅", title:"集應廟小守護者", habitat:"集應廟附近的草叢", hp:100, move:"石獅子吼",
+  {id:"lion", area:"street", name:"廟口獅", title:"集應廟小守護者", habitat:"集應廟附近的草叢", hp:100, move:"石獅子吼",
    desc:"石頭做的身體、捲捲的鬃毛，脖子上掛著小金鈴。牠在廟口站得很端正，其實很喜歡聽小朋友讀書的聲音。",
    knowledge:"木柵國小的前身曾借集應廟上課。廟口的石獅子象徵守護，參觀廟宇時要保持安靜、尊重別人。"},
-  {id:"tree", name:"老樹爺", title:"老街遮蔭長者", habitat:"老街草叢、大樹旁", hp:110, move:"落葉旋風",
+  {id:"tree", area:"street", name:"老樹爺", title:"老街遮蔭長者", habitat:"老街草叢、大樹旁", hp:110, move:"落葉旋風",
    desc:"樹冠像一把大傘，鬍子是垂下來的氣根，頭上還住著小鳥。夏天站在牠旁邊，風會變得涼涼的。",
    knowledge:"大樹能遮蔭、淨化空氣，也是小鳥和昆蟲的家。文山區綠意很多，珍惜老樹就是珍惜家鄉。"},
-  {id:"basket", name:"市場菜籃怪", title:"木柵市場小幫手", habitat:"木柵市場附近", hp:80, move:"蔬菜彈跳",
+  {id:"basket", area:"street", name:"市場菜籃怪", title:"木柵市場小幫手", habitat:"木柵市場附近", hp:80, move:"蔬菜彈跳",
    desc:"菜籃身體裡裝著高麗菜、紅蘿蔔和番茄，走起路來搖搖晃晃。牠記得市場裡每一攤的招呼聲。",
    knowledge:"傳統市場是認識日常食物的好地方。買菜時認識蔬菜的季節，也要珍惜食物、不浪費。"},
-  {id:"turtle", name:"溪石龜", title:"景美溪石頭龜", habitat:"景美溪畔蘆葦邊", hp:95, move:"溪水泡泡",
+  {id:"turtle", area:"street", name:"溪石龜", title:"景美溪石頭龜", habitat:"景美溪畔蘆葦邊", hp:95, move:"溪水泡泡",
    desc:"背殼像溪邊的大石頭，還長著一點青苔。牠走得很慢，但對景美溪的水聲記得最清楚。",
-   knowledge:"景美溪流經木柵，是許多生物的家。在溪邊只觀察、不抓野生動物，也不把垃圾留在水邊。"}
+   knowledge:"景美溪流經木柵，是許多生物的家。在溪邊只觀察、不抓野生動物，也不把垃圾留在水邊。"},
+  {id:"picktea", area:"maokong", name:"採茶獸", title:"茶苞仔的進化型", habitat:"完成「找回失傳的製茶步驟」後進化", hp:120, move:"茶香旋風",
+   desc:"茶苞仔學會完整製茶步驟後進化成的夥伴。頭頂長出茶芽王冠，背著小茶簍，走到哪裡都帶著淡淡茶香。",
+   knowledge:"製茶要經過採茶、萎凋、殺菁、揉捻、乾燥與烘焙等步驟。採茶獸的茶簍裡，裝的就是這些辛苦學來的知識。"},
+  {id:"tieguanyin", area:"maokong", name:"鐵觀音王", title:"貓空茶山之王", habitat:"鐵觀音茶園深處", hp:140, move:"觀音茶韻",
+   desc:"身體是深褐色、捲成球狀的鐵觀音茶葉，頭戴金色茶芽王冠，拿著小茶壺權杖。牠一出現，空氣裡就有烘焙過的茶香。",
+   knowledge:"木柵鐵觀音是重發酵、重烘焙的烏龍茶，茶湯帶著熟果香和喉韻，是貓空最有名的茶。"},
+  {id:"pothole", area:"maokong", name:"壺穴龜", title:"指南溪壺穴守護者", habitat:"壺穴溪床附近", hp:110, move:"壺穴水泡",
+   desc:"背殼像溪床岩石，上面有一個個圓圓的壺穴，還積著清清的溪水。牠最喜歡趴在溪邊聽水聲。",
+   knowledge:"壺穴是溪水帶著小石頭在岩石上打轉、慢慢磨出的圓形凹洞。「貓空」地名有一說就和這種凹陷地形有關。"},
+  {id:"kiln", area:"maokong", name:"炭窯怪", title:"相思木炭窯精靈", habitat:"相思木炭窯遺址附近", hp:105, move:"炭火暖暖",
+   desc:"身體像一座小小的紅磚炭窯，肚子裡有溫暖的炭火，頭頂冒著白白的煙。牠的火，專門用來烘出好茶的香氣。",
+   knowledge:"以前貓空的茶農會燒相思木做木炭，用炭火慢慢烘焙茶葉。樟樹步道旁還留著炭窯遺址。"},
+  {id:"gondola", area:"maokong", name:"纜車小精靈", title:"貓空纜車小幫手", habitat:"貓空纜車站附近的草叢", hp:85, move:"纜車搖搖",
+   desc:"身體像一台迷你纜車車廂，頭上有吊臂，背後還有小翅膀。牠最喜歡陪小朋友一起看山下的風景。",
+   knowledge:"貓空纜車在 2007 年通車，全長約 4 公里，從動物園站一路搭到貓空站，沿途可以看見茶園和山景。"},
+  {id:"teabasket", area:"maokong", name:"茶簍怪", title:"茶園採茶小幫手", habitat:"貓空茶園的茶樹間", hp:90, move:"嫩葉彈跳",
+   desc:"竹編茶簍的身體裡裝滿剛採的嫩葉，走起路來沙沙作響。牠記得每一排茶樹什麼時候該採收。",
+   knowledge:"採茶講究「一心二葉」：採下茶芽和旁邊兩片嫩葉，這樣的茶葉做出的茶最香。"}
 ];
 var MONSTER_BY_ID = {};
 MONSTERS.forEach(function(m){ MONSTER_BY_ID[m.id]=m; });
@@ -634,6 +703,52 @@ var LANDMARKS = [
    ]}
 ];
 
+/* 貓空茶山地標（第二區） */
+var MK_LANDMARKS = [
+  {id:"mk-gondola", name:"貓空纜車站", x:238, y:448,
+   lines:[
+     {who:"gondola", name:"纜車小精靈", text:"歡迎來到貓空！貓空纜車在 2007 年通車，全長約 4 公里，從動物園站一路搭到貓空站。"},
+     {who:"investigator", name:"文山小小調查員", text:"搭纜車的時候，茶園、山路和景美溪都在腳下，好像飛起來一樣！"},
+     {who:"chabao", name:"茶苞仔", text:"纜車還會經過動物園南站和指南宮站。下次我們去指南宮站看看！"},
+     {who:"gondola", name:"纜車小精靈", text:"想回木柵老街區的時候，走到纜車站按「調查」，就能搭纜車下山囉。"}
+   ]},
+  {id:"mk-pothole", name:"壺穴地形", x:790, y:470,
+   lines:[
+     {who:"pothole", name:"壺穴龜", text:"看我背上的圓洞，這叫做「壺穴」，是溪水帶著小石頭在岩石上打轉，慢慢磨出來的。"},
+     {who:"investigator", name:"文山小小調查員", text:"原來「貓空」地名有一種說法，是台語形容溪床上這種凹陷的坑洞。"},
+     {who:"chabao", name:"茶苞仔", text:"指南溪的溪床上有很多壺穴，像大自然用很多年刻出來的碗！"},
+     {who:"pothole", name:"壺穴龜", text:"在溪邊觀察就好，不要爬進壺穴裡玩，保護岩石也保護自己。"}
+   ]},
+  {id:"mk-tea", name:"鐵觀音茶園", x:330, y:300,
+   lines:[
+     {who:"auntie", name:"茶農阿姨", text:"這一整片山坡都是茶園。貓空最有名的茶是鐵觀音，木柵也是它的故鄉。"},
+     {who:"investigator", name:"文山小小調查員", text:"鐵觀音是重發酵、重烘焙的烏龍茶，喝起來有熟果香，喉嚨還會回甘。"},
+     {who:"chabao", name:"茶苞仔", text:"文山區還有清香的文山包種茶。鐵觀音濃郁、包種茶清香，兩種我都喜歡！"},
+     {who:"auntie", name:"茶農阿姨", text:"茶樹要慢慢照顧、手工採摘。每一杯茶裡面，都有茶農一整年的辛苦喔。"}
+   ]},
+  {id:"mk-center", name:"茶葉研發推廣中心", x:560, y:212,
+   lines:[
+     {who:"investigator", name:"文山小小調查員", text:"這裡是茶葉研發推廣中心，可以認識茶葉的種類，還能看製茶的介紹。"},
+     {who:"auntie", name:"茶農阿姨", text:"中心會推廣貓空的茶，也教大家怎麼分辨好茶、怎麼泡出一杯好茶。"},
+     {who:"chabao", name:"茶苞仔", text:"裡面有好多茶具和茶葉標本，根本是茶的博物館！"},
+     {who:"investigator", name:"文山小小調查員", text:"來貓空玩的時候，可以先到這裡認識茶，再去茶園和步道走走。"}
+   ]},
+  {id:"mk-camphor", name:"樟樹步道", x:800, y:250,
+   lines:[
+     {who:"chabao", name:"茶苞仔", text:"樟樹步道兩旁都是大樟樹和相思樹，風吹過來涼涼的，還有淡淡的香氣。"},
+     {who:"investigator", name:"文山小小調查員", text:"步道會經過茶園和樹林，走一圈可以看見貓空的山景和茶山風光。"},
+     {who:"auntie", name:"茶農阿姨", text:"以前的人走這條路運茶葉、燒木炭。現在變成大家散步認識自然的步道。"},
+     {who:"chabao", name:"茶苞仔", text:"走步道記得帶水、穿好走的鞋，垃圾也要自己帶下山喔！"}
+   ]},
+  {id:"mk-kiln", name:"相思木炭窯遺址", x:150, y:250,
+   lines:[
+     {who:"kiln", name:"炭窯怪", text:"這座紅磚窯就是以前燒木炭的地方。茶農把相思木放進窯裡，慢慢燒成木炭。"},
+     {who:"auntie", name:"茶農阿姨", text:"木炭火力穩、溫度剛好，最適合烘焙鐵觀音，烘出它特別的香氣。"},
+     {who:"investigator", name:"文山小小調查員", text:"原來一杯鐵觀音的背後，還有炭窯和相思樹的故事。"},
+     {who:"kiln", name:"炭窯怪", text:"現在炭窯休息了，變成遺址讓大家參觀。記得只看不摸，保護古蹟喔。"}
+   ]}
+];
+
 var QUESTIONS = [
   {q:"「木柵」這個地名是怎麼來的？", options:["清代墾民沿景美溪築木柵欄保護聚落","山上有一座木頭做的城堡","以前這裡專門賣木頭柵欄玩具","溪邊長滿了像柵欄的竹子"], a:0,
    why:"清代墾民沿著景美溪築木柵欄防禦聚落，「木柵」地名就是這樣來的。"},
@@ -661,6 +776,34 @@ var QUESTIONS = [
    why:"溪邊要只觀察、不下水、不亂丟垃圾，保護自己也保護生態。"}
 ];
 
+/* 貓空知識題（收服貓空怪獸時使用） */
+var MK_QUESTIONS = [
+  {q:"貓空纜車是在哪一年通車的？", options:["2007 年","1990 年","2020 年","1975 年"], a:0,
+   why:"貓空纜車在 2007 年通車，全長約 4 公里，連接動物園站和貓空站。"},
+  {q:"貓空纜車全長大約多少？", options:["約 4 公里","約 400 公尺","約 40 公里","約 1 公里"], a:0,
+   why:"貓空纜車全長約 4 公里，沿途經過動物園南站和指南宮站。"},
+  {q:"「貓空」地名的由來，有一說和什麼地形有關？", options:["溪床岩石上的壺穴凹洞","山頂的大湖","海邊的沙灘","火山口"], a:0,
+   why:"指南溪溪床有壺穴地形，台語形容凹陷坑洞的說法，被認為是「貓空」地名的由來之一。"},
+  {q:"壺穴是怎麼形成的？", options:["溪水帶著小石頭在岩石上打轉磨出圓洞","隕石撞出來的","動物挖出來的","人工鑿出來的"], a:0,
+   why:"溪水旋轉帶動小石頭，長時間磨擦岩石，就形成圓圓的壺穴。"},
+  {q:"貓空最有名的茶是什麼？", options:["鐵觀音","珍珠奶茶","檸檬紅茶","冬瓜茶"], a:0,
+   why:"木柵貓空以鐵觀音聞名，是重發酵、重烘焙的烏龍茶。"},
+  {q:"文山包種茶有什麼特色？", options:["清香型烏龍茶，香氣清新","加了牛奶的茶","冰鎮的果汁茶","完全不發酵的綠茶"], a:0,
+   why:"文山包種茶是清香型烏龍茶，香氣像花一樣清新，和濃郁的鐵觀音很不一樣。"},
+  {q:"採茶時常說的「一心二葉」是什麼意思？", options:["採茶芽和旁邊兩片嫩葉","一次採兩棵茶樹","用兩隻手採茶","採兩片老葉子"], a:0,
+   why:"一心二葉是茶芽加兩片嫩葉，這樣的茶葉做出的茶最香。"},
+  {q:"製茶步驟中，「萎凋」的主要作用是什麼？", options:["讓茶葉失去水分、變軟，開始走水","把茶葉煮熟","把茶葉染成綠色","把茶葉壓成餅"], a:0,
+   why:"萎凋讓茶葉慢慢失去水分、變軟，香氣也開始變化，是製茶的重要第一步。"},
+  {q:"「揉捻」會讓茶葉變成什麼樣子？", options:["捲曲成條或球狀，茶汁附著在表面","變成粉末","變成一大片","完全不變"], a:0,
+   why:"揉捻把茶葉揉捲起來，茶汁附著在表面，泡茶時香氣和滋味更容易釋放。"},
+  {q:"以前貓空茶農燒相思木做木炭，主要是為了什麼？", options:["烘焙茶葉，烘出香氣","蓋房子","做家具","烤地瓜"], a:0,
+   why:"木炭火力穩定，適合慢慢烘焙鐵觀音。樟樹步道旁還留著相思木炭窯遺址。"},
+  {q:"在貓空茶葉研發推廣中心可以做什麼？", options:["認識茶葉種類和製茶知識","搭雲霄飛車","看海豚表演","滑雪"], a:0,
+   why:"茶葉研發推廣中心推廣貓空的茶，讓大家認識茶葉和泡茶的方法。"},
+  {q:"走樟樹步道時，哪一個做法正確？", options:["走步道、不踩茶樹、垃圾帶下山","摘茶樹葉子帶回家","在步道上生火","把垃圾丟進茶園"], a:0,
+   why:"茶園是茶農的心血，走步道時不踩茶樹、不亂丟垃圾，才能保護茶山。"}
+];
+
 var CHARACTERS = [
   {id:"investigator", name:"文山小小調查員", role:"主角・玩家化身", palette:["#1d7a4f","#2477a8","#f2b33d","#8a5a33"],
    desc:"背著調查背包、拿著文山調查筆記本的小學生。茶香球和筆記本是他的標誌道具。",
@@ -685,15 +828,72 @@ var CHARACTERS = [
    points:["高麗菜、紅蘿蔔、番茄探出頭","菜籃編織紋路清楚","小腳走路一搖一擺"]},
   {id:"turtle", name:"溪石龜", role:"怪獸・景美溪石頭龜", palette:["#7d94a6","#57a84f","#57b8d6","#fbfff8"],
    desc:"背殼像溪石的烏龜怪獸，動作慢但記憶力最好，記得景美溪每一種水聲。",
-   points:["石頭背殼長著青苔","綠色頭和粉紅臉頰","身邊常有小水滴"] }
+   points:["石頭背殼長著青苔","綠色頭和粉紅臉頰","身邊常有小水滴"] },
+  {id:"auntie", name:"茶農阿姨", role:"引導角色・貓空茶農", palette:["#f2b33d","#d9534f","#57a84f","#8a5a33"],
+   desc:"在貓空種茶一輩子的阿姨，戴著斗笠、背著茶簍。負責教調查員製茶步驟，也最懂鐵觀音的故事。",
+   points:["斗笠和花布袖套是招牌","圍裙口袋裡有小茶杯","笑起來眼睛彎彎的"]},
+  {id:"picktea", name:"採茶獸", role:"夥伴進化・茶苞仔進化型", palette:["#35a86b","#8fce62","#fff3cf","#c98d54"],
+   desc:"茶苞仔學會完整製茶步驟後進化的樣子：茶芽王冠、小茶簍和茶香圍巾，沉穩又可靠。",
+   points:["頭頂茶芽長成小王冠","背著裝滿嫩葉的茶簍","完成製茶任務後進化"]},
+  {id:"tieguanyin", name:"鐵觀音王", role:"怪獸・貓空茶山之王", palette:["#6e4525","#8a5a33","#f2b33d","#57a84f"],
+   desc:"捲成球狀的鐵觀音茶葉怪獸，戴著金色茶芽王冠，拿著小茶壺權杖，威嚴但愛請人喝茶。",
+   points:["深褐色茶葉球身體","金色王冠和茶壺權杖","身邊飄著茶香蒸氣"]},
+  {id:"pothole", name:"壺穴龜", role:"怪獸・指南溪守護者", palette:["#7d94a6","#57b8d6","#57a84f","#fbfff8"],
+   desc:"背殼像溪床岩石的烏龜，殼上有圓圓的壺穴積著溪水，是貓空地名故事的活教材。",
+   points:["背殼上有圓形壺穴","壺穴裡積著藍色溪水","頭頂長著小草"]},
+  {id:"kiln", name:"炭窯怪", role:"怪獸・炭窯精靈", palette:["#c0392b","#e07f2e","#f2b33d","#8a5a33"],
+   desc:"紅磚炭窯模樣的怪獸，肚子裡有溫暖炭火，頭頂冒白煙，專門幫忙烘焙茶葉。",
+   points:["紅磚拱門身體","肚子裡的炭火會發光","煙囪冒著白白的煙"]},
+  {id:"gondola", name:"纜車小精靈", role:"怪獸・纜車小幫手", palette:["#57b8d6","#fbfff8","#f2b33d","#ffb3ba"],
+   desc:"迷你纜車車廂模樣的小精靈，有吊臂和小翅膀，最喜歡陪小朋友看山下風景。",
+   points:["車廂身體和大窗戶","頭頂吊臂掛著小輪子","背後有透明小翅膀"]},
+  {id:"teabasket", name:"茶簍怪", role:"怪獸・茶園小幫手", palette:["#d9a45b","#57a84f","#8fce62","#8a5a33"],
+   desc:"裝滿嫩葉的竹編茶簍怪獸，在茶樹間跑來跑去，記得每一排茶樹的採收時間。",
+   points:["茶簍裡探出嫩葉和茶芽","竹編紋路清楚","小腳走路沙沙作響"]}
 ];
 
 var OPENING = [
   {who:"grandpa", name:"阿柵爺爺", place:"景美溪畔", text:"小小調查員，你來得正好！景美溪畔的木柵欄破了一個大洞，老街的怪獸也都躲起來了。"},
   {who:"chabao", name:"茶苞仔", place:"夥伴登場", text:"我是茶苞仔，從貓空茶園跑下來的茶芽怪獸！我會陪你一起調查、一起收服怪獸。"},
-  {who:"grandpa", name:"阿柵爺爺", place:"主線任務", text:"想修好木柵欄，有兩個方法：收集 3 根木樁，或是收服柵欄獸。木樁藏在公民會館旁、老樹下和溪畔。"},
+  {who:"grandpa", name:"阿柵爺爺", place:"主線任務", text:"想修好木柵欄，有兩個方法：收集 3 根木樁，或是收服柵欄獸。修好之後，西北邊的貓空纜車站就會開放，可以搭纜車去貓空茶山！"},
   {who:"investigator", name:"文山小小調查員", place:"出發準備", text:"我會先去調查木柵國小、公民會館、集應廟、木柵市場和景美溪畔，把家鄉的故事找回來！"},
   {who:"chabao", name:"茶苞仔", place:"小提醒", text:"在高草叢和蘆葦邊走動可能遇見怪獸。答對知識題就能收服，也可以戰鬥削弱後丟茶香球。走吧！"}
+];
+
+/* 貓空主線：「找回失傳的製茶步驟」四個步驟 */
+var TEA_STEPS = [
+  {id:"pick", name:"採茶", place:"鐵觀音茶園", x:252, y:368,
+   intro:[
+     {who:"auntie", name:"茶農阿姨", place:"製茶第一步・採茶", text:"第一步是採茶。採茶要選「一心二葉」：茶芽加上旁邊兩片嫩葉，這樣的茶葉最香。"},
+     {who:"chabao", name:"茶苞仔", place:"製茶第一步・採茶", text:"我就是茶芽！阿姨說採的時候要輕輕的，不能把茶樹弄傷。"}
+   ],
+   question:{q:"採茶時要採哪一種茶葉？", options:["一心二葉：茶芽和兩片嫩葉","最老的葉子","整根樹枝","地上的落葉"], a:0,
+     why:"一心二葉的嫩葉香氣最好，是做鐵觀音的好材料。"},
+   done:"採茶完成！嫩葉裝進茶簍，帶著清清的草香。下一步是萎凋，去找阿姨旁邊的萎凋架。"},
+  {id:"wither", name:"萎凋", place:"萎凋架", x:468, y:392,
+   intro:[
+     {who:"auntie", name:"茶農阿姨", place:"製茶第二步・萎凋", text:"第二步是萎凋。把採好的茶葉攤在竹篩上曬太陽、吹風，讓它慢慢失去水分、變軟，這叫做「走水」。"},
+     {who:"investigator", name:"文山小小調查員", place:"製茶第二步・萎凋", text:"茶葉變軟之後，香氣也開始不一樣了。萎凋之後還要殺菁，用高溫停止發酵。"}
+   ],
+   question:{q:"萎凋的主要作用是什麼？", options:["讓茶葉失去水分、變軟並走水","把茶葉煮熟","把茶葉染成紅色","把茶葉壓扁"], a:0,
+     why:"萎凋讓茶葉走水變軟，香氣開始變化，之後再殺菁停止發酵。"},
+   done:"萎凋完成！茶葉變軟了，香氣也出來了。下一步是揉捻——先去茶園收服茶簍怪，請牠來幫忙！"},
+  {id:"roll", name:"揉捻", place:"揉捻桌", x:560, y:452, needCapture:"teabasket",
+   intro:[
+     {who:"auntie", name:"茶農阿姨", place:"製茶第三步・揉捻", text:"第三步是揉捻。把茶葉放在布巾裡揉成球、再解開重複，讓茶葉捲曲，茶汁附著在表面。"},
+     {who:"teabasket", name:"茶簍怪", place:"製茶第三步・揉捻", text:"我來幫忙！揉好的茶葉泡起來，香氣和滋味才會跑出來喔。"}
+   ],
+   question:{q:"揉捻會讓茶葉變成什麼樣子？", options:["捲曲成條或球狀","變成粉末","變成一大片","變成冰塊"], a:0,
+     why:"揉捻讓茶葉捲曲，茶汁附著在表面，泡茶時香氣更容易釋放。"},
+   done:"揉捻完成！茶葉捲成一顆顆小球。最後一步是烘焙，去炭窯旁邊的烘焙爐找阿姨。"},
+  {id:"roast", name:"烘焙", place:"烘焙爐", x:252, y:452,
+   intro:[
+     {who:"auntie", name:"茶農阿姨", place:"製茶第四步・烘焙", text:"最後一步是烘焙。用炭火慢慢烘，去除多餘水分，烘出鐵觀音濃郁的香氣和喉韻。"},
+     {who:"kiln", name:"炭窯怪", place:"製茶第四步・烘焙", text:"我的炭火最穩定了！以前茶農燒相思木炭，就是為了烘出這一味。"}
+   ],
+   question:{q:"烘焙對鐵觀音有什麼幫助？", options:["去除水分、增加香氣和喉韻","讓茶葉變濕","讓茶葉發芽","讓茶葉變甜點"], a:0,
+     why:"烘焙去除水分、固定香氣，鐵觀音的熟果香和喉韻就是這樣來的。"},
+   done:"烘焙完成！四個製茶步驟全部找回來了，茶香飄滿整個茶山！"}
 ];
 
 /* ============ State ============ */
@@ -701,6 +901,9 @@ var state = freshState();
 function freshState(){
   return { captured:{}, visited:{}, stakes:{}, repaired:false, seenOpening:false,
            finaleSeen:false, finaleDate:null,
+           /* 貓空茶山（第二區）：舊存檔沒有這些欄位時用預設值 */
+           area:"street", teaStarted:false, teaStep:0, teaDone:false,
+           finale2Seen:false, finale2Date:null, mkArrived:false,
            player:{x:480,y:470}, facing:1 };
 }
 var partner = {x:430,y:468};
@@ -719,10 +922,30 @@ function stakeCount(){ return Object.keys(state.stakes).length; }
 function caughtCount(){ return Object.keys(state.captured).length; }
 function visitedCount(){ return Object.keys(state.visited).length; }
 function canRepair(){ return stakeCount()>=3 || !!state.captured.fence; }
-/* All-complete is derived from existing progress (fence repaired +
-   5 landmarks surveyed + 5 monsters captured), so old save codes
-   qualify automatically with no migration. */
-function allComplete(){ return state.repaired && visitedCount()>=5 && caughtCount()>=5; }
+function areaMonsters(area){ return MONSTERS.filter(function(m){ return m.area===area; }); }
+function areaCaught(area){
+  return areaMonsters(area).filter(function(m){ return state.captured[m.id]; }).length;
+}
+function areaVisited(list){
+  return list.filter(function(l){ return state.visited[l.id]; }).length;
+}
+function streetCaught(){ return areaCaught("street"); }
+function mkCaught(){ return areaCaught("maokong"); }
+function streetVisited(){ return areaVisited(LANDMARKS); }
+function mkVisited(){ return areaVisited(MK_LANDMARKS); }
+function partnerId(){ return state.teaDone? "picktea":"chabao"; }
+function partnerName(){ return state.teaDone? "採茶獸":"茶苞仔"; }
+function inMaokong(){ return state.area==="maokong"; }
+function areaLandmarks(){ return inMaokong()? MK_LANDMARKS : LANDMARKS; }
+/* Street all-complete is derived from existing progress (fence repaired +
+   5 street landmarks + 5 street monsters), so old save codes qualify
+   automatically with no migration. */
+function allComplete(){ return state.repaired && streetVisited()>=5 && streetCaught()>=5; }
+/* Grand complete: both areas fully done -> upgraded certificate. */
+function grandComplete(){
+  return allComplete() && state.teaDone && mkVisited()>=MK_LANDMARKS.length &&
+         mkCaught()>=areaMonsters("maokong").length;
+}
 
 var toastTimer = null;
 function toast(msg){
@@ -1113,6 +1336,130 @@ function drawGrandpaBack(P, wood, woodDark){
   P.circ(39, 152, 11, "#c98d54");
   P.limb(138, 118, 160, 140, 19, "#b57a45");
   P.circ(164, 144, 11, "#c98d54");
+}
+function drawAuntieBack(P, ctx, skin){
+  /* legs + shoes */
+  P.rr(72, 150, 20, 24, 9, "#3d5a80");
+  P.rr(108, 150, 20, 24, 9, "#3d5a80");
+  P.ell(74, 181, 25, 11, "#7a4b28");
+  P.ell(126, 181, 25, 11, "#7a4b28");
+  /* skirt back */
+  P.shape(function(c){
+    c.moveTo(62, 112); c.lineTo(138, 112); c.lineTo(146, 160);
+    c.quadraticCurveTo(100, 172, 54, 160);
+  }, P.grad(112, 168, "#7a4b8c", "#5d3a6e"));
+  /* blouse back + floral sleeves */
+  P.rr(56, 82, 88, 44, 18, P.grad(82, 126, "#ff9db0", "#e56b8c"));
+  P.limb(62, 94, 42, 128, 19, "#e56b8c");
+  P.circ(41, 133, 10, skin);
+  P.limb(138, 94, 158, 128, 19, "#e56b8c");
+  P.circ(159, 133, 10, skin);
+  P.flower(52, 106, 6, "#ffffff");
+  P.flower(148, 106, 6, "#ffffff");
+  /* tea basket on the back, full of leaves */
+  P.shape(function(c){
+    c.moveTo(64, 92); c.lineTo(136, 92);
+    c.quadraticCurveTo(132, 132, 124, 146);
+    c.quadraticCurveTo(100, 154, 76, 146);
+    c.quadraticCurveTo(68, 132, 64, 92);
+  }, P.grad(92, 152, "#e8b96e", "#c98d54"));
+  P.qline(84, 94, 82, 124, 86, 150, "rgba(138,90,51,.65)", 4);
+  P.qline(116, 94, 118, 124, 114, 150, "rgba(138,90,51,.65)", 4);
+  P.rr(58, 82, 84, 17, 8, "#b57a45");
+  P.leaf(78, 84, 30, 11, -2.4, "#57a84f");
+  P.leaf(100, 80, 34, 12, -Math.PI / 2, "#8fce62");
+  P.leaf(122, 84, 30, 11, -0.75, "#35a86b");
+  /* hair bun + straw hat from behind */
+  P.ell(100, 66, 38, 36, "#4a2f1d");
+  P.circ(100, 84, 15, "#38220f");
+  P.ell(100, 44, 66, 17, P.grad(28, 58, "#f2d38a", "#d9a45b"));
+  P.shape(function(c){
+    c.moveTo(66, 42);
+    c.quadraticCurveTo(74, 12, 100, 12);
+    c.quadraticCurveTo(126, 12, 134, 42);
+    c.quadraticCurveTo(100, 32, 66, 42);
+  }, P.grad(12, 42, "#f7e0a0", "#e0b264"));
+  P.rr(66, 34, 68, 11, 5, "#d9534f", 3);
+}
+function drawPickteaTurn(P, ctx, view){
+  if(view === "back"){
+    P.ell(68, 181, 26, 12, "#256b38");
+    P.ell(132, 181, 26, 12, "#256b38");
+    P.shape(function(c){
+      c.moveTo(100, 34);
+      c.bezierCurveTo(142, 34, 166, 76, 166, 118);
+      c.bezierCurveTo(166, 158, 137, 183, 100, 183);
+      c.bezierCurveTo(63, 183, 34, 158, 34, 118);
+      c.bezierCurveTo(34, 76, 58, 34, 100, 34);
+    }, P.grad(34, 183, "#7ed957", "#2e8a3e"));
+    /* tea basket on the back */
+    P.shape(function(c){
+      c.moveTo(66, 96); c.lineTo(134, 96);
+      c.quadraticCurveTo(130, 138, 122, 152);
+      c.quadraticCurveTo(100, 160, 78, 152);
+      c.quadraticCurveTo(70, 138, 66, 96);
+    }, P.grad(96, 158, "#e8b96e", "#c98d54"));
+    P.qline(86, 98, 84, 130, 88, 156, "rgba(138,90,51,.65)", 4);
+    P.qline(114, 98, 116, 130, 112, 156, "rgba(138,90,51,.65)", 4);
+    P.rr(60, 86, 80, 17, 8, "#b57a45");
+    P.leaf(82, 88, 28, 10, -2.4, "#57a84f");
+    P.leaf(100, 84, 32, 11, -Math.PI / 2, "#8fce62");
+    P.leaf(118, 88, 28, 10, -0.75, "#35a86b");
+    /* scarf knot + arms */
+    P.ell(100, 72, 30, 12, "#d9534f");
+    P.qlimb(46, 126, 32, 148, 44, 164, 17, "#2e7d46");
+    P.ell(46, 166, 11, 9, "#35a86b");
+    P.qlimb(154, 126, 168, 148, 156, 164, 17, "#2e7d46");
+    P.ell(154, 166, 11, 9, "#35a86b");
+    /* leaf crown from behind */
+    P.leaf(100, 38, 44, 16, -2.75, "#2e7d46");
+    P.leaf(100, 34, 48, 17, -Math.PI / 2, "#57a84f");
+    P.leaf(100, 38, 44, 16, -0.4, "#35a86b");
+    P.circ(100, 30, 8, "#f2b33d", 3);
+  } else { /* side, facing right */
+    P.ell(60, 181, 24, 11, "#1d5c30");
+    P.ell(130, 183, 27, 12, "#256b38");
+    /* basket behind */
+    P.shape(function(c){
+      c.moveTo(28, 92); c.lineTo(84, 92);
+      c.quadraticCurveTo(80, 134, 72, 148);
+      c.quadraticCurveTo(52, 155, 38, 146);
+      c.quadraticCurveTo(30, 132, 28, 92);
+    }, P.grad(92, 152, "#e8b96e", "#c98d54"));
+    P.rr(22, 82, 68, 16, 8, "#b57a45");
+    P.leaf(44, 84, 28, 10, -2.3, "#57a84f");
+    P.leaf(62, 80, 30, 11, -1.2, "#8fce62");
+    P.shape(function(c){
+      c.moveTo(96, 34);
+      c.bezierCurveTo(138, 34, 162, 76, 162, 118);
+      c.bezierCurveTo(162, 158, 133, 183, 96, 183);
+      c.bezierCurveTo(59, 183, 30, 158, 30, 118);
+      c.bezierCurveTo(30, 76, 54, 34, 96, 34);
+    }, P.grad(34, 183, "#7ed957", "#2e8a3e"));
+    ctx.save(); ctx.globalAlpha = 0.9;
+    P.ell(116, 152, 29, 24, "#fff3cf", 0);
+    ctx.restore();
+    P.ell(104, 74, 28, 11, "#d9534f");
+    P.eye(124, 98, 14, 20);
+    P.smile(132, 124, 12);
+    P.cheek(104, 120);
+    /* arm holding a tea cup in front */
+    P.qlimb(76, 132, 104, 150, 132, 150, 17, "#2e7d46");
+    P.ell(134, 152, 11, 9, "#35a86b");
+    P.shape(function(c){
+      c.moveTo(136, 138); c.lineTo(166, 138);
+      c.quadraticCurveTo(164, 156, 151, 157);
+      c.quadraticCurveTo(138, 156, 136, 138);
+    }, "#fbfff8");
+    P.ell(151, 139, 15, 5, "#c98d54", 3);
+    P.qline(146, 128, 142, 120, 147, 112, "rgba(87,184,214,.8)", 4);
+    P.qline(158, 128, 154, 120, 159, 112, "rgba(87,184,214,.8)", 4);
+    /* leaf crown leaning forward */
+    P.leaf(96, 38, 42, 15, -2.85, "#2e7d46");
+    P.leaf(96, 34, 47, 16, -1.35, "#57a84f");
+    P.leaf(96, 38, 44, 15, -0.25, "#35a86b");
+    P.circ(100, 30, 8, "#f2b33d", 3);
+  }
 }
 function drawCharacter(ctx, id, view){
   var P = makePainter(ctx);
@@ -1614,6 +1961,415 @@ function drawCharacter(ctx, id, view){
     P.cheek(150, 116);
     P.circ(186, 108, 2.6, "#2e7d46", 0);
     P.qline(172, 120, 182, 126, 190, 118, "#2e7d46", 4.5);
+
+  } else if (id === "auntie"){
+    if (view === "back"){ drawAuntieBack(P, ctx, skin); }
+    else {
+    /* legs + shoes */
+    P.rr(72, 150, 20, 24, 9, "#3d5a80");
+    P.rr(108, 150, 20, 24, 9, "#3d5a80");
+    P.ell(74, 181, 25, 11, "#7a4b28");
+    P.ell(126, 181, 25, 11, "#7a4b28");
+    /* skirt */
+    P.shape(function(c){
+      c.moveTo(62, 112); c.lineTo(138, 112); c.lineTo(146, 160);
+      c.quadraticCurveTo(100, 172, 54, 160);
+    }, P.grad(112, 168, "#7a4b8c", "#5d3a6e"));
+    P.flower(76, 140, 7, "#ffb3ba");
+    P.flower(122, 148, 7, "#ffffff");
+    /* blouse + floral sleeves + arms */
+    P.rr(56, 82, 88, 44, 18, P.grad(82, 126, "#ff9db0", "#e56b8c"));
+    P.limb(62, 94, 42, 128, 19, "#e56b8c");
+    P.circ(41, 133, 10, skin);
+    P.limb(138, 94, 154, 122, 19, "#e56b8c");
+    P.flower(52, 106, 6, "#ffffff");
+    P.flower(146, 102, 6, "#ffffff");
+    /* apron with pocket + tea cup */
+    P.shape(function(c){
+      c.moveTo(74, 92); c.lineTo(126, 92); c.lineTo(132, 152);
+      c.quadraticCurveTo(100, 160, 68, 152);
+    }, P.grad(92, 158, "#fff8e6", "#f2e2c4"));
+    P.rr(86, 126, 28, 22, 7, "#f2b33d", 3.5);
+    P.leaf(94, 140, 16, 6, -0.8, "#57a84f");
+    /* hand holding a small teapot */
+    P.ell(162, 138, 24, 18, P.grad(120, 156, "#c98d54", "#8a5a33"));
+    P.shape(function(c){
+      c.moveTo(180, 132);
+      c.quadraticCurveTo(194, 126, 196, 116);
+      c.quadraticCurveTo(186, 114, 178, 124);
+    }, "#8a5a33");
+    P.ell(162, 122, 13, 6, "#7a4b28");
+    P.circ(162, 117, 5.5, "#f2b33d", 3);
+    P.circ(150, 130, 10, skin);
+    P.qline(158, 108, 154, 100, 159, 92, "rgba(87,184,214,.85)", 4);
+    /* basket strap over shoulder */
+    P.line(66, 88, 132, 150, OUTLINE, 13);
+    P.line(66, 88, 132, 150, "#8a5a33", 7);
+    /* ears + face */
+    P.circ(60, 66, 10, skin);
+    P.circ(140, 66, 10, skin);
+    P.ell(100, 64, 41, 40, skin);
+    /* hair sides + fringe */
+    P.rr(56, 40, 16, 44, 8, "#4a2f1d");
+    P.rr(128, 40, 16, 44, 8, "#4a2f1d");
+    P.shape(function(c){
+      c.moveTo(62, 52);
+      c.quadraticCurveTo(80, 38, 100, 48);
+      c.quadraticCurveTo(120, 38, 138, 52);
+      c.quadraticCurveTo(100, 34, 62, 52);
+    }, "#4a2f1d", 3.5);
+    /* straw hat */
+    P.ell(100, 44, 68, 17, P.grad(28, 58, "#f2d38a", "#d9a45b"));
+    P.qline(44, 44, 100, 56, 156, 44, "rgba(138,90,51,.5)", 3.5);
+    P.shape(function(c){
+      c.moveTo(66, 42);
+      c.quadraticCurveTo(74, 12, 100, 12);
+      c.quadraticCurveTo(126, 12, 134, 42);
+      c.quadraticCurveTo(100, 32, 66, 42);
+    }, P.grad(12, 42, "#f7e0a0", "#e0b264"));
+    P.rr(66, 34, 68, 11, 5, "#d9534f", 3);
+    P.leaf(122, 26, 24, 9, -0.6, "#57a84f");
+    /* kind face */
+    P.qline(74, 60, 84, 55, 93, 60, "#4a2f1d", 4.5);
+    P.qline(107, 60, 116, 55, 126, 60, "#4a2f1d", 4.5);
+    P.eye(84, 70, 9, 12.5);
+    P.eye(116, 70, 9, 12.5);
+    P.qline(100, 78, 104, 83, 99, 86, "#e0a878", 3.5);
+    P.smile(100, 92, 16);
+    P.cheek(69, 84);
+    P.cheek(131, 84);
+    }
+
+  } else if (id === "picktea"){
+    if (view === "back" || view === "side"){ drawPickteaTurn(P, ctx, view); }
+    else {
+    P.ell(68, 181, 26, 12, "#256b38");
+    P.ell(132, 181, 26, 12, "#256b38");
+    P.line(60, 176, 60, 185, "#1d5c30", 3.5);
+    P.line(124, 176, 124, 185, "#1d5c30", 3.5);
+    /* basket peeking behind shoulders */
+    P.rr(22, 84, 34, 52, 12, "#c98d54");
+    P.rr(144, 84, 34, 52, 12, "#c98d54");
+    P.leaf(36, 86, 26, 10, -2.3, "#57a84f");
+    P.leaf(164, 86, 26, 10, -0.85, "#8fce62");
+    /* bigger, deeper-green body */
+    P.shape(function(c){
+      c.moveTo(100, 34);
+      c.bezierCurveTo(142, 34, 166, 76, 166, 118);
+      c.bezierCurveTo(166, 158, 137, 183, 100, 183);
+      c.bezierCurveTo(63, 183, 34, 158, 34, 118);
+      c.bezierCurveTo(34, 76, 58, 34, 100, 34);
+    }, P.grad(34, 183, "#7ed957", "#2e8a3e"));
+    ctx.save(); ctx.globalAlpha = 0.35;
+    P.ell(62, 76, 13, 26, "#ffffff", 0);
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = 0.92;
+    P.ell(100, 154, 36, 27, "#fff3cf", 0);
+    ctx.restore();
+    /* red scarf */
+    P.ell(100, 76, 34, 13, "#d9534f");
+    P.shape(function(c){
+      c.moveTo(122, 82); c.lineTo(140, 88); c.lineTo(134, 114); c.lineTo(118, 100);
+    }, "#c0392b", 3.5);
+    /* leaf crown */
+    P.leaf(100, 40, 46, 17, -2.75, "#2e7d46");
+    P.leaf(100, 36, 50, 18, -Math.PI / 2, "#57a84f");
+    P.leaf(100, 40, 46, 17, -0.4, "#35a86b");
+    P.circ(100, 32, 9, "#f2b33d", 3);
+    P.circ(97, 29, 3, "#ffffff", 0);
+    /* confident eyes */
+    P.qline(58, 82, 72, 76, 86, 82, "#1d5c30", 5);
+    P.qline(114, 82, 128, 76, 142, 82, "#1d5c30", 5);
+    P.eye(72, 100, 15, 21);
+    P.eye(128, 100, 15, 21);
+    P.openSmile(100, 124, 26, 13);
+    P.cheek(48, 122);
+    P.cheek(152, 122);
+    /* arms holding a tea tray with cup */
+    P.qlimb(44, 130, 58, 150, 78, 152, 17, "#2e7d46");
+    P.qlimb(156, 130, 142, 150, 122, 152, 17, "#2e7d46");
+    P.ell(100, 156, 42, 10, "#8a5a33");
+    P.shape(function(c){
+      c.moveTo(84, 138); c.lineTo(116, 138);
+      c.quadraticCurveTo(114, 152, 100, 153);
+      c.quadraticCurveTo(86, 152, 84, 138);
+    }, "#fbfff8");
+    P.ell(100, 139, 16, 5, "#c98d54", 3);
+    P.qline(94, 130, 90, 122, 95, 114, "rgba(87,184,214,.85)", 4);
+    P.qline(106, 130, 102, 122, 107, 114, "rgba(87,184,214,.85)", 4);
+    P.ell(78, 152, 11, 9, "#35a86b");
+    P.ell(122, 152, 11, 9, "#35a86b");
+    }
+
+  } else if (id === "tieguanyin"){
+    /* steam curls */
+    P.qline(52, 52, 44, 38, 54, 26, "rgba(87,184,214,.8)", 5);
+    P.qline(148, 52, 156, 38, 146, 26, "rgba(87,184,214,.8)", 5);
+    /* feet */
+    P.ell(66, 181, 26, 12, "#5d3a1e");
+    P.ell(134, 181, 26, 12, "#5d3a1e");
+    /* rolled tea-leaf ball body */
+    P.shape(function(c){
+      c.moveTo(100, 40);
+      c.bezierCurveTo(144, 40, 168, 82, 168, 120);
+      c.bezierCurveTo(168, 158, 138, 182, 100, 182);
+      c.bezierCurveTo(62, 182, 32, 158, 32, 120);
+      c.bezierCurveTo(32, 82, 56, 40, 100, 40);
+    }, P.grad(40, 182, "#a06a3a", "#5d3a1e"));
+    /* leaf-roll swirls */
+    [[62, 78, 17], [138, 78, 17], [52, 122, 15], [148, 122, 15], [100, 158, 16]].forEach(function(sp){
+      ctx.beginPath(); ctx.arc(sp[0], sp[1], sp[2], Math.PI * 0.2, Math.PI * 1.85);
+      ctx.strokeStyle = "rgba(61,38,18,.75)"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.stroke();
+      ctx.beginPath(); ctx.arc(sp[0], sp[1], sp[2] * 0.5, Math.PI * 1.1, Math.PI * 2.7);
+      ctx.strokeStyle = "rgba(61,38,18,.6)"; ctx.lineWidth = 4; ctx.stroke();
+    });
+    ctx.save(); ctx.globalAlpha = 0.3;
+    P.ell(62, 74, 13, 25, "#ffe9a8", 0);
+    ctx.restore();
+    /* golden crown with tea sprout */
+    P.shape(function(c){
+      c.moveTo(64, 52); c.lineTo(58, 22); c.lineTo(82, 38);
+      c.lineTo(100, 14); c.lineTo(118, 38); c.lineTo(142, 22); c.lineTo(136, 52);
+      c.quadraticCurveTo(100, 62, 64, 52);
+    }, P.grad(14, 58, "#ffd97a", "#e79a1e"));
+    P.circ(58, 20, 7, "#f2b33d", 3);
+    P.circ(100, 12, 8, "#f2b33d", 3);
+    P.circ(142, 20, 7, "#f2b33d", 3);
+    P.leaf(100, 30, 22, 8, -Math.PI / 2, "#57a84f");
+    /* regal face */
+    P.qline(64, 92, 78, 85, 90, 92, "#3d2612", 6.5);
+    P.qline(110, 92, 122, 85, 136, 92, "#3d2612", 6.5);
+    P.eye(78, 106, 13, 18);
+    P.eye(122, 106, 13, 18);
+    P.cheek(54, 124);
+    P.cheek(146, 124);
+    /* moustache + smile */
+    P.ell(84, 128, 17, 9, "#fff3cf");
+    P.ell(116, 128, 17, 9, "#fff3cf");
+    P.smile(100, 134, 14, "#3d2612");
+    /* arms: one waving, one holding teapot scepter */
+    P.qlimb(40, 122, 24, 104, 22, 84, 17, "#7a4b28");
+    P.ell(22, 80, 12, 10, "#8a5a33");
+    P.limb(160, 122, 176, 104, 17, "#7a4b28");
+    P.line(178, 140, 178, 66, OUTLINE, 13);
+    P.line(178, 140, 178, 66, "#8a5a33", 7);
+    P.ell(178, 56, 21, 16, P.grad(40, 72, "#c98d54", "#8a5a33"));
+    P.shape(function(c){
+      c.moveTo(194, 52);
+      c.quadraticCurveTo(206, 46, 207, 38);
+      c.quadraticCurveTo(198, 36, 192, 44);
+    }, "#8a5a33");
+    P.ell(178, 43, 11, 5.5, "#7a4b28");
+    P.circ(178, 38, 5, "#f2b33d", 2.5);
+    P.ell(174, 108, 11, 9, "#8a5a33");
+
+  } else if (id === "pothole"){
+    P.drop(30, 36, 11, "#57b8d6");
+    P.drop(176, 32, 9, "#57b8d6");
+    P.shape(function(c){
+      c.moveTo(30, 128);
+      c.quadraticCurveTo(8, 124, 6, 138);
+      c.quadraticCurveTo(16, 148, 32, 144);
+    }, "#57a84f");
+    P.ell(56, 179, 27, 12, "#2e7d46");
+    P.ell(132, 179, 27, 12, "#2e7d46");
+    /* rock shell with potholes */
+    var rockPath = function(c){
+      c.moveTo(24, 144);
+      c.bezierCurveTo(24, 84, 56, 44, 96, 44);
+      c.bezierCurveTo(136, 44, 166, 84, 166, 144);
+      c.bezierCurveTo(166, 158, 138, 166, 96, 166);
+      c.bezierCurveTo(52, 166, 24, 158, 24, 144);
+    };
+    P.shape(rockPath, P.grad(44, 166, "#b8c9d4", "#71879a"));
+    ctx.save();
+    ctx.beginPath(); rockPath(ctx); ctx.closePath(); ctx.clip();
+    P.qline(58, 46, 50, 104, 56, 166, "rgba(61,85,102,.55)", 4);
+    P.qline(132, 46, 142, 104, 136, 166, "rgba(61,85,102,.55)", 4);
+    ctx.restore();
+    /* pothole bowls with water */
+    [[66, 84, 21], [118, 70, 16], [96, 118, 24], [52, 128, 14], [140, 122, 15]].forEach(function(ph){
+      P.ell(ph[0], ph[1], ph[2], ph[2] * 0.62, "#4a6175");
+      P.ell(ph[0], ph[1] - 2, ph[2] * 0.78, ph[2] * 0.44, "#57b8d6", 0);
+      P.circ(ph[0] - ph[2] * 0.3, ph[1] - 4, 3, "#ffffff", 0);
+    });
+    P.shape(rockPath, "rgba(0,0,0,0)", 4.5);
+    P.ell(96, 158, 56, 13, "#fff3cf");
+    /* grass on shell */
+    P.grass(78, 50, 24, "#57a84f");
+    P.flower(122, 48, 7, "#ffb3ba");
+    /* neck + head */
+    P.limb(148, 122, 162, 110, 24, "#57a84f");
+    P.ell(163, 100, 30, 33, P.grad(68, 132, "#8fce62", "#3f9142"));
+    P.qline(152, 80, 164, 74, 176, 80, "#2e7d46", 5);
+    P.eye(168, 96, 11, 15);
+    P.cheek(150, 116);
+    P.circ(186, 108, 2.6, "#2e7d46", 0);
+    P.qline(172, 120, 182, 126, 190, 118, "#2e7d46", 4.5);
+
+  } else if (id === "kiln"){
+    /* smoke puffs */
+    ctx.save(); ctx.globalAlpha = 0.85;
+    P.circ(128, 26, 13, "#ffffff", 3);
+    P.circ(146, 14, 10, "#ffffff", 3);
+    P.circ(112, 14, 9, "#ffffff", 3);
+    ctx.restore();
+    /* feet */
+    P.ell(64, 181, 26, 12, "#7a4b28");
+    P.ell(136, 181, 26, 12, "#7a4b28");
+    /* brick dome body */
+    var kilnPath = function(c){
+      c.moveTo(34, 172);
+      c.lineTo(34, 104);
+      c.bezierCurveTo(34, 60, 62, 38, 100, 38);
+      c.bezierCurveTo(138, 38, 166, 60, 166, 104);
+      c.lineTo(166, 172);
+      c.quadraticCurveTo(100, 182, 34, 172);
+    };
+    P.shape(kilnPath, P.grad(38, 178, "#e07f5a", "#b8433f"));
+    ctx.save();
+    ctx.beginPath(); kilnPath(ctx); ctx.closePath(); ctx.clip();
+    [66, 88, 110, 132, 154].forEach(function(y, i){
+      P.line(28, y, 172, y, "rgba(122,42,32,.65)", 4);
+      for (var bx = 44 + (i % 2) * 18; bx < 168; bx += 36)
+        P.line(bx, y, bx, y + 22, "rgba(122,42,32,.5)", 3.5);
+    });
+    ctx.restore();
+    P.shape(kilnPath, "rgba(0,0,0,0)", 4.5);
+    /* chimney */
+    P.rr(116, 16, 26, 34, 7, "#c0392b");
+    P.rr(112, 10, 34, 13, 6, "#7a2a20");
+    /* arch fire mouth */
+    P.shape(function(c){
+      c.moveTo(66, 172);
+      c.lineTo(66, 128);
+      c.quadraticCurveTo(66, 104, 100, 104);
+      c.quadraticCurveTo(134, 104, 134, 128);
+      c.lineTo(134, 172);
+      c.quadraticCurveTo(100, 179, 66, 172);
+    }, "#3d2612");
+    /* glowing coals + flame */
+    P.ell(100, 164, 30, 12, "#e07f2e", 0);
+    P.ell(84, 166, 12, 8, "#f2b33d", 0);
+    P.ell(116, 166, 12, 8, "#d9534f", 0);
+    P.shape(function(c){
+      c.moveTo(100, 116);
+      c.quadraticCurveTo(118, 138, 110, 156);
+      c.quadraticCurveTo(100, 166, 90, 156);
+      c.quadraticCurveTo(82, 138, 100, 116);
+    }, "#f2994a", 3.5);
+    P.shape(function(c){
+      c.moveTo(100, 132);
+      c.quadraticCurveTo(110, 146, 104, 156);
+      c.quadraticCurveTo(100, 160, 96, 156);
+      c.quadraticCurveTo(90, 146, 100, 132);
+    }, "#ffd97a", 0);
+    /* logs */
+    P.line(76, 168, 98, 160, "#7a4b28", 8);
+    P.line(124, 168, 102, 160, "#5d3a1e", 8);
+    /* face above the arch */
+    P.qline(64, 66, 76, 60, 87, 66, "#7a2a20", 6);
+    P.qline(113, 66, 124, 60, 136, 66, "#7a2a20", 6);
+    P.eye(76, 80, 11, 15);
+    P.eye(124, 80, 11, 15);
+    P.cheek(54, 94);
+    P.cheek(146, 94);
+    /* arms holding a log */
+    P.qlimb(40, 122, 24, 142, 36, 158, 17, "#b8433f");
+    P.ell(38, 160, 12, 10, "#c0392b");
+    P.qlimb(160, 122, 176, 142, 164, 158, 17, "#b8433f");
+    P.ell(162, 160, 12, 10, "#c0392b");
+
+  } else if (id === "gondola"){
+    /* wings */
+    P.shape(function(c){
+      c.moveTo(44, 96);
+      c.quadraticCurveTo(8, 78, 6, 52);
+      c.quadraticCurveTo(30, 58, 48, 76);
+    }, "rgba(174,227,255,.9)", 3.5);
+    P.shape(function(c){
+      c.moveTo(156, 96);
+      c.quadraticCurveTo(192, 78, 194, 52);
+      c.quadraticCurveTo(170, 58, 152, 76);
+    }, "rgba(174,227,255,.9)", 3.5);
+    /* hanger arm + wheels on cable */
+    P.line(16, 16, 184, 8, OUTLINE, 7);
+    P.circ(84, 14, 10, "#3d5566");
+    P.circ(116, 12, 10, "#3d5566");
+    P.circ(84, 14, 4, "#f2b33d", 2);
+    P.circ(116, 12, 4, "#f2b33d", 2);
+    P.line(100, 14, 100, 46, OUTLINE, 14);
+    P.line(100, 14, 100, 46, "#3d5566", 8);
+    /* cabin body */
+    P.rr(42, 46, 116, 118, 26, P.grad(46, 164, "#7ed3f2", "#2f9ec4"));
+    P.rr(42, 118, 116, 46, 20, "#fbfff8");
+    P.line(42, 118, 158, 118, OUTLINE, 4.5);
+    /* big window with face */
+    P.rr(56, 58, 88, 54, 16, "#eaf7ff");
+    P.qline(68, 74, 79, 68, 89, 74, "#2477a8", 5);
+    P.qline(111, 74, 121, 68, 132, 74, "#2477a8", 5);
+    P.eye(80, 88, 11, 15);
+    P.eye(120, 88, 11, 15);
+    P.openSmile(100, 100, 24, 11);
+    P.cheek(62, 100);
+    P.cheek(138, 100);
+    /* tea leaf logo on cabin skirt */
+    P.leaf(88, 146, 26, 10, -0.7, "#35a86b");
+    P.circ(126, 142, 8, "#f2b33d", 3);
+    /* arms + feet */
+    P.qlimb(46, 126, 30, 144, 40, 158, 15, "#2477a8");
+    P.ell(42, 160, 11, 9, "#57b8d6");
+    P.qlimb(154, 126, 170, 144, 160, 158, 15, "#2477a8");
+    P.ell(158, 160, 11, 9, "#57b8d6");
+    P.ell(72, 176, 22, 10, "#3d5566");
+    P.ell(128, 176, 22, 10, "#3d5566");
+
+  } else if (id === "teabasket"){
+    P.ell(68, 182, 23, 11, "#7a4b28");
+    P.ell(132, 182, 23, 11, "#7a4b28");
+    P.limb(40, 128, 20, 150, 17, "#b57a45");
+    P.limb(160, 128, 180, 150, 17, "#b57a45");
+    P.circ(19, 154, 11, "#c98d54");
+    P.circ(181, 154, 11, "#c98d54");
+    /* fresh tea leaves heaped on top */
+    P.circ(58, 66, 28, "#35a86b");
+    P.circ(100, 52, 32, "#57a84f");
+    P.circ(142, 66, 28, "#2e7d46");
+    P.leaf(66, 44, 38, 14, -2.3, "#8fce62");
+    P.leaf(100, 34, 42, 15, -Math.PI / 2, "#a8dd8a");
+    P.leaf(134, 44, 38, 14, -0.85, "#57a84f");
+    P.leaf(84, 58, 30, 11, -1.9, "#57a84f");
+    P.leaf(118, 58, 30, 11, -1.25, "#8fce62");
+    /* woven basket body */
+    var teaBasketPath = function(c){
+      c.moveTo(34, 94);
+      c.lineTo(166, 94);
+      c.quadraticCurveTo(162, 146, 152, 166);
+      c.quadraticCurveTo(100, 182, 48, 166);
+      c.quadraticCurveTo(38, 146, 34, 94);
+    };
+    P.shape(teaBasketPath, P.grad(94, 178, "#e8b96e", "#c98d54"));
+    ctx.save();
+    ctx.beginPath(); teaBasketPath(ctx); ctx.closePath(); ctx.clip();
+    [58, 82, 106, 130].forEach(function(x){
+      P.qline(x, 92, x - 4, 136, x - 8, 180, "rgba(138,90,51,.65)", 4);
+    });
+    [116, 138, 158].forEach(function(y){
+      P.qline(30, y, 100, y + 10, 170, y, "rgba(138,90,51,.65)", 4);
+    });
+    ctx.restore();
+    P.shape(teaBasketPath, "rgba(0,0,0,0)", 4.5);
+    P.rr(26, 84, 148, 23, 11, "#b57a45");
+    P.line(34, 95, 166, 95, "rgba(93,58,30,.5)", 3.5);
+    /* sprout badge + face */
+    P.leaf(100, 112, 20, 8, -Math.PI / 2, "#35a86b");
+    P.qline(66, 124, 78, 118, 89, 124, "#7a4b28", 5);
+    P.qline(111, 124, 122, 118, 134, 124, "#7a4b28", 5);
+    P.eye(78, 135, 10, 14);
+    P.eye(122, 135, 10, 14);
+    P.cheek(56, 148);
+    P.cheek(144, 148);
+    P.openSmile(100, 148, 26, 13);
   }
 }
 
@@ -1679,14 +2435,15 @@ var COLLIDERS = [
   {x:488,y:496,w:72,h:16},   /* fence right */
   {x:344,y:486,w:40,h:28},   /* grandpa by the fence */
   {x:216,y:506,w:48,h:20},   /* bench west */
-  {x:726,y:506,w:48,h:20}    /* bench east */
+  {x:726,y:506,w:48,h:20},   /* bench east */
+  {x:36,y:214,w:150,h:54}    /* 貓空纜車站 (street station) */
 ];
 var FENCE_GAP_COLLIDER = {x:468,y:496,w:24,h:16}; /* blocks once repaired */
 var LAMP_COLLIDERS = [
   {x:290,y:300,r:13},{x:670,y:300,r:13},{x:290,y:456,r:13},{x:730,y:456,r:13}
 ];
 var TREES = [
-  {x:330,y:96,r:30},{x:90,y:262,r:28},{x:905,y:268,r:30},{x:300,y:440,r:28},
+  {x:330,y:96,r:30},{x:238,y:252,r:26},{x:905,y:268,r:30},{x:300,y:440,r:28},
   {x:625,y:408,r:38},{x:880,y:452,r:28},{x:585,y:300,r:26}
 ];
 var GRASS_ZONES = [
@@ -1703,6 +2460,38 @@ var STAKES = [
   {id:"stake-river", x:318, y:532, hint:"景美溪畔"}
 ];
 var FENCE_POINT = {x:480,y:512,name:"破損的木柵欄"};
+var STREET_GONDOLA = {x:110,y:302,name:"貓空纜車站"};
+var MK_GONDOLA = {x:150,y:518,name:"搭纜車回木柵老街區"};
+var AUNTIE_POINT = {x:392,y:452,name:"茶農阿姨"};
+/* ---- 貓空茶山 gameplay layout (same 960x640 plane, second area) ---- */
+var MK_COLLIDERS = [
+  {x:52,y:392,w:150,h:104},  /* 貓空纜車站 building */
+  {x:76,y:176,w:148,h:96},   /* 相思木炭窯遺址 */
+  {x:452,y:96,w:216,h:110},  /* 茶葉研發推廣中心 */
+  {x:644,y:96,w:112,h:88},   /* 涼亭 */
+  {x:36,y:36,w:400,h:56},    /* NW tea terraces (raised) */
+  {x:680,y:36,w:244,h:48},   /* NE tea terraces (raised) */
+  {x:430,y:356,w:96,h:44},   /* withering racks 萎凋架 */
+  {x:516,y:420,w:88,h:44},   /* rolling table 揉捻桌 */
+  {x:214,y:420,w:76,h:44},   /* roaster 烘焙爐 */
+  {x:366,y:426,w:52,h:40},   /* 茶農阿姨 */
+  {x:716,y:500,w:196,h:36}   /* pothole stream rocks */
+];
+var MK_TREES = [
+  {x:740,y:196,r:34},{x:866,y:176,r:30},{x:836,y:356,r:30},
+  {x:300,y:150,r:28},{x:620,y:250,r:26},{x:120,y:330,r:26},{x:660,y:420,r:28}
+];
+var MK_LAMP_COLLIDERS = [
+  {x:300,y:452,r:13},{x:640,y:330,r:13},{x:470,y:262,r:13}
+];
+var MK_GRASS_ZONES = [
+  {id:"teagarden",x:180,y:296,w:250,h:118,pool:["teabasket","tieguanyin","teabasket"]},
+  {id:"eastgarden",x:556,y:296,w:224,h:108,pool:["gondola","teabasket","tieguanyin"]},
+  {id:"kilngrass",x:56,y:296,w:128,h:84,pool:["kiln","teabasket","kiln"]},
+  {id:"camphorgrass",x:700,y:272,w:204,h:92,pool:["teabasket","gondola","pothole"]},
+  {id:"potholereeds",x:648,y:436,w:252,h:62,pool:["pothole","gondola","pothole"]},
+  {id:"stationgrass",x:224,y:498,w:170,h:38,pool:["gondola","teabasket"]}
+];
 
 function seeded(n){ var x = Math.sin(n*127.1)*43758.5453; return x - Math.floor(x); }
 function W2X(x){ return (x-480)/20; }
@@ -1718,6 +2507,9 @@ var eyeDist = 6.8, eyeDistTarget = 6.8;  /* eye mode camera distance */
 var eyeBlend = 0;            /* 0 = top/pano camera, 1 = eye camera (animated) */
 var CAM_ZOOM_MAX = 1.65;
 var scene3d = null, camera3d = null, renderer3d = null, sceneReady = false;
+var streetGroup = null, maokongGroup = null;
+var auntieSprite = null;
+var gondolaCabins = [], kilnSmoke = [];
 var camFocus = null;
 var playerSprite = null, partnerSprite = null, grandpaSprite = null;
 var playerGhost = null, partnerGhost = null;  /* see-through outline when occluded */
@@ -1810,7 +2602,7 @@ function labelCanvas(text,star){
   }
   return c;
 }
-function makeLabel(id,text,x2d,y2d,height,worldW){
+function makeLabel(id,text,x2d,y2d,height,worldW,parent){
   var tex = new THREE.CanvasTexture(labelCanvas(text,false));
   if(THREE.SRGBColorSpace)tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -1819,7 +2611,7 @@ function makeLabel(id,text,x2d,y2d,height,worldW){
   sp.userData.baseW=worldW;
   sp.position.set(W2X(x2d),height,W2Z(y2d));
   sp.renderOrder = 10;
-  scene3d.add(sp);
+  (parent||scene3d).add(sp);
   labelSprites[id] = {sprite:sp,text:text,star:false};
   return sp;
 }
@@ -1962,8 +2754,9 @@ function cycleCamMode(){
 function updateCamUI(){
   var chip=$("zoomChip"); if(!chip)return;
   var atPano=camZoomTarget<=camZoomMin()*1.04;
-  if(camMode==="eye")chip.textContent="平視・站在主角背後看街景";
-  else if(atPano)chip.textContent="全景圖・整個木柵老街區";
+  var areaName=inMaokong()? "貓空茶山":"木柵老街區";
+  if(camMode==="eye")chip.textContent="平視・站在主角背後看"+(inMaokong()?"茶山":"街景");
+  else if(atPano)chip.textContent="全景圖・整個"+areaName;
   else chip.textContent="俯視・縮放 "+Math.round(camZoomTarget*100)+"%・跟隨主角";
   var active=camMode==="eye"? "eye" : (atPano? "pano" : (camZoomTarget<0.8? "pano":"top"));
   [["modeTopBtn","top"],["modeEyeBtn","eye"],["modePanoBtn","pano"]].forEach(function(pair){
@@ -1976,20 +2769,21 @@ function updateCamUI(){
   if(hint)hint.textContent=camMode==="eye"
     ? "平視・拖曳轉方向・V 切換"
     : (atPano? "全景圖・V 切換視角"
-             : "3D 老街區・拖曳轉視角・V 切換");
+             : (inMaokong()? "3D 貓空茶山・拖曳轉視角・V 切換"
+                           : "3D 老街區・拖曳轉視角・V 切換"));
 }
 /* ---- occlusion fade: whenever a building or tree canopy sits on the
    sight line between the camera and the player (or partner) — from any
    orbit angle, in any camera mode — it turns translucent and the
    character also shows as a see-through outline, so nobody can ever
    vanish behind a wall, eave or tree. ---- */
-function registerOccluder(group,rect,fadeTo,height){
+function registerOccluder(group,rect,fadeTo,height,area){
   var mats=[];
   group.traverse(function(o){
     if(o.isMesh && o.material && mats.indexOf(o.material)<0)mats.push(o.material);
   });
   occluders.push({group:group,rect:rect,mats:mats,opacity:1,
-                  fadeTo:fadeTo||0.3,height:height||4});
+                  fadeTo:fadeTo||0.3,height:height||4,area:area||"street"});
 }
 /* Does the 3D sight line camera -> character head pass through this
    occluder's footprint below its roof/canopy height? Sampled along the
@@ -2015,6 +2809,7 @@ function updateOccluders(dt){
   playerOccluded=false; partnerOccluded=false;
   for(var i=0;i<occluders.length;i++){
     var o=occluders[i];
+    if(o.area!==state.area)continue;
     var blockP=sightBlocked(o,cam,px,pz);
     var blockQ=sightBlocked(o,cam,qx,qz);
     if(blockP)playerOccluded=true;
@@ -2085,6 +2880,314 @@ function fenceRun3(parent,x1,x2,z,broken){
   return g;
 }
 
+/* beam/cable between two 3D points */
+function beam3(parent,a,b,r,color){
+  var dir=new THREE.Vector3().subVectors(b,a);
+  var len=dir.length();
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,6),mat3(color,0.6));
+  m.position.copy(a).addScaledVector(dir,0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+  parent.add(m); return m;
+}
+/* a gondola cabin that rides its cable in render3D */
+function makeCabin(parent,a,b,offset,color){
+  var g=new THREE.Group();
+  cyl3(g,0.05,0.05,1.15,0x3d5566,0,-0.55,0,{seg:8,cast:false});
+  box3(g,1.5,1.35,1.35,color,0,-1.85,0);
+  box3(g,1.56,0.62,1.41,0xeaf7ff,0,-1.62,0,{cast:false,rough:0.25});
+  box3(g,1.56,0.34,1.41,0xfbfff8,0,-2.36,0,{cast:false});
+  ball3(g,0.2,0x35a86b,0,-2.36,0.72,{cast:false,sz:0.35});
+  parent.add(g);
+  gondolaCabins.push({group:g,a:a.clone(),b:b.clone(),offset:offset});
+  return g;
+}
+/* ================= 貓空茶山 3D scene (second area) =================
+   Hillside tea terraces, winding mountain path, gondola station and
+   moving cabins, pavilion, camphor trail, brick kiln, pothole stream.
+   Gameplay still runs on the 960x640 plane (MK_* layout data). */
+function buildMaokongScene(){
+  var G=maokongGroup;
+  var dummy=new THREE.Object3D(), colTmp=new THREE.Color();
+  /* ground: layered tea-green checker, deeper than the street */
+  var checker=document.createElement("canvas"); checker.width=checker.height=128;
+  var cx2=checker.getContext("2d");
+  cx2.fillStyle="#5db56e"; cx2.fillRect(0,0,128,128);
+  cx2.fillStyle="#66c178"; cx2.fillRect(0,0,64,64); cx2.fillRect(64,64,64,64);
+  var checkerTex=new THREE.CanvasTexture(checker);
+  checkerTex.wrapS=checkerTex.wrapT=THREE.RepeatWrapping;
+  checkerTex.repeat.set(12,8);
+  if(THREE.SRGBColorSpace)checkerTex.colorSpace=THREE.SRGBColorSpace;
+  var ground=new THREE.Mesh(new THREE.PlaneGeometry(48,32),
+    new THREE.MeshStandardMaterial({map:checkerTex,roughness:1,metalness:0}));
+  ground.rotation.x=-Math.PI/2; ground.receiveShadow=true;
+  G.add(ground);
+  /* winding mountain path */
+  patch3(G,0,452,W,40,0xe8d9ae,0.02);
+  patch3(G,120,268,44,224,0xe8d9ae,0.021);
+  patch3(G,430,206,44,286,0xe8d9ae,0.021);
+  patch3(G,760,184,44,308,0xe8d9ae,0.021);
+  patch3(G,0,262,W,36,0xe8d9ae,0.022);
+  patch3(G,164,368,266,34,0xdfcfa2,0.023);
+  patch3(G,474,402,286,34,0xdfcfa2,0.023);
+  for(var px=14;px<W;px+=52){
+    patch3(G,px,468,26,7,0xd9c48c,0.03);
+    patch3(G,px+20,276,26,7,0xd9c48c,0.03);
+  }
+  /* stepped tea terraces (NW + NE raised bands) with bush rows */
+  function terrace(x,y,w,levels){
+    for(var i=0;i<levels;i++){
+      var ty=y+i*14, th=0.55+i*0.55;
+      var step=box3(G,w/20,th,0.72,i%2?0x4da866:0x57b56e,W2X(x+w/2),th/2,W2Z(ty+7));
+      step.castShadow=false;
+      box3(G,w/20,0.34,0.16,0x8a7a5f,W2X(x+w/2),th-0.1,W2Z(ty+13),{cast:false});
+    }
+  }
+  terrace(36,30,400,4);
+  terrace(680,30,244,3);
+  /* instanced tea bushes: terrace rows + garden rows */
+  var bushGeo=new THREE.SphereGeometry(0.66,10,8);
+  bushGeo.scale(1.25,0.62,1);
+  var bushSpots=[];
+  for(var r=0;r<4;r++)for(var bx=56;bx<424;bx+=26)bushSpots.push([bx+(r%2)*12,40+r*14,1.1+r*0.55]);
+  for(var r2=0;r2<3;r2++)for(var bx2=700;bx2<912;bx2+=26)bushSpots.push([bx2+(r2%2)*12,42+r2*14,1.1+r2*0.55]);
+  /* tea garden rows (encounter fields) with walking gaps */
+  [[196,312,404],[196,348,404],[196,384,404],[572,312,764],[572,348,764],[572,384,764]].forEach(function(row){
+    for(var gx=row[0];gx<row[2];gx+=30){
+      if(Math.abs(gx-252)<26||Math.abs(gx-668)<26)continue;
+      bushSpots.push([gx,row[1],0.32]);
+    }
+  });
+  var bushInst=new THREE.InstancedMesh(bushGeo,
+    new THREE.MeshStandardMaterial({roughness:1,metalness:0}),bushSpots.length);
+  bushSpots.forEach(function(sp,i){
+    dummy.position.set(W2X(sp[0]),sp[2],W2Z(sp[1]));
+    dummy.rotation.set(0,seeded(i*7)*Math.PI,0);
+    var sc=0.85+seeded(i*13)*0.45;
+    dummy.scale.set(sc,sc,sc);
+    dummy.updateMatrix();
+    bushInst.setMatrixAt(i,dummy.matrix);
+    colTmp.setHex([0x2e7d46,0x35a86b,0x57a84f,0x3f9142][i%4]);
+    bushInst.setColorAt(i,colTmp);
+  });
+  bushInst.instanceMatrix.needsUpdate=true;
+  if(bushInst.instanceColor)bushInst.instanceColor.needsUpdate=true;
+  bushInst.castShadow=true; bushInst.receiveShadow=true;
+  G.add(bushInst);
+  /* encounter grass / reeds */
+  var bladeGeo=new THREE.ConeGeometry(0.09,0.6,5);
+  bladeGeo.translate(0,0.3,0);
+  var reedGeo=new THREE.ConeGeometry(0.055,1.25,5);
+  reedGeo.translate(0,0.62,0);
+  MK_GRASS_ZONES.forEach(function(z,zi){
+    var reed=z.id==="potholereeds";
+    patch3(G,z.x,z.y,z.w,z.h,reed?0xa8c686:0x3f9e5f,0.035);
+    var n=Math.round(z.w*z.h/(reed?70:110));
+    var inst=new THREE.InstancedMesh(reed?reedGeo:bladeGeo,
+      new THREE.MeshStandardMaterial({roughness:1,metalness:0}),n);
+    for(var b=0;b<n;b++){
+      var gx=z.x+seeded(zi*1000+b*2)*(z.w-10)+5;
+      var gy=z.y+seeded(zi*1000+b*2+1)*(z.h-12)+6;
+      dummy.position.set(W2X(gx),0.03,W2Z(gy));
+      dummy.rotation.set((seeded(b*5+zi)-0.5)*0.35,seeded(b*7)*Math.PI,(seeded(b*11+zi)-0.5)*0.35);
+      var sc2=0.8+seeded(b*13+zi)*0.75;
+      dummy.scale.set(sc2,sc2*(0.9+seeded(b*17)*0.6),sc2);
+      dummy.updateMatrix();
+      inst.setMatrixAt(b,dummy.matrix);
+      colTmp.setHex(b%3?(reed?0x7fae56:0x2e7d46):0x8fce62);
+      inst.setColorAt(b,colTmp);
+    }
+    inst.instanceMatrix.needsUpdate=true;
+    if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
+    inst.receiveShadow=true;
+    G.add(inst);
+  });
+  /* ---- 貓空纜車站 station + tower + moving cabins ---- */
+  var station=new THREE.Group();
+  station.position.set(W2X(127),0,W2Z(444)); G.add(station);
+  box3(station,7.4,3.2,5,0xfff3cf,0,1.6,0);
+  roof3(station,5.8,8.4,1.3,0x2477a8,0,3.2,0,Math.PI/2);
+  windows3(station,-1.8,2.2,2.52,2,2.4,1.4,1.2,0x2477a8);
+  box3(station,1.8,2.3,0.16,0x8a5a33,1.9,1.15,2.54);
+  box3(station,7.8,0.32,1.1,0x57b8d6,0,2.85,2.9);
+  cyl3(station,0.16,0.22,6.4,0x3d5566,3.4,3.2,-1.4,{seg:10});
+  box3(station,2.4,0.26,0.26,0x3d5566,3.4,6.3,-1.4);
+  var mkA=new THREE.Vector3(W2X(127)+3.4,6.3,W2Z(444)-1.4);
+  var mkB=new THREE.Vector3(30,14.5,-26);
+  beam3(G,mkA,mkB,0.045,0x3d5566);
+  beam3(G,mkA.clone().add(new THREE.Vector3(0.8,0,0.6)),
+        mkB.clone().add(new THREE.Vector3(0.8,0,0.6)),0.045,0x3d5566);
+  makeCabin(G,mkA,mkB,0.12,0x57b8d6);
+  makeCabin(G,mkA,mkB,0.45,0xf2b33d);
+  makeCabin(G,mkA,mkB,0.78,0xd9534f);
+  registerOccluder(station,{x:52,y:392,w:150,h:104},0.28,4.2,"maokong");
+  /* ---- 相思木炭窯遺址 brick kiln ---- */
+  var kiln=new THREE.Group();
+  kiln.position.set(W2X(150),0,W2Z(224)); G.add(kiln);
+  var dome=ball3(kiln,3.1,0xb8433f,0,0.4,0,{sy:0.92,seg:18});
+  dome.scale.z=0.82;
+  [0.7,1.5,2.3].forEach(function(y){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(3.02-(y-0.4)*0.32,0.07,8,28),
+      mat3(0x7a2a20,0.9));
+    ring.rotation.x=Math.PI/2; ring.position.y=y; ring.scale.y=0.82;
+    kiln.add(ring);
+  });
+  box3(kiln,1.7,2.1,0.5,0x3d2612,0,1.05,2.35);
+  ball3(kiln,0.55,0xf2994a,0,0.55,2.55,{cast:false,sy:0.8,
+    material:new THREE.MeshBasicMaterial({color:0xf2994a})});
+  cyl3(kiln,0.42,0.5,1.7,0xc0392b,1.5,3.3,-0.6,{seg:12});
+  /* stacked acacia logs beside the kiln */
+  [[-3.6,1.8],[-3.6,2.6],[-3.55,2.2]].forEach(function(lp,i){
+    var log=cyl3(kiln,0.3,0.3,2.2,0x8a5a33,lp[0],0.32+(i===2?0.55:0),lp[1],{seg:10});
+    log.rotation.z=Math.PI/2;
+  });
+  registerOccluder(kiln,{x:76,y:176,w:148,h:96},0.3,3.4,"maokong");
+  /* kiln smoke puffs (animated) */
+  for(var sm=0;sm<5;sm++){
+    var puff=ball3(G,0.42,0xffffff,W2X(150)+1.5,4.4,W2Z(224)-0.6,
+      {cast:false,material:new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,
+        transparent:true,opacity:0.75})});
+    puff.userData.phase=sm/5;
+    kilnSmoke.push(puff);
+  }
+  /* ---- 茶葉研發推廣中心 ---- */
+  var center=new THREE.Group();
+  center.position.set(W2X(560),0,W2Z(151)); G.add(center);
+  box3(center,10.4,3.4,5.4,0xf7e8c3,0,1.7,0);
+  roof3(center,6.4,11.6,1.5,0x2e7d46,0,3.4,0,Math.PI/2);
+  box3(center,10.9,0.35,6,0x8a5a33,0,3.35,0);
+  windows3(center,-3,2.1,2.72,2,2.6,1.6,1.4,0x2e7d46,0xeaf7ff);
+  windows3(center,3,2.1,2.72,2,2.6,1.6,1.4,0x2e7d46,0xeaf7ff);
+  box3(center,2,2.4,0.16,0x6e4525,0,1.2,2.74);
+  box3(center,4.6,0.9,0.14,0x1d7a4f,0,2.95,2.76,{cast:false});
+  ball3(center,0.34,0x8fce62,-1.7,2.95,2.86,{cast:false,sz:0.35});
+  ball3(center,0.34,0xf2b33d,1.7,2.95,2.86,{cast:false,sz:0.35});
+  box3(center,4.2,0.32,1.2,0xe8d9ae,0,0.16,3.3);
+  ball3(center,0.7,0x35a86b,-5.6,0.58,2.4);
+  ball3(center,0.7,0x57a84f,5.6,0.58,2.4);
+  registerOccluder(center,{x:452,y:96,w:216,h:110},0.28,4.6,"maokong");
+  /* ---- 涼亭 pavilion ---- */
+  var pav=new THREE.Group();
+  pav.position.set(W2X(700),0,W2Z(140)); G.add(pav);
+  box3(pav,5.4,0.4,4.4,0xd9c9a3,0,0.2,0);
+  [[-2.3,-1.8],[2.3,-1.8],[-2.3,1.8],[2.3,1.8]].forEach(function(pp){
+    cyl3(pav,0.17,0.2,2.9,0x8a5a33,pp[0],1.85,pp[1],{seg:10});
+  });
+  var proof=new THREE.Mesh(new THREE.ConeGeometry(4.1,1.7,4),mat3(0xc0392b,0.8));
+  proof.position.y=4.1; proof.rotation.y=Math.PI/4;
+  proof.castShadow=true; pav.add(proof);
+  ball3(pav,0.3,0xf2b33d,0,5.1,0);
+  box3(pav,4.4,0.18,0.7,0xa06a3a,0,0.95,1.55);
+  box3(pav,4.4,0.18,0.7,0xa06a3a,0,0.95,-1.55);
+  registerOccluder(pav,{x:644,y:96,w:112,h:88},0.3,4.4,"maokong");
+  /* ---- 樟樹步道 boardwalk + signpost ---- */
+  for(var bw=0;bw<9;bw++)
+    patch3(G,742,196+bw*26,64,20,bw%2?0xc98d54:0xb57a45,0.04);
+  cyl3(G,0.09,0.11,2.2,0x7a4b28,W2X(726),1.1,W2Z(252),{seg:8});
+  box3(G,1.9,0.55,0.12,0x8a5a33,W2X(726),2.05,W2Z(252),{ry:0.35});
+  ball3(G,0.22,0x57a84f,W2X(726),2.05,W2Z(252)+0.1,{cast:false,sz:0.4});
+  /* ---- 壺穴 stream + rock slabs ---- */
+  patch3(G,632,496,328,52,0x2f9ec4,0.03);
+  patch3(G,632,488,328,12,0xecd9a0,0.032);
+  [[700,516,1.5],[770,526,1.9],[845,514,1.6],[905,528,1.4]].forEach(function(rk){
+    var slab=ball3(G,rk[2],0x8fa6b3,W2X(rk[0]),0.12,W2Z(rk[1]),{sy:0.32,seg:14});
+    slab.castShadow=false;
+    var hole=new THREE.Mesh(new THREE.CircleGeometry(rk[2]*0.30,20),
+      new THREE.MeshBasicMaterial({color:0x2f6a8a}));
+    hole.rotation.x=-Math.PI/2;
+    hole.position.set(W2X(rk[0]),0.12+rk[2]*0.32+0.02,W2Z(rk[1]));
+    G.add(hole);
+    var hole2=new THREE.Mesh(new THREE.CircleGeometry(rk[2]*0.17,18),
+      new THREE.MeshBasicMaterial({color:0x57b8d6}));
+    hole2.rotation.x=-Math.PI/2;
+    hole2.position.set(W2X(rk[0])+rk[2]*0.55,0.12+rk[2]*0.28,W2Z(rk[1])+0.3);
+    G.add(hole2);
+  });
+  /* ---- tea-making props: withering racks, rolling table, roaster ---- */
+  var racks=new THREE.Group(); racks.position.set(W2X(478),0,W2Z(378)); G.add(racks);
+  [-1.7,0,1.7].forEach(function(rx){
+    box3(racks,1.5,0.12,2.2,0xd9a45b,rx,1.05,0,{rx:-0.16});
+    ball3(racks,0.62,0x8fce62,rx,1.22,0,{cast:false,sy:0.32});
+    cyl3(racks,0.06,0.06,1,0x7a4b28,rx-0.6,0.5,0.9,{seg:8});
+    cyl3(racks,0.06,0.06,1,0x7a4b28,rx+0.6,0.5,0.9,{seg:8});
+    cyl3(racks,0.06,0.06,1.25,0x7a4b28,rx-0.6,0.62,-0.9,{seg:8});
+    cyl3(racks,0.06,0.06,1.25,0x7a4b28,rx+0.6,0.62,-0.9,{seg:8});
+  });
+  registerOccluder(racks,{x:430,y:356,w:96,h:44},0.4,1.7,"maokong");
+  var table=new THREE.Group(); table.position.set(W2X(560),0,W2Z(442)); G.add(table);
+  cyl3(table,2.1,2.1,0.22,0xa06a3a,0,1.05,0,{seg:20});
+  cyl3(table,0.24,0.34,1,0x7a4b28,0,0.5,0,{seg:10});
+  ball3(table,0.85,0x57a84f,0,1.32,0,{cast:false,sy:0.45});
+  ball3(table,0.5,0x8fce62,-0.9,1.28,0.5,{cast:false,sy:0.45});
+  ball3(table,0.5,0x35a86b,0.9,1.28,-0.4,{cast:false,sy:0.45});
+  registerOccluder(table,{x:516,y:420,w:88,h:44},0.4,1.8,"maokong");
+  var roaster=new THREE.Group(); roaster.position.set(W2X(252),0,W2Z(442)); G.add(roaster);
+  cyl3(roaster,1.5,1.7,1.5,0xc0392b,0,0.75,0,{seg:16});
+  cyl3(roaster,1.62,1.62,0.22,0x7a2a20,0,1.55,0,{seg:16});
+  ball3(roaster,0.95,0x6e4525,0,1.72,0,{cast:false,sy:0.4});
+  ball3(roaster,0.4,0xf2994a,0,0.5,1.62,{cast:false,sy:0.85,
+    material:new THREE.MeshBasicMaterial({color:0xf2994a})});
+  cyl3(roaster,0.3,0.36,1.3,0x8a5a33,1.15,2.1,-0.5,{seg:10});
+  registerOccluder(roaster,{x:214,y:420,w:76,h:44},0.4,2.2,"maokong");
+  /* tea house corner by the auntie */
+  var teahouse=new THREE.Group(); teahouse.position.set(W2X(392),0,W2Z(392)); G.add(teahouse);
+  box3(teahouse,4.6,2.4,3,0xf2e2c4,0,1.2,-1.4);
+  roof3(teahouse,3.8,5.4,1,0x8a5a33,0,2.4,-1.4,Math.PI/2);
+  windows3(teahouse,0,1.5,0.12,2,2.2,1.1,1,0x8a5a33,0xfff8e6);
+  /* trees + lamps */
+  MK_TREES.forEach(function(t){
+    var ts=1.05+t.r/55;
+    var tg=tree3(G,W2X(t.x),W2Z(t.y),ts);
+    var cr=Math.round(36*ts);
+    registerOccluder(tg,{x:t.x-cr,y:t.y-cr,w:cr*2,h:cr*2},0.35,3.8*ts,"maokong");
+  });
+  [[-27,-13],[-27,-3],[-27,7],[27,-12],[27,-2],[27,7],[-19,-19],[-8,-20],[4,-20],[15,-19],
+   [-25,13],[25,13],[-22,21],[-13,22.5],[-4,21.5],[5,22.5],[14,21.5],[22,22]].forEach(function(pp,i){
+    tree3(G,pp[0],pp[1],1.2+seeded(i*11)*0.7);
+  });
+  MK_LAMP_COLLIDERS.forEach(function(l){
+    cyl3(G,0.06,0.08,2.5,0x3d5566,W2X(l.x),1.25,W2Z(l.y),{seg:8});
+    ball3(G,0.26,0xfff3b0,W2X(l.x),2.65,W2Z(l.y),{cast:false,
+      material:new THREE.MeshBasicMaterial({color:0xfff3b0})});
+  });
+  /* mountains + clouds backdrop */
+  [[-30,-36,16,8,0x3f8a52],[-8,-40,20,10,0x2e7d46],[16,-38,18,9,0x3f8a52],
+   [34,-32,15,7.5,0x4d9a5f],[-38,-24,14,7,0x4d9a5f],[40,-20,13,6.5,0x3f8a52],
+   [-24,40,17,7,0x3f8a52],[10,44,21,8.5,0x2e7d46],[34,38,15,6.5,0x4d9a5f]].forEach(function(hh){
+    ball3(G,hh[2],hh[4],hh[0],-hh[2]+hh[3],hh[1],{seg:20,cast:false});
+  });
+  var cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0,
+    transparent:true,opacity:0.92});
+  for(var cl=0;cl<6;cl++){
+    var cg=new THREE.Group();
+    ball3(cg,2.2,0xffffff,0,0,0,{material:cloudMat,cast:false,sy:0.55});
+    ball3(cg,1.6,0xffffff,1.9,-0.25,0.3,{material:cloudMat,cast:false,sy:0.55});
+    ball3(cg,1.4,0xffffff,-1.9,-0.3,-0.2,{material:cloudMat,cast:false,sy:0.55});
+    cg.position.set(-30+cl*12+seeded(cl*3)*5,15+seeded(cl*5)*3.5,-28-seeded(cl*7)*10);
+    G.add(cg); clouds3d.push(cg);
+  }
+  /* labels */
+  makeLabel("mk-gondola","貓空纜車站",127,392,6.4,5.2,G);
+  makeLabel("mk-kiln","相思木炭窯遺址",150,176,5.2,6.4,G);
+  makeLabel("mk-tea","鐵觀音茶園",300,296,3.6,5.4,G);
+  makeLabel("mk-center","茶葉研發推廣中心",560,96,6.6,7.2,G);
+  makeLabel("mk-camphor","樟樹步道",800,196,4.2,4.6,G);
+  makeLabel("mk-pothole","壺穴地形",790,488,3.2,4.6,G);
+  makeLabel("mk-pavilion","涼亭",700,96,6.2,3.2,G);
+  makeLabel("auntie","茶農阿姨",392,426,4.3,4.4,G);
+  /* NPC sprite */
+  auntieSprite=makeCharSprite("auntie",2.6);
+  auntieSprite.position.set(W2X(AUNTIE_POINT.x),0,W2Z(AUNTIE_POINT.y));
+  G.add(auntieSprite);
+  var auntieShadow=blobShadow(0.8);
+  auntieShadow.position.set(W2X(AUNTIE_POINT.x),0.04,W2Z(AUNTIE_POINT.y));
+  G.add(auntieShadow);
+}
+/* show only the current area; called on travel / load / reset / init */
+function applyArea(){
+  if(streetGroup)streetGroup.visible=!inMaokong();
+  if(maokongGroup)maokongGroup.visible=inMaokong();
+  updateCamUI();
+}
 function buildScene3D(){
   var container = $("map3d");
   scene3d = new THREE.Scene();
@@ -2098,7 +3201,7 @@ function buildScene3D(){
   if(THREE.ACESFilmicToneMapping)renderer3d.toneMapping = THREE.ACESFilmicToneMapping;
   renderer3d.toneMappingExposure = 1.12;
   if(THREE.SRGBColorSpace)renderer3d.outputColorSpace = THREE.SRGBColorSpace;
-  renderer3d.domElement.setAttribute("aria-label","木柵老街區 3D 冒險地圖：木柵國小、文山公民會館、集應廟、木柵市場與景美溪畔");
+  renderer3d.domElement.setAttribute("aria-label","文山怪獸大冒險 3D 地圖：木柵老街區與貓空茶山");
   container.appendChild(renderer3d.domElement);
 
   var hemi = new THREE.HemisphereLight(0xeaf7ff,0x5d8a4f,0.95);
@@ -2115,6 +3218,10 @@ function buildScene3D(){
   var fill = new THREE.DirectionalLight(0xbfe3ff,0.35);
   fill.position.set(20,16,-18); scene3d.add(fill);
 
+  /* two areas share one scene; only the current area group is visible */
+  streetGroup = new THREE.Group(); scene3d.add(streetGroup);
+  maokongGroup = new THREE.Group(); scene3d.add(maokongGroup);
+
   /* ---- ground: outer meadow, checkerboard playfield, streets ---- */
   var outer = new THREE.Mesh(new THREE.PlaneGeometry(240,180),mat3(0x5da866,1));
   outer.rotation.x=-Math.PI/2; outer.position.y=-0.06; outer.receiveShadow=true;
@@ -2130,35 +3237,35 @@ function buildScene3D(){
   var ground = new THREE.Mesh(new THREE.PlaneGeometry(48,32),
     new THREE.MeshStandardMaterial({map:checkerTex,roughness:1,metalness:0}));
   ground.rotation.x=-Math.PI/2; ground.receiveShadow=true;
-  scene3d.add(ground);
+  streetGroup.add(ground);
   /* sandy streets matching the 2D paths */
-  patch3(scene3d,0,272,W,44,0xe8d9ae,0.02);
-  patch3(scene3d,140,180,44,300,0xe8d9ae,0.021);
-  patch3(scene3d,478,180,44,320,0xe8d9ae,0.021);
-  patch3(scene3d,778,180,44,340,0xe8d9ae,0.021);
-  patch3(scene3d,0,452,W,36,0xe8d9ae,0.022);
+  patch3(streetGroup,0,272,W,44,0xe8d9ae,0.02);
+  patch3(streetGroup,140,180,44,300,0xe8d9ae,0.021);
+  patch3(streetGroup,478,180,44,320,0xe8d9ae,0.021);
+  patch3(streetGroup,778,180,44,340,0xe8d9ae,0.021);
+  patch3(streetGroup,0,452,W,36,0xe8d9ae,0.022);
   for(var px=10;px<W;px+=46){
-    patch3(scene3d,px,290,24,7,0xd9c48c,0.03);
-    patch3(scene3d,px+18,468,24,7,0xd9c48c,0.03);
+    patch3(streetGroup,px,290,24,7,0xd9c48c,0.03);
+    patch3(streetGroup,px+18,468,24,7,0xd9c48c,0.03);
   }
 
   /* ---- 景美溪 river + sandy bank ---- */
-  patch3(scene3d,0,516,W,30,0xecd9a0,0.025);
+  patch3(streetGroup,0,516,W,30,0xecd9a0,0.025);
   var river = new THREE.Mesh(new THREE.PlaneGeometry(90,10),
     new THREE.MeshStandardMaterial({color:0x2f9ec4,roughness:0.25,metalness:0}));
   river.rotation.x=-Math.PI/2; river.position.set(0,0.03,W2Z(546)+5);
-  river.receiveShadow=true; scene3d.add(river);
+  river.receiveShadow=true; streetGroup.add(river);
   var streakMat = new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.65,depthWrite:false});
   for(var wv=0;wv<30;wv++){
     var st = new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.13),streakMat);
     st.rotation.x=-Math.PI/2;
     st.position.set(-26+seeded(wv*3)*52,0.07,W2Z(560)+(wv%5)*0.95);
     st.renderOrder=1;
-    scene3d.add(st); waterStreaks.push(st);
+    streetGroup.add(st); waterStreaks.push(st);
   }
   /* stepping stones in the shallows */
   [[-13,12.6],[-11.6,13.3],[9,12.8],[10.5,13.5],[17,12.5]].forEach(function(p){
-    ball3(scene3d,0.55,0x8fa6b3,p[0],0.05,p[1],{sy:0.35});
+    ball3(streetGroup,0.55,0x8fa6b3,p[0],0.05,p[1],{sy:0.35});
   });
 
   /* ---- tall-grass / reed encounter zones ---- */
@@ -2169,7 +3276,7 @@ function buildScene3D(){
   var dummy = new THREE.Object3D(), colTmp = new THREE.Color();
   GRASS_ZONES.forEach(function(z,zi){
     var reed = zi>=4;
-    patch3(scene3d,z.x,z.y,z.w,z.h,reed?0xa8c686:0x4da866,0.035);
+    patch3(streetGroup,z.x,z.y,z.w,z.h,reed?0xa8c686:0x4da866,0.035);
     var n = Math.round(z.w*z.h/(reed?70:95));
     var inst = new THREE.InstancedMesh(reed?reedGeo:bladeGeo,
       new THREE.MeshStandardMaterial({roughness:1,metalness:0}),n);
@@ -2188,13 +3295,13 @@ function buildScene3D(){
     inst.instanceMatrix.needsUpdate=true;
     if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
     inst.receiveShadow=true;
-    scene3d.add(inst);
+    streetGroup.add(inst);
   });
   /* cattail tips along the reeds */
   for(var ct=0;ct<26;ct++){
     var cz = GRASS_ZONES[4+(ct%2)];
     var cxx=cz.x+seeded(ct*31)*(cz.w-16)+8, cyy=cz.y+8+seeded(ct*37)*18;
-    cyl3(scene3d,0.045,0.045,0.42,0x8a5a33,W2X(cxx),1.05,W2Z(cyy),{seg:6,cast:false});
+    cyl3(streetGroup,0.045,0.045,0.42,0x8a5a33,W2X(cxx),1.05,W2Z(cyy),{seg:6,cast:false});
   }
   /* scattered flowers */
   var flowerInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11,8,6),
@@ -2219,10 +3326,10 @@ function buildScene3D(){
   flowerInst.count=placed;
   flowerInst.instanceMatrix.needsUpdate=true;
   if(flowerInst.instanceColor)flowerInst.instanceColor.needsUpdate=true;
-  scene3d.add(flowerInst);
+  streetGroup.add(flowerInst);
 
   /* ---- 木柵國小 school ---- */
-  var school = new THREE.Group(); school.position.set(W2X(160),0,W2Z(118)); scene3d.add(school);
+  var school = new THREE.Group(); school.position.set(W2X(160),0,W2Z(118)); streetGroup.add(school);
   box3(school,12,3.4,6.2,0xfff3cf,0,1.7,0);
   box3(school,12.5,0.45,6.7,0x2477a8,0,3.6,0);
   box3(school,8.6,1.15,4.6,0xf7e8c3,0,4.35,-0.4);
@@ -2239,7 +3346,7 @@ function buildScene3D(){
   registerOccluder(school,{x:36,y:48,w:248,h:162},0.28,4.7);
 
   /* ---- 文山公民會館 hall (1927 校長宿舍) ---- */
-  var hall = new THREE.Group(); hall.position.set(W2X(500),0,W2Z(118)); scene3d.add(hall);
+  var hall = new THREE.Group(); hall.position.set(W2X(500),0,W2Z(118)); streetGroup.add(hall);
   box3(hall,10,3.1,6.2,0xe8d3ae,0,1.55,0);
   roof3(hall,7.6,11.4,1.9,0x5d3a1e,0,3.1,0,Math.PI/2);
   box3(hall,10.6,0.3,7,0x7a4b28,0,3.05,0);
@@ -2255,7 +3362,7 @@ function buildScene3D(){
   registerOccluder(hall,{x:388,y:48,w:224,h:170},0.28,4.6);
 
   /* ---- 集應廟 temple ---- */
-  var temple = new THREE.Group(); temple.position.set(W2X(800),0,W2Z(118)); scene3d.add(temple);
+  var temple = new THREE.Group(); temple.position.set(W2X(800),0,W2Z(118)); streetGroup.add(temple);
   box3(temple,12,3.2,6.2,0xf7e3c3,0,1.6,0);
   box3(temple,13,0.5,7.2,0xd9534f,0,3.45,0);
   roof3(temple,7.4,13.2,1.25,0xe07f2e,0,3.7,0,Math.PI/2);
@@ -2284,7 +3391,7 @@ function buildScene3D(){
   registerOccluder(temple,{x:668,y:48,w:264,h:180},0.28,5.4);
 
   /* ---- 木柵市場 market stalls ---- */
-  var market = new THREE.Group(); market.position.set(W2X(150),0,W2Z(418)); scene3d.add(market);
+  var market = new THREE.Group(); market.position.set(W2X(150),0,W2Z(418)); streetGroup.add(market);
   var awningCols=[0xd9534f,0x35a86b,0xf2b33d];
   for(var ms=0;ms<3;ms++){
     var sx=-3.7+ms*3.7;
@@ -2313,7 +3420,7 @@ function buildScene3D(){
   registerOccluder(market,{x:38,y:366,w:224,h:118},0.28,3.0);
 
   /* ---- old-street houses ---- */
-  var houses = new THREE.Group(); houses.position.set(W2X(450),0,W2Z(398)); scene3d.add(houses);
+  var houses = new THREE.Group(); houses.position.set(W2X(450),0,W2Z(398)); streetGroup.add(houses);
   box3(houses,9,2.7,4.8,0xf2e2c4,0,1.35,0);
   roof3(houses,6,10.2,1.1,0xa06a3a,0,2.7,0,Math.PI/2);
   windows3(houses,0,1.85,2.42,3,2.7,1.4,1.15,0x8a5a33);
@@ -2327,7 +3434,7 @@ function buildScene3D(){
   /* ---- trees (gameplay trees + background ring) ---- */
   TREES.forEach(function(t){
     var ts=0.95+t.r/60;
-    var tg=tree3(scene3d,W2X(t.x),W2Z(t.y),ts);
+    var tg=tree3(streetGroup,W2X(t.x),W2Z(t.y),ts);
     var cr=Math.round(34*ts);  /* canopy radius in map px */
     registerOccluder(tg,{x:t.x-cr,y:t.y-cr,w:cr*2,h:cr*2},0.35,3.6*ts);
   });
@@ -2335,26 +3442,26 @@ function buildScene3D(){
    [-25,13],[25,13],[-14,-18],[21,-17],
    /* south bank backdrop so 平視 looking across the river has scenery */
    [-22,21],[-13,22.5],[-4,21.5],[5,22.5],[14,21.5],[22,22]].forEach(function(p,i){
-    tree3(scene3d,p[0],p[1],1.15+seeded(i*9)*0.7);
+    tree3(streetGroup,p[0],p[1],1.15+seeded(i*9)*0.7);
   });
   /* street lamps + benches */
   [[-9.5,-1],[9.5,-1],[-9.5,6.8],[12.5,6.8]].forEach(function(p){
-    cyl3(scene3d,0.06,0.08,2.5,0x3d5566,p[0],1.25,p[1],{seg:8});
-    ball3(scene3d,0.26,0xfff3b0,p[0],2.65,p[1],{cast:false,
+    cyl3(streetGroup,0.06,0.08,2.5,0x3d5566,p[0],1.25,p[1],{seg:8});
+    ball3(streetGroup,0.26,0xfff3b0,p[0],2.65,p[1],{cast:false,
       material:new THREE.MeshBasicMaterial({color:0xfff3b0})});
   });
   [[-12,9.9],[13.5,9.9]].forEach(function(p){
-    box3(scene3d,2.2,0.16,0.6,0xa06a3a,p[0],0.55,p[1]);
-    box3(scene3d,2.2,0.5,0.14,0x8a5a33,p[0],0.95,p[1]-0.3);
-    box3(scene3d,0.16,0.55,0.55,0x7a4b28,p[0]-0.9,0.28,p[1]);
-    box3(scene3d,0.16,0.55,0.55,0x7a4b28,p[0]+0.9,0.28,p[1]);
+    box3(streetGroup,2.2,0.16,0.6,0xa06a3a,p[0],0.55,p[1]);
+    box3(streetGroup,2.2,0.5,0.14,0x8a5a33,p[0],0.95,p[1]-0.3);
+    box3(streetGroup,0.16,0.55,0.55,0x7a4b28,p[0]-0.9,0.28,p[1]);
+    box3(streetGroup,0.16,0.55,0.55,0x7a4b28,p[0]+0.9,0.28,p[1]);
   });
 
   /* ---- hills + clouds backdrop ---- */
   [[-30,-34,15,7,0x4d9a5f],[-8,-38,19,9,0x3f8a52],[16,-36,17,8,0x4d9a5f],
    [34,-30,14,6.5,0x57a86b],[-38,-22,13,6,0x57a86b],[40,-18,12,5.5,0x4d9a5f],
    [-24,38,16,6,0x4d9a5f],[10,42,20,7.5,0x3f8a52],[34,36,14,5.5,0x57a86b]].forEach(function(hh){
-    ball3(scene3d,hh[2],hh[4],hh[0],-hh[2]+hh[3],hh[1],{seg:20,cast:false});
+    ball3(streetGroup,hh[2],hh[4],hh[0],-hh[2]+hh[3],hh[1],{seg:20,cast:false});
   });
   var cloudMat = new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0,
     transparent:true,opacity:0.92});
@@ -2365,17 +3472,17 @@ function buildScene3D(){
     ball3(cg,1.6,0xffffff,1.9,-0.25,0.3,{material:cloudMat,cast:false,sy:0.55});
     ball3(cg,1.4,0xffffff,-1.9,-0.3,-0.2,{material:cloudMat,cast:false,sy:0.55});
     cg.position.set(cxp,cyp,czp);
-    scene3d.add(cg); clouds3d.push(cg);
+    streetGroup.add(cg); clouds3d.push(cg);
   }
 
   /* ---- the wooden fence by the river (broken / repaired) ---- */
   var fenceZ = W2Z(505);
-  fenceBrokenGroup = new THREE.Group(); scene3d.add(fenceBrokenGroup);
+  fenceBrokenGroup = new THREE.Group(); streetGroup.add(fenceBrokenGroup);
   fenceRun3(fenceBrokenGroup,W2X(404),W2X(468),fenceZ,true);
   fenceRun3(fenceBrokenGroup,W2X(492),W2X(556),fenceZ,true);
   var fallen = cyl3(fenceBrokenGroup,0.1,0.12,1.7,0x8a5a33,0,0.16,fenceZ+0.75,{seg:8});
   fallen.rotation.z=Math.PI/2-0.12; fallen.rotation.y=0.5;
-  fenceFixedGroup = new THREE.Group(); scene3d.add(fenceFixedGroup);
+  fenceFixedGroup = new THREE.Group(); streetGroup.add(fenceFixedGroup);
   fenceRun3(fenceFixedGroup,W2X(404),W2X(556),fenceZ,false);
   for(var lf=0;lf<7;lf++)
     ball3(fenceFixedGroup,0.24,0x57a84f,W2X(420+lf*20),1.78,fenceZ,{cast:false});
@@ -2400,22 +3507,49 @@ function buildScene3D(){
     var star=new THREE.Sprite(new THREE.SpriteMaterial({map:starTex,transparent:true,depthWrite:false}));
     star.scale.set(0.85,0.85,1); star.position.set(0.55,1.95,0); star.renderOrder=6;
     g.add(star);
-    scene3d.add(g);
+    streetGroup.add(g);
     stakeMeshes[s.id]=g;
   });
 
+  /* ---- 貓空纜車站 (street station, unlocks after fence repair) ---- */
+  var gstation = new THREE.Group();
+  gstation.position.set(W2X(111),0,W2Z(241)); streetGroup.add(gstation);
+  box3(gstation,7.2,2.9,2.6,0xfff3cf,0,1.45,0);
+  roof3(gstation,3.4,8,1.1,0x2477a8,0,2.9,0,Math.PI/2);
+  windows3(gstation,0,1.9,1.32,3,2.2,1.3,1.1,0x2477a8);
+  box3(gstation,1.6,2.1,0.16,0x8a5a33,0,1.05,1.34);
+  box3(gstation,7.6,0.3,0.9,0x57b8d6,0,2.62,1.55);
+  /* tower + cable heading up toward 貓空 */
+  cyl3(gstation,0.14,0.2,5.6,0x3d5566,-3.1,2.8,-0.6,{seg:10});
+  box3(gstation,2.2,0.24,0.24,0x3d5566,-3.1,5.55,-0.6);
+  var cableA=new THREE.Vector3(W2X(111)-3.1,5.55,W2Z(241)-0.6);
+  var cableB=new THREE.Vector3(-34,15,-24);
+  beam3(streetGroup,cableA,cableB,0.045,0x3d5566);
+  beam3(streetGroup,cableA.clone().add(new THREE.Vector3(0.7,0,0.5)),
+        cableB.clone().add(new THREE.Vector3(0.7,0,0.5)),0.045,0x3d5566);
+  makeCabin(streetGroup,cableA,cableB,0.32,0x57b8d6);
+  makeCabin(streetGroup,cableA,cableB,0.78,0xf2b33d);
+  registerOccluder(gstation,{x:36,y:214,w:150,h:54},0.3,3.8);
+
   /* ---- landmark labels ---- */
-  makeLabel("school","木柵國小",160,92,7.6,4.1);
-  makeLabel("hall","文山公民會館",500,92,6.3,5.4);
-  makeLabel("temple","集應廟",800,92,7.9,3.6);
-  makeLabel("market","木柵市場",150,392,4.7,4.1);
-  makeLabel("river","景美溪畔",770,600,2.3,4.1);
-  makeLabel("fence","破損的木柵欄",588,486,3.4,5.2);
+  makeLabel("school","木柵國小",160,92,7.6,4.1,streetGroup);
+  makeLabel("hall","文山公民會館",500,92,6.3,5.4,streetGroup);
+  makeLabel("temple","集應廟",800,92,7.9,3.6,streetGroup);
+  makeLabel("market","木柵市場",150,392,4.7,4.1,streetGroup);
+  makeLabel("river","景美溪畔",770,600,2.3,4.1,streetGroup);
+  makeLabel("fence","破損的木柵欄",588,486,3.4,5.2,streetGroup);
+  makeLabel("street-gondola","貓空纜車站",111,214,5.6,5.2,streetGroup);
+
+  /* ---- 貓空茶山 (second area) ---- */
+  buildMaokongScene();
 
   /* ---- characters: smooth illustration billboards ---- */
   grandpaSprite = makeCharSprite("grandpa",2.7);
   grandpaSprite.position.set(W2X(364),0,W2Z(500));
-  blobShadow(0.85).position.set(W2X(364),0.04,W2Z(500));
+  streetGroup.add(grandpaSprite);
+  var grandpaShadow = blobShadow(0.85);
+  grandpaShadow.position.set(W2X(364),0.04,W2Z(500));
+  streetGroup.add(grandpaShadow);
   partnerSprite = makeCharSprite("chabao",1.75);
   partnerShadow = blobShadow(0.62);
   playerSprite = makeCharSprite("investigator",2.35);
@@ -2548,6 +3682,25 @@ function refresh3D(){
   });
   LANDMARKS.forEach(function(l){ setLabel(l.id,l.name,!!state.visited[l.id]); });
   setLabel("fence",state.repaired?"修好的木柵欄":"破損的木柵欄",!!state.repaired);
+  setLabel("street-gondola",state.repaired?"貓空纜車站":"貓空纜車站（未開放）",!!state.repaired);
+  MK_LANDMARKS.forEach(function(l){ setLabel(l.id,l.name,!!state.visited[l.id]); });
+  setLabel("auntie","茶農阿姨",!!state.teaDone);
+}
+/* partner sprite follows evolution: 茶苞仔 -> 採茶獸 */
+function syncPartnerSprite(){
+  var id=partnerId();
+  if(partnerSprite && partnerSprite.userData.id!==id){
+    partnerSprite.userData.id=id;
+    partnerSprite.userData.view="front"; partnerSprite.userData.flip=false;
+    partnerSprite.userData.targetView="front"; partnerSprite.userData.targetFlip=false;
+    partnerSprite.userData.turn=1;
+    partnerSprite.material.map=charTexture(id,"front",false);
+    partnerSprite.material.needsUpdate=true;
+    if(partnerGhost){
+      partnerGhost.material.map=charTexture(id,"front",false);
+      partnerGhost.material.needsUpdate=true;
+    }
+  }
 }
 var lastRenderTime=0;
 function render3D(time){
@@ -2594,6 +3747,11 @@ function render3D(time){
   partnerShadow.scale.setScalar(charBoost);
   var gBob=reducedMotion?0:Math.sin(t/500)*0.05;
   grandpaSprite.position.y=gBob;
+  if(auntieSprite){
+    auntieSprite.position.y=reducedMotion?0:Math.sin(t/460)*0.05;
+    auntieSprite.userData.zoomScale=1+(1-Math.max(blend,eyeBlend))*0.5;
+    updateCharTurn(auntieSprite,dt);
+  }
   grandpaSprite.userData.zoomScale=1+(1-Math.max(blend,eyeBlend))*0.5;
   updateCharTurn(grandpaSprite,dt);
   /* stakes bob + spin */
@@ -2606,8 +3764,9 @@ function render3D(time){
   var near=nearestInteractable();
   if(near){
     markerSprite.visible=true;
-    var my=(near.type==="fence"?3.3:3.4)+(reducedMotion?0:Math.sin(t/240)*0.18);
-    markerSprite.position.set(W2X(near.type==="fence"?548:near.x),my,W2Z(near.y));
+    var my=(near.markerH||3.4)+(reducedMotion?0:Math.sin(t/240)*0.18);
+    markerSprite.position.set(W2X(near.markerX!==undefined?near.markerX:near.x),my,
+      W2Z(near.markerY!==undefined?near.markerY:near.y));
     markerSprite.scale.set(0.9*charBoost,0.9*charBoost,1);
   } else markerSprite.visible=false;
   /* landmark labels grow a little in panorama, shrink in 平視 */
@@ -2628,6 +3787,27 @@ function render3D(time){
     });
     if(flagMesh)flagMesh.rotation.y=Math.sin(t/380)*0.28;
     lanterns3d.forEach(function(l,i){ l.rotation.z=Math.sin(t/520+i*1.7)*0.07; });
+    /* gondola cabins ride their cables back and forth */
+    gondolaCabins.forEach(function(cab){
+      var tt=(t/15000+cab.offset)%2;
+      var k=tt<1?tt:2-tt;
+      cab.group.position.lerpVectors(cab.a,cab.b,k);
+      cab.group.rotation.z=Math.sin(t/700+cab.offset*9)*0.045;
+    });
+    /* kiln smoke rises and fades */
+    kilnSmoke.forEach(function(puff){
+      var ph=(t/2800+puff.userData.phase)%1;
+      puff.position.y=4.4+ph*2.8;
+      puff.position.x=W2X(150)+1.5+ph*0.9;
+      var sc=0.7+ph*1.1;
+      puff.scale.set(sc,sc,sc);
+      puff.material.opacity=0.75*(1-ph);
+    });
+  }
+  if(reducedMotion){
+    gondolaCabins.forEach(function(cab){
+      cab.group.position.lerpVectors(cab.a,cab.b,cab.offset);
+    });
   }
   /* camera, 俯視/全景: close third-person follow blending out to a
      whole-street panorama centred on the map as the player zooms out */
@@ -2686,22 +3866,29 @@ try{
   if(window.console)console.error(err);
 }
 
+function areaColliders(){ return inMaokong()? MK_COLLIDERS : COLLIDERS; }
+function areaTrees(){ return inMaokong()? MK_TREES : TREES; }
+function areaLamps(){ return inMaokong()? MK_LAMP_COLLIDERS : LAMP_COLLIDERS; }
+function areaGrass(){ return inMaokong()? MK_GRASS_ZONES : GRASS_ZONES; }
 function collides(x,y){
   if(x<30||x>W-30||y<44||y>540) return true;
   var box={x:x-15,y:y+8,w:30,h:18};
-  for(var i=0;i<COLLIDERS.length;i++){
-    var c=COLLIDERS[i];
+  var cols=areaColliders();
+  for(var i=0;i<cols.length;i++){
+    var c=cols[i];
     if(box.x<c.x+c.w && box.x+box.w>c.x && box.y<c.y+c.h && box.y+box.h>c.y) return true;
   }
-  if(state.repaired){
+  if(!inMaokong() && state.repaired){
     var f=FENCE_GAP_COLLIDER;
     if(box.x<f.x+f.w && box.x+box.w>f.x && box.y<f.y+f.h && box.y+box.h>f.y) return true;
   }
-  for(var j=0;j<TREES.length;j++){
-    if(dist(x,y+14,TREES[j].x,TREES[j].y+10)<27) return true;
+  var trees=areaTrees();
+  for(var j=0;j<trees.length;j++){
+    if(dist(x,y+14,trees[j].x,trees[j].y+10)<27) return true;
   }
-  for(var k=0;k<LAMP_COLLIDERS.length;k++){
-    if(dist(x,y+14,LAMP_COLLIDERS[k].x,LAMP_COLLIDERS[k].y+8)<LAMP_COLLIDERS[k].r+12) return true;
+  var lamps=areaLamps();
+  for(var k=0;k<lamps.length;k++){
+    if(dist(x,y+14,lamps[k].x,lamps[k].y+8)<lamps[k].r+12) return true;
   }
   return false;
 }
@@ -2711,19 +3898,22 @@ function pointBlocked(x,y,margin){
   margin=margin||0;
   /* camera may hover over the river/meadow outside the playfield */
   if(x<-60||x>W+60||y<-40||y>690) return true;
-  for(var i=0;i<COLLIDERS.length;i++){
-    var c=COLLIDERS[i];
+  var cols=areaColliders();
+  for(var i=0;i<cols.length;i++){
+    var c=cols[i];
     if(x>c.x-margin&&x<c.x+c.w+margin&&y>c.y-margin&&y<c.y+c.h+margin) return true;
   }
-  if(state.repaired){
+  if(!inMaokong() && state.repaired){
     var f=FENCE_GAP_COLLIDER;
     if(x>f.x-margin&&x<f.x+f.w+margin&&y>f.y-margin&&y<f.y+f.h+margin) return true;
   }
-  for(var j=0;j<TREES.length;j++){
-    if(dist(x,y,TREES[j].x,TREES[j].y)<36+margin) return true;
+  var trees=areaTrees();
+  for(var j=0;j<trees.length;j++){
+    if(dist(x,y,trees[j].x,trees[j].y)<36+margin) return true;
   }
-  for(var k=0;k<LAMP_COLLIDERS.length;k++){
-    if(dist(x,y,LAMP_COLLIDERS[k].x,LAMP_COLLIDERS[k].y)<18+margin) return true;
+  var lamps=areaLamps();
+  for(var k=0;k<lamps.length;k++){
+    if(dist(x,y,lamps[k].x,lamps[k].y)<18+margin) return true;
   }
   return false;
 }
@@ -2735,7 +3925,9 @@ function reachableToStreet(x,y){
   seen[Math.round(x/step)+","+Math.round(y/step)]=true;
   while(queue.length){
     var cur=queue.shift(), cx=cur[0], cy=cur[1];
-    if(dist(cx,cy,480,300)<26||dist(cx,cy,480,470)<26)return true;
+    if(inMaokong()){
+      if(dist(cx,cy,480,472)<26||dist(cx,cy,300,470)<26)return true;
+    } else if(dist(cx,cy,480,300)<26||dist(cx,cy,480,470)<26)return true;
     var dirs=[[step,0],[-step,0],[0,step],[0,-step]];
     for(var i=0;i<4;i++){
       var nx=cx+dirs[i][0], ny=cy+dirs[i][1];
@@ -2760,24 +3952,45 @@ function freeSpotNear(x,y){
       if(!collides(nx,ny)&&reachableToStreet(nx,ny))return {x:nx,y:ny};
     }
   }
-  return {x:480,y:470};
+  return inMaokong()? {x:300,y:470} : {x:480,y:470};
 }
 function nearestInteractable(){
   var best=null,bestD=92;
-  LANDMARKS.forEach(function(l){
+  areaLandmarks().forEach(function(l){
     var d=dist(state.player.x,state.player.y,l.x,l.y);
     if(d<bestD){ bestD=d; best={type:"landmark",id:l.id,name:l.name,x:l.x,y:l.y}; }
   });
-  var fd=dist(state.player.x,state.player.y,FENCE_POINT.x,FENCE_POINT.y);
-  var gd=dist(state.player.x,state.player.y,372,486);
-  if(Math.min(fd,gd)<bestD){
-    best={type:"fence",id:"fence",name:state.repaired? "修好的木柵欄":"阿柵爺爺與木柵欄",x:480,y:500};
+  function consider(d,item){ if(d<bestD){ bestD=d; best=item; } }
+  if(!inMaokong()){
+    var fd=dist(state.player.x,state.player.y,FENCE_POINT.x,FENCE_POINT.y);
+    var gd=dist(state.player.x,state.player.y,372,486);
+    consider(Math.min(fd,gd),
+      {type:"fence",id:"fence",name:state.repaired? "修好的木柵欄":"阿柵爺爺與木柵欄",
+       x:480,y:500,markerX:548,markerH:3.3});
+    consider(dist(state.player.x,state.player.y,STREET_GONDOLA.x,STREET_GONDOLA.y),
+      {type:"gondola",id:"street-gondola",
+       name:state.repaired? "貓空纜車站（搭纜車去貓空茶山）":"貓空纜車站",
+       x:STREET_GONDOLA.x,y:STREET_GONDOLA.y,markerX:111,markerY:241,markerH:4.6});
+  } else {
+    consider(dist(state.player.x,state.player.y,MK_GONDOLA.x,MK_GONDOLA.y),
+      {type:"gondola",id:"mk-gondola-return",name:MK_GONDOLA.name,
+       x:MK_GONDOLA.x,y:MK_GONDOLA.y,markerX:150,markerY:470,markerH:4.6});
+    consider(dist(state.player.x,state.player.y,AUNTIE_POINT.x,AUNTIE_POINT.y),
+      {type:"auntie",id:"auntie",name:AUNTIE_POINT.name,
+       x:AUNTIE_POINT.x,y:AUNTIE_POINT.y,markerH:3.9});
+    if(state.teaStarted && !state.teaDone){
+      var step=TEA_STEPS[state.teaStep];
+      if(step)consider(dist(state.player.x,state.player.y,step.x,step.y),
+        {type:"teastep",id:step.id,name:"製茶步驟："+step.name+"（"+step.place+"）",
+         x:step.x,y:step.y,markerH:3.2});
+    }
   }
   return best;
 }
 function zoneAt(x,y){
-  for(var i=0;i<GRASS_ZONES.length;i++){
-    var z=GRASS_ZONES[i];
+  var zones=areaGrass();
+  for(var i=0;i<zones.length;i++){
+    var z=zones[i];
     if(x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h) return z;
   }
   return null;
@@ -2844,12 +4057,18 @@ function loop(time){
         partnerSprite?partnerSprite.userData.targetView:"front");
       if(cv&&partnerSprite)setCharView(partnerSprite,cv.view,cv.flip);
     }
-    /* grandpa turns to face the player (back view from behind the fence) */
-    if(grandpaSprite){
+    /* NPCs turn to face the player */
+    if(grandpaSprite && !inMaokong()){
       var gh=screenHeading(state.player.x-364,state.player.y-500);
       var gv=viewFromHeading(gh.x,gh.y,grandpaSprite.userData.targetView);
       if(gv)setCharView(grandpaSprite,gv.view==="side"?"front":gv.view,
                         gv.view==="side"?gv.flip:false);
+    }
+    if(auntieSprite && inMaokong()){
+      var ah=screenHeading(state.player.x-AUNTIE_POINT.x,state.player.y-AUNTIE_POINT.y);
+      var av=viewFromHeading(ah.x,ah.y,auntieSprite.userData.targetView);
+      if(av)setCharView(auntieSprite,av.view==="side"?"front":av.view,
+                        av.view==="side"?av.flip:false);
     }
     updateNearHint();
   }
@@ -2857,6 +4076,7 @@ function loop(time){
   requestAnimationFrame(loop);
 }
 function checkStakes(){
+  if(inMaokong())return;
   STAKES.forEach(function(s){
     if(!state.stakes[s.id] && dist(state.player.x,state.player.y,s.x,s.y)<36){
       state.stakes[s.id]=true;
@@ -2875,8 +4095,18 @@ function checkEncounter(){
   if(!z) return;
   /* First time in the grass, guarantee an encounter so every student
      experiences the catch loop during a short classroom trial. */
-  if(!firstBattleDone && caughtCount()===0 && grassDistance>80){
+  if(!firstBattleDone && streetCaught()===0 && grassDistance>80){
     startBattle(z.pool[Math.floor(Math.random()*z.pool.length)]);
+    return;
+  }
+  /* 揉捻 step: 茶簍怪 reliably appears in the tea garden */
+  if(inMaokong() && state.teaStarted && !state.teaDone && state.teaStep===2 &&
+     !state.captured.teabasket && z.id==="teagarden"){
+    var tileKey2=Math.floor(state.player.x/40)+","+Math.floor(state.player.y/40);
+    if(tileKey2!==lastTileKey){
+      lastTileKey=tileKey2;
+      if(Math.random()<0.55){ startBattle("teabasket"); return; }
+    }
     return;
   }
   var tileKey=Math.floor(state.player.x/40)+","+Math.floor(state.player.y/40);
@@ -2905,7 +4135,9 @@ var lastHint="";
 function updateNearHint(){
   var near=nearestInteractable();
   var btn=$("investigateBtn");
-  var text=near? "可以調查「"+near.name+"」！按調查聽故事。" : "走到地標旁邊，再按「調查」聽故事。高草叢裡可能有怪獸！";
+  var text=near? "可以調查「"+near.name+"」！按調查聽故事。"
+    : (inMaokong()? "走到地標、茶農阿姨或製茶地點旁邊，再按「調查」。茶園和草叢裡可能有怪獸！"
+                  : "走到地標旁邊，再按「調查」聽故事。高草叢裡可能有怪獸！");
   if(text!==lastHint){ lastHint=text; $("nearHint").textContent=text; }
   btn.classList.toggle("ready",!!near);
   btn.textContent=near? "調查！" : "調查";
@@ -2921,10 +4153,12 @@ function openDialogue(lines,place,onDone){
 }
 function renderDialogue(){
   var line=dialogue.lines[dialogue.index];
-  $("speakerName").textContent=line.name;
+  var who=line.who, name=line.name;
+  if(who==="chabao" && state.teaDone){ who="picktea"; name="採茶獸"; }
+  $("speakerName").textContent=name;
   $("dialoguePlace").textContent=line.place||dialogue.place||"";
   $("dialogueText").textContent=line.text;
-  paintCanvas($("dialogueCanvas"),line.who,false);
+  paintCanvas($("dialogueCanvas"),who,false);
   var dots=$("dialogueDots"); dots.innerHTML="";
   dialogue.lines.forEach(function(_,i){
     var s=document.createElement("span");
@@ -2947,43 +4181,272 @@ $("dialogueSkip").addEventListener("click",function(){ closeDialogue(true); });
 function investigate(){
   if(anyModalOpen()||currentView!=="game") return;
   var near=nearestInteractable();
-  if(!near){ toast("附近沒有可以調查的地標，走近木柵國小、公民會館、集應廟、市場或溪畔試試。"); return; }
+  if(!near){
+    toast(inMaokong()? "附近沒有可以調查的地點，走近纜車站、茶園、炭窯、步道或茶農阿姨試試。"
+                     : "附近沒有可以調查的地標，走近木柵國小、公民會館、集應廟、市場或溪畔試試。");
+    return;
+  }
   if(near.type==="landmark"){
     var lm=null;
-    LANDMARKS.forEach(function(l){ if(l.id===near.id)lm=l; });
+    areaLandmarks().forEach(function(l){ if(l.id===near.id)lm=l; });
     openDialogue(lm.lines,lm.name,function(){
       if(!state.visited[lm.id]){
         state.visited[lm.id]=true; updateHUD();
-        toast("調查完成："+lm.name+"（"+visitedCount()+" / 5）");
-        if(allComplete() && !state.finaleSeen) maybeStartFinale(1200);
-        else if(visitedCount()===5) setTimeout(function(){ toast("五個地標全部調查完成，你是真正的木柵小專家！"); },600);
+        var total=areaLandmarks().length;
+        var done=inMaokong()? mkVisited() : streetVisited();
+        toast("調查完成："+lm.name+"（"+done+" / "+total+"）");
+        if(grandComplete() || (allComplete() && !state.finaleSeen)) maybeStartFinale(1200);
+        else if(done===total) setTimeout(function(){
+          toast(inMaokong()? "貓空六個地標全部調查完成，你是茶山小專家！"
+                           : "五個地標全部調查完成，你是真正的木柵小專家！");
+        },600);
       }
     });
+  } else if(near.type==="gondola"){
+    investigateGondola();
+  } else if(near.type==="auntie"){
+    investigateAuntie();
+  } else if(near.type==="teastep"){
+    investigateTeaStep();
   } else {
     investigateFence();
   }
 }
+/* ---- gondola travel between 木柵老街區 and 貓空茶山 ---- */
+function investigateGondola(){
+  if(!inMaokong()){
+    if(!state.repaired){
+      openDialogue([
+        {who:"investigator",name:"文山小小調查員",place:"貓空纜車站",text:"這裡是貓空纜車站！可是站務人員說，忘記霧還沒散開，纜車暫時不能開。"},
+        {who:"grandpa",name:"阿柵爺爺",place:"貓空纜車站",text:"先把景美溪畔的木柵欄修好，忘記霧散開後，纜車站就會開放，搭纜車去貓空茶山！"},
+        {who:"chabao",name:"茶苞仔",place:"貓空纜車站",text:"收集 3 根木樁，或收服柵欄獸，就能修復木柵欄。加油，我好想回家看看茶園！"}
+      ],"貓空纜車站",null);
+      return;
+    }
+    openDialogue([
+      {who:"gondola",name:"纜車小精靈",place:"貓空纜車站",text:"木柵欄修好了，纜車重新開放！搭上貓空纜車，我們去貓空茶山調查鐵觀音的秘密吧！"},
+      {who:"chabao",name:"茶苞仔",place:"貓空纜車站",text:"出發！從山下慢慢升上茶園，景美溪和老街會在腳下變小喔。"}
+    ],"貓空纜車站",function(){ travelTo("maokong"); });
+  } else {
+    openDialogue([
+      {who:"gondola",name:"纜車小精靈",place:"貓空纜車站",text:"要搭纜車回木柵老街區嗎？阿柵爺爺一定在景美溪畔等我們。"}
+    ],"貓空纜車站",function(){ travelTo("street"); });
+  }
+}
+var travelTimer=null;
+function travelTo(area){
+  var toMk=area==="maokong";
+  $("travelText").textContent=toMk? "搭貓空纜車前往貓空茶山……"
+                                  : "搭貓空纜車回到木柵老街區……";
+  $("travelSub").textContent=toMk? "全長約 4 公里的纜車慢慢上升，茶園和山路在腳下展開。"
+                                 : "纜車慢慢下降，景美溪和老街越來越近了。";
+  var cabin=$("travelCabin");
+  cabin.style.animation="none"; void cabin.offsetWidth; cabin.style.animation="";
+  $("travelOverlay").hidden=false;
+  var total=reducedMotion? 500 : 2500;
+  clearTimeout(travelTimer);
+  travelTimer=setTimeout(function(){
+    state.area=area;
+    if(toMk){ state.player.x=300; state.player.y=470; }
+    else { state.player.x=180; state.player.y=340; }
+    var fs=freeSpotNear(state.player.x,state.player.y);
+    state.player.x=fs.x; state.player.y=fs.y;
+    partner=freeSpotNear(state.player.x-50,state.player.y-2);
+    playerHeading={x:1,y:0};
+    if(playerSprite)setCharView(playerSprite,"front",false);
+    if(partnerSprite)setCharView(partnerSprite,"front",false);
+    if(camFocus)camFocus.set(W2X(state.player.x),0,W2Z(state.player.y));
+    encounterCooldownUntil=Date.now()+2500; lastTileKey="";
+    applyArea(); updateHUD(); updateNearHint();
+  },total*0.55);
+  setTimeout(function(){
+    $("travelOverlay").hidden=true;
+    if(toMk && !state.mkArrived){
+      state.mkArrived=true;
+      openDialogue([
+        {who:"auntie",name:"茶農阿姨",place:"貓空茶山",text:"歡迎來到貓空茶山！我是茶農阿姨。最近大家忘記了製茶的步驟，茶香都變淡了，你能幫忙找回來嗎？"},
+        {who:"chabao",name:"茶苞仔",place:"貓空茶山",text:"阿姨！這是文山小小調查員，剛修好木柵欄。製茶步驟就交給我們吧！"},
+        {who:"auntie",name:"茶農阿姨",place:"貓空茶山",text:"太好了。先在茶山逛逛、調查地標，再來找我接任務。茶園和草叢裡也有新怪獸喔！"}
+      ],"貓空茶山",null);
+    } else {
+      toast(toMk? "到達貓空茶山！找茶農阿姨接製茶任務，或先調查地標。"
+                : "回到木柵老街區了！");
+    }
+  },total);
+}
+/* ---- 茶農阿姨 NPC + 製茶任務 ---- */
+function teaStepHint(){
+  var step=TEA_STEPS[state.teaStep];
+  if(!step)return "";
+  if(step.needCapture && !state.captured[step.needCapture])
+    return "這一步需要"+MONSTER_BY_ID[step.needCapture].name+"幫忙。去鐵觀音茶園的茶樹間走走，牠很快就會出現，收服牠再回"+step.place+"。";
+  return "現在進行到第 "+(state.teaStep+1)+" 步「"+step.name+"」，地點在"+step.place+"，跟著金色驚嘆號走就對了。";
+}
+function investigateAuntie(){
+  if(state.teaDone){
+    var rest=[];
+    if(mkVisited()<MK_LANDMARKS.length)rest.push("還有 "+(MK_LANDMARKS.length-mkVisited())+" 個貓空地標沒調查");
+    if(mkCaught()<areaMonsters("maokong").length)rest.push("還有 "+(areaMonsters("maokong").length-mkCaught())+" 隻貓空怪獸沒收服");
+    openDialogue([
+      {who:"auntie",name:"茶農阿姨",place:"貓空茶山",text:"製茶步驟全部找回來了，茶山又香起來了。採茶獸現在是你的可靠夥伴！"},
+      {who:"picktea",name:"採茶獸",place:"貓空茶山",text:rest.length? rest.join("，")+"。全部完成，就能拿到升級版的調查員證書！"
+        : "貓空也全部完成了！我們是真正的文山調查員！"}
+    ],"貓空茶山",function(){ maybeStartFinale(600); });
+    return;
+  }
+  if(!state.teaStarted){
+    openDialogue([
+      {who:"auntie",name:"茶農阿姨",place:"主線任務",text:"小小調查員，我想拜託你一件事：大家忘記了製茶的步驟，鐵觀音的茶香變淡了。"},
+      {who:"auntie",name:"茶農阿姨",place:"找回失傳的製茶步驟",text:"製茶有四個重要步驟：採茶、萎凋、揉捻、烘焙。依序完成，我就把茶山徽章送給你，茶苞仔也會進化喔！"},
+      {who:"chabao",name:"茶苞仔",place:"找回失傳的製茶步驟",text:"進化！我要變成採茶獸！第一步採茶在鐵觀音茶園，我們出發吧！"}
+    ],"找回失傳的製茶步驟",function(){
+      state.teaStarted=true; state.teaStep=0; updateHUD();
+      toast("接下任務「找回失傳的製茶步驟」！第一步：去鐵觀音茶園採茶。");
+    });
+    return;
+  }
+  openDialogue([
+    {who:"auntie",name:"茶農阿姨",place:"找回失傳的製茶步驟",text:teaStepHint()},
+    {who:"chabao",name:"茶苞仔",place:"找回失傳的製茶步驟",text:"採茶、萎凋、揉捻、烘焙，一步一步來，我們一定做得到！"}
+  ],"找回失傳的製茶步驟",null);
+}
+function investigateTeaStep(){
+  var step=TEA_STEPS[state.teaStep];
+  if(!step)return;
+  if(step.needCapture && !state.captured[step.needCapture]){
+    openDialogue([
+      {who:"auntie",name:"茶農阿姨",place:step.place,text:"揉捻需要茶簍怪幫忙。去鐵觀音茶園的茶樹間走走，收服茶簍怪，再回來揉捻桌。"},
+      {who:"chabao",name:"茶苞仔",place:step.place,text:"茶簍怪最喜歡躲在茶樹間。遇見牠，答對貓空知識題就能收服！"}
+    ],step.place,null);
+    return;
+  }
+  openDialogue(step.intro,step.place,function(){
+    openQuiz("製茶知識題・"+step.name,step.question,function(){ completeTeaStep(step); });
+  });
+}
+function completeTeaStep(step){
+  state.teaStep++;
+  if(state.teaStep>=TEA_STEPS.length){
+    state.teaDone=true;
+    state.captured.picktea=true;
+    syncPartnerSprite();
+    updateHUD();
+    openDialogue([
+      {who:"auntie",name:"茶農阿姨",place:"製茶完成",text:"採茶、萎凋、揉捻、烘焙，四個步驟全部找回來了！這是茶山徽章，送給你。"},
+      {who:"investigator",name:"文山小小調查員",place:"製茶完成",text:"茶香回來了！咦，茶苞仔，你的身體在發光……"},
+      {who:"picktea",name:"採茶獸",place:"進化",text:"我進化成採茶獸了！頭頂長出茶芽王冠，還背著小茶簍。以後我陪你一起守護文山的茶山和老街！"}
+    ],"找回失傳的製茶步驟",function(){
+      showQuestComplete({
+        title:"製茶步驟全部找回來了！",
+        body:"太棒了，文山小小調查員！你和茶農阿姨一起完成採茶、萎凋、揉捻、烘焙，茶苞仔進化成採茶獸，也獲得了茶山徽章。貓空的茶香回來了！",
+        learn:[
+          "採茶選「一心二葉」：茶芽加兩片嫩葉，香氣最好。",
+          "萎凋讓茶葉走水變軟，之後殺菁用高溫停止發酵。",
+          "揉捻讓茶葉捲曲，茶汁附著表面，泡茶時香氣更容易釋放。",
+          "烘焙去除水分、增加香氣，鐵觀音的熟果香和喉韻就是這樣來的。",
+          "貓空纜車 2007 年通車、全長約 4 公里；「貓空」地名有一說和壺穴地形有關。"
+        ],
+        stats:"目前進度：貓空地標 "+mkVisited()+" / "+MK_LANDMARKS.length+
+              "，貓空怪獸 "+mkCaught()+" / "+areaMonsters("maokong").length+
+              "。全部完成就能拿到升級版證書！",
+        continueText:"繼續探索茶山"
+      });
+    });
+  } else {
+    updateHUD();
+    toast(step.done);
+  }
+}
+/* ---- standalone quiz overlay ---- */
+var quizState=null;
+function openQuiz(title,question,onCorrect){
+  quizState={question:question,onCorrect:onCorrect,answered:false};
+  $("quizTitle").textContent=title;
+  $("quizOverlay").hidden=false;
+  renderQuiz();
+  setTimeout(function(){
+    var first=$("quizOptions").querySelector("button");
+    if(first)first.focus();
+  },30);
+}
+function renderQuiz(){
+  var q=quizState.question;
+  quizState.answered=false;
+  $("quizQuestion").textContent=q.q;
+  $("quizExplain").hidden=true;
+  $("quizContinue").hidden=true;
+  var opts=shuffled(q.options.map(function(text,i){ return {text:text,correct:i===q.a}; }));
+  var list=$("quizOptions"); list.innerHTML="";
+  opts.forEach(function(opt){
+    var b=document.createElement("button");
+    b.type="button"; b.className="option-btn"; b.textContent=opt.text;
+    b.addEventListener("click",function(){ answerQuiz(b,opt); });
+    list.appendChild(b);
+  });
+}
+function answerQuiz(btn,opt){
+  if(!quizState||quizState.answered)return;
+  quizState.answered=true;
+  var q=quizState.question;
+  $("quizOptions").querySelectorAll("button").forEach(function(b){
+    b.disabled=true;
+    if(b.textContent===q.options[q.a])b.classList.add("correct");
+  });
+  var ex=$("quizExplain");
+  ex.hidden=false;
+  var cont=$("quizContinue");
+  cont.hidden=false;
+  if(opt.correct){
+    ex.textContent="答對了！"+q.why;
+    cont.textContent="完成這一步！";
+  } else {
+    btn.classList.add("wrong");
+    ex.textContent="差一點點。正確答案是「"+q.options[q.a]+"」。"+q.why;
+    cont.textContent="我懂了，再試一次";
+  }
+  cont.focus();
+}
+$("quizContinue").addEventListener("click",function(){
+  if(!quizState)return;
+  var q=quizState.question;
+  var correctBtn=null;
+  $("quizOptions").querySelectorAll("button").forEach(function(b){
+    if(b.classList.contains("correct")&&!b.classList.contains("wrong"))correctBtn=b;
+  });
+  var wasCorrect=$("quizContinue").textContent==="完成這一步！";
+  if(wasCorrect){
+    var cb=quizState.onCorrect; quizState=null;
+    $("quizOverlay").hidden=true;
+    if(cb)cb();
+  } else {
+    renderQuiz();
+    var first=$("quizOptions").querySelector("button");
+    if(first)first.focus();
+  }
+});
 function investigateFence(){
   if(state.repaired){
     if(allComplete()){
       if(!state.finaleSeen){ startFinale(); return; }
       openDialogue([
         {who:"grandpa",name:"阿柵爺爺",place:"修好的木柵欄",text:"木柵欄修好了、五個地標都調查完、五隻怪獸也全部收服——你已經是真正的文山小小調查員了！"},
-        {who:"chabao",name:"茶苞仔",place:"修好的木柵欄",text:"圖鑑集滿，太厲害了！證書再給你看一次。下一站貓空茶山即將開放，到時候再一起出發！"}
+        {who:"chabao",name:"茶苞仔",place:"修好的木柵欄",text:state.teaDone?
+          "貓空茶山也全部完成了，太厲害了！升級版證書再給你看一次。"
+          :"證書再給你看一次。貓空茶山已經開放，到老街區西北邊的纜車站，搭纜車上山吧！"}
       ],"修好的木柵欄",function(){ openCertificate(false); });
       return;
     }
     var chabaoLine;
-    if(caughtCount()===5){
-      chabaoLine="五隻怪獸全部收服，圖鑑集滿了！還剩 "+(5-visitedCount())+" 個地標沒調查，全部完成就有驚喜喔！";
-    } else if(visitedCount()===5){
-      chabaoLine="五個地標全部調查完成，你是木柵小專家！還剩 "+(5-caughtCount())+" 隻怪獸躲在草叢和蘆葦邊，集滿圖鑑就有驚喜喔！";
+    if(streetCaught()===5){
+      chabaoLine="老街區五隻怪獸全部收服！還剩 "+(5-streetVisited())+" 個地標沒調查，全部完成就有證書喔！";
+    } else if(streetVisited()===5){
+      chabaoLine="五個地標全部調查完成，你是木柵小專家！還剩 "+(5-streetCaught())+" 隻怪獸躲在草叢和蘆葦邊。";
     } else {
-      chabaoLine="還差 "+(5-caughtCount())+" 隻怪獸和 "+(5-visitedCount())+" 個地標。怪獸躲在草叢和蘆葦邊，繼續冒險吧！";
+      chabaoLine="還差 "+(5-streetCaught())+" 隻怪獸和 "+(5-streetVisited())+" 個地標。怪獸躲在草叢和蘆葦邊，繼續冒險吧！";
     }
     openDialogue([
-      {who:"grandpa",name:"阿柵爺爺",place:"修好的木柵欄",text:"看，木柵欄站得直直的。以前的人用它保護聚落，現在換我們用故事守護家鄉。你已收服 "+caughtCount()+" / 5 隻怪獸、調查 "+visitedCount()+" / 5 個地標。"},
-      {who:"chabao",name:"茶苞仔",place:"修好的木柵欄",text:chabaoLine}
+      {who:"grandpa",name:"阿柵爺爺",place:"修好的木柵欄",text:"看，木柵欄站得直直的。以前的人用它保護聚落，現在換我們用故事守護家鄉。你已收服老街區 "+streetCaught()+" / 5 隻怪獸、調查 "+streetVisited()+" / 5 個地標。"},
+      {who:"chabao",name:"茶苞仔",place:"修好的木柵欄",text:chabaoLine+"對了，西北邊的貓空纜車站已經開放，隨時可以搭纜車去貓空茶山！"}
     ],"修好的木柵欄",null);
     return;
   }
@@ -2992,7 +4455,7 @@ function investigateFence(){
     openDialogue([
       {who:"grandpa",name:"阿柵爺爺",place:"破損的木柵欄",text:how},
       {who:"investigator",name:"文山小小調查員",place:"修復中",text:"我扶著木樁，阿柵爺爺綁橫木，茶苞仔負責喊口號：一、二、三，站好！"},
-      {who:"chabao",name:"茶苞仔",place:"修復中",text:"成功了！木柵欄修好了，景美溪的水聲聽起來都更開心了！"}
+      {who:"chabao",name:"茶苞仔",place:"修復中",text:"成功了！木柵欄修好了，景美溪的水聲聽起來都更開心了！忘記霧散開，西北邊的貓空纜車站也重新開放了！"}
     ],"破損的木柵欄",function(){
       state.repaired=true; updateHUD(); showComplete();
     });
@@ -3004,12 +4467,34 @@ function investigateFence(){
     ],"破損的木柵欄",null);
   }
 }
-function showComplete(){
-  $("completeStats").textContent=(allComplete() && !state.finaleSeen)
-    ? "全部任務完成：已收服怪獸 5 / 5 隻，已調查地標 5 / 5 個！關閉這個畫面後，阿柵爺爺有驚喜要送給你！"
-    : "目前進度：已收服怪獸 "+caughtCount()+" / 5 隻，已調查地標 "+visitedCount()+" / 5 個。可以繼續探索，把圖鑑集滿！";
+function showQuestComplete(cfg){
+  $("completeTitle").textContent=cfg.title;
+  $("completeBody").textContent=cfg.body;
+  var ul=$("completeLearn"); ul.innerHTML="";
+  cfg.learn.forEach(function(t){
+    var li=document.createElement("li"); li.textContent=t; ul.appendChild(li);
+  });
+  $("completeStats").textContent=cfg.stats;
+  $("completeContinue").textContent=cfg.continueText||"繼續探索";
   $("completeOverlay").hidden=false;
   setTimeout(function(){ $("completeContinue").focus(); },30);
+}
+function showComplete(){
+  showQuestComplete({
+    title:"木柵欄修好了！",
+    body:"太棒了，文山小小調查員！你和阿柵爺爺、茶苞仔一起把景美溪畔的木柵欄修復完成。忘記霧散開了，老街的故事又清楚了，貓空纜車站也重新開放！",
+    learn:[
+      "「木柵」地名來自清代墾民沿著景美溪築木柵欄，防禦和保護聚落。",
+      "木柵國小在 1905 年創校，前身是景尾公學校內湖分校，曾借集應廟上課。",
+      "文山公民會館原是 1927 年的校長宿舍，後院有復原的木柵欄。",
+      "集應廟、木柵市場和景美溪畔，都是認識木柵生活與歷史的好地方。",
+      "夥伴茶苞仔的靈感來自貓空茶芽；到老街區西北邊的貓空纜車站，就能搭纜車去貓空茶山！"
+    ],
+    stats:(allComplete() && !state.finaleSeen)
+      ? "全部任務完成：已收服怪獸 5 / 5 隻，已調查地標 5 / 5 個！關閉這個畫面後，阿柵爺爺有驚喜要送給你！"
+      : "目前進度：已收服怪獸 "+streetCaught()+" / 5 隻，已調查地標 "+streetVisited()+" / 5 個。可以繼續探索，把圖鑑集滿，或搭纜車去貓空茶山！",
+    continueText:"繼續探索老街"
+  });
 }
 function closeComplete(view){
   $("completeOverlay").hidden=true;
@@ -3021,17 +4506,23 @@ $("completeDex").addEventListener("click",function(){ closeComplete("dex"); });
 
 /* ============ All-complete finale: ending dialogue + certificate ============ */
 var finaleTimer=null;
+function finalePending(){
+  if(allComplete() && !state.finaleSeen)return "street";
+  if(grandComplete() && state.finaleSeen && !state.finale2Seen)return "grand";
+  return null;
+}
 function maybeStartFinale(delay){
-  if(!allComplete() || state.finaleSeen) return;
+  if(!finalePending()) return;
   clearTimeout(finaleTimer);
   var tries=0;
   function attempt(){
-    if(!allComplete() || state.finaleSeen) return;
+    var which=finalePending();
+    if(!which) return;
     if(anyModalOpen()){
       if(++tries<=25) finaleTimer=setTimeout(attempt,600);
       return;
     }
-    startFinale();
+    if(which==="grand")startFinale2(); else startFinale();
   }
   finaleTimer=setTimeout(attempt,delay||600);
 }
@@ -3049,10 +4540,28 @@ function startFinale(){
     {who:"grandpa",name:"阿柵爺爺",place:"全部完成",text:"全部完成了！木柵欄修好了、五個地標都調查完、五隻怪獸也全部收服——你是真正的文山小小調查員！"},
     {who:"chabao",name:"茶苞仔",place:"全部完成",text:"圖鑑集滿啦！跟你一起冒險好開心。忘記霧完全散開，老街的故事都回來了！"},
     {who:"investigator",name:"文山小小調查員",place:"全部完成",text:"謝謝阿柵爺爺和茶苞仔！我認識了木柵國小、公民會館、集應廟、木柵市場和景美溪畔的故事。"},
-    {who:"grandpa",name:"阿柵爺爺",place:"下一站預告",text:"這張證書送給你。下一站是茶香滿滿的貓空茶山，正在準備中，即將開放——到時候再一起去調查鐵觀音的秘密！"}
+    {who:"grandpa",name:"阿柵爺爺",place:"下一站",text:"這張證書送給你。貓空茶山已經開放了——到老街區西北邊的貓空纜車站，搭纜車上山調查鐵觀音的秘密吧！"}
   ],"全部完成",function(){ openCertificate(true); });
 }
+function startFinale2(){
+  if(state.finale2Seen) return;
+  state.finale2Seen=true;
+  if(!state.finale2Date) state.finale2Date=todayISO();
+  updateHUD();
+  openDialogue([
+    {who:"auntie",name:"茶農阿姨",place:"兩區全部完成",text:"貓空六個地標都調查完、六隻怪獸全部收服、製茶步驟也找回來了——你把整個文山都調查完了！"},
+    {who:"picktea",name:"採茶獸",place:"兩區全部完成",text:"從木柵老街到貓空茶山，我們一起完成了所有任務。圖鑑集滿，茶香也回來了！"},
+    {who:"investigator",name:"文山小小調查員",place:"兩區全部完成",text:"謝謝阿柵爺爺、茶農阿姨和採茶獸！我認識了老街的故事，也學會了製茶的步驟。"},
+    {who:"grandpa",name:"阿柵爺爺",place:"兩區全部完成",text:"這張升級版證書送給你。文山小小調查員，家鄉的故事就交給你繼續傳下去了！"}
+  ],"兩區全部完成",function(){ openCertificate(true); });
+}
 function openCertificate(withConfetti){
+  var grand=grandComplete();
+  $("certTitle").textContent=grand? "兩區全部完成！文山茶山小小調查員證書"
+                                  : "全部完成！文山小小調查員證書";
+  $("certNext").textContent=grand
+    ? "木柵老街區＋貓空茶山全部完成！你是真正的文山小小調查員。"
+    : "下一站：貓空茶山已經開放！到老街區西北邊的貓空纜車站，搭纜車上山調查鐵觀音的秘密。";
   drawCertificate();
   $("certOverlay").hidden=false;
   if(document.fonts && document.fonts.load){
@@ -3067,12 +4576,15 @@ function closeCertificate(view){
   stopConfetti();
   $("certOverlay").hidden=true;
   if(view)switchView(view);
+  maybeStartFinale(800);
 }
 $("certContinue").addEventListener("click",function(){ closeCertificate(null); });
 $("certDex").addEventListener("click",function(){ closeCertificate("dex"); });
 $("certBtn").addEventListener("click",function(){
   if(!allComplete()) return;
-  if(!state.finaleSeen) startFinale();
+  var which=finalePending();
+  if(which==="grand") startFinale2();
+  else if(which==="street") startFinale();
   else openCertificate(false);
 });
 $("certName").addEventListener("input",drawCertificate);
@@ -3081,7 +4593,7 @@ $("certDownload").addEventListener("click",function(){
   var canvas=$("certCanvas");
   function save(url){
     var a=document.createElement("a");
-    a.href=url; a.download="文山小小調查員證書.png";
+    a.href=url; a.download=grandComplete()? "文山茶山小小調查員證書.png":"文山小小調查員證書.png";
     document.body.appendChild(a); a.click(); a.remove();
     toast("證書圖片下載好了，可以分享給老師和家人！");
   }
@@ -3099,6 +4611,7 @@ function drawCertificate(){
   var W2=canvas.width, H2=canvas.height;
   var FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
   var name=($("certName").value||"").trim()||"文山小小調查員";
+  var grand=grandComplete();
   function rr(x,y,w,h,r){
     ctx.beginPath();
     ctx.moveTo(x+r,y);
@@ -3129,9 +4642,10 @@ function drawCertificate(){
   ctx.textAlign="center"; ctx.textBaseline="middle";
   /* heading */
   ctx.fillStyle="#4c6b5a"; ctx.font="700 34px "+FONT;
-  ctx.fillText("文 山 怪 獸 大 冒 險 ・ 木 柵 老 街 區",W2/2,132);
-  ctx.fillStyle="#173b2a"; ctx.font="900 96px "+FONT;
-  ctx.fillText("文山小小調查員證書",W2/2,232);
+  ctx.fillText(grand? "文 山 怪 獸 大 冒 險 ・ 木 柵 老 街 區 ＋ 貓 空 茶 山"
+                    : "文 山 怪 獸 大 冒 險 ・ 木 柵 老 街 區",W2/2,132);
+  ctx.fillStyle="#173b2a"; ctx.font="900 "+(grand?88:96)+"px "+FONT;
+  ctx.fillText(grand? "文山茶山小小調查員證書":"文山小小調查員證書",W2/2,232);
   ctx.strokeStyle="#c98d54"; ctx.lineWidth=5; ctx.lineCap="round";
   ctx.beginPath(); ctx.moveTo(W2/2-300,292); ctx.lineTo(W2/2-52,292); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(W2/2+52,292); ctx.lineTo(W2/2+300,292); ctx.stroke();
@@ -3153,12 +4667,14 @@ function drawCertificate(){
   ctx.lineTo(W2/2+Math.max(nameW,380)/2+46,502);
   ctx.stroke();
   ctx.fillStyle="#173b2a"; ctx.font="700 46px "+FONT;
-  ctx.fillText("完成木柵老街區全部調查任務",W2/2,562);
+  ctx.fillText(grand? "完成木柵老街區與貓空茶山全部調查任務"
+                    : "完成木柵老街區全部調查任務",W2/2,562);
   /* achievement pills */
-  var items=["修復木柵欄","調查 5 個地標","收服 5 隻怪獸"];
-  ctx.font="900 38px "+FONT;
+  var items=grand? ["修復木柵欄","調查 11 個地標","收服 11 隻怪獸","找回製茶步驟"]
+                 : ["修復木柵欄","調查 5 個地標","收服 5 隻怪獸"];
+  ctx.font="900 "+(grand?34:38)+"px "+FONT;
   var widths=items.map(function(t){ return ctx.measureText(t).width+104; });
-  var total=widths[0]+widths[1]+widths[2]+56, px=W2/2-total/2;
+  var total=widths.reduce(function(a,b){return a+b;},0)+28*(items.length-1), px=W2/2-total/2;
   items.forEach(function(t,i){
     var w=widths[i];
     rr(px,606,w,72,36);
@@ -3176,16 +4692,25 @@ function drawCertificate(){
     px+=w+28;
   });
   ctx.fillStyle="#4c6b5a"; ctx.font="700 39px "+FONT;
-  ctx.fillText("認識家鄉的故事，守護老街的回憶，你是真正的文山小小調查員！",W2/2,728);
+  ctx.fillText(grand? "從老街到茶山，認識家鄉的故事，你是真正的文山小小調查員！"
+                    : "認識家鄉的故事，守護老街的回憶，你是真正的文山小小調查員！",W2/2,728);
   /* characters: grandpa, investigator, chabao (same smooth sprites) */
   ctx.fillStyle="rgba(87,168,79,.35)";
   ctx.beginPath(); ctx.ellipse(470,1022,360,44,0,0,Math.PI*2); ctx.fill();
   ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
-  ctx.drawImage(spriteImage("grandpa",false),150,742,300,300);
-  ctx.drawImage(spriteImage("investigator",false),408,712,330,330);
-  ctx.drawImage(spriteImage("chabao",false),700,772,270,270);
+  if(grand){
+    ctx.drawImage(spriteImage("grandpa",false),80,772,240,240);
+    ctx.drawImage(spriteImage("auntie",false),300,772,240,240);
+    ctx.drawImage(spriteImage("investigator",false),530,742,280,280);
+    ctx.drawImage(spriteImage("picktea",false),790,792,212,212);
+  } else {
+    ctx.drawImage(spriteImage("grandpa",false),150,742,300,300);
+    ctx.drawImage(spriteImage("investigator",false),408,712,330,330);
+    ctx.drawImage(spriteImage("chabao",false),700,772,270,270);
+  }
   /* date + issuers */
-  var iso=state.finaleDate||todayISO(), parts=iso.split("-");
+  var iso=(grand? (state.finale2Date||state.finaleDate) : state.finaleDate)||todayISO(),
+      parts=iso.split("-");
   var dateText=parts[0]+" 年 "+(+parts[1])+" 月 "+(+parts[2])+" 日";
   ctx.textAlign="left";
   ctx.fillStyle="#4c6b5a"; ctx.font="700 34px "+FONT;
@@ -3194,17 +4719,17 @@ function drawCertificate(){
   ctx.fillText(dateText,1010,862);
   ctx.fillStyle="#4c6b5a"; ctx.font="700 34px "+FONT;
   ctx.fillText("頒發者",1010,932);
-  ctx.fillStyle="#173b2a"; ctx.font="900 42px "+FONT;
-  ctx.fillText("阿柵爺爺 ＆ 茶苞仔",1010,986);
+  ctx.fillStyle="#173b2a"; ctx.font="900 "+(grand?36:42)+"px "+FONT;
+  ctx.fillText(grand? "阿柵爺爺、茶農阿姨 ＆ 採茶獸":"阿柵爺爺 ＆ 茶苞仔",1010,986);
   ctx.textAlign="center";
   /* red seal stamp */
-  ctx.save(); ctx.translate(1418,952); ctx.rotate(-.14);
+  ctx.save(); ctx.translate(grand?1446:1418,grand?848:952); ctx.rotate(-.14);
   ctx.beginPath(); ctx.arc(0,0,64,0,Math.PI*2);
   ctx.fillStyle="rgba(217,83,79,.92)"; ctx.fill();
   ctx.strokeStyle="#fff"; ctx.lineWidth=3;
   ctx.beginPath(); ctx.arc(0,0,54,0,Math.PI*2); ctx.stroke();
   ctx.fillStyle="#fff"; ctx.font="900 34px "+FONT;
-  ctx.fillText("文山",0,-20);
+  ctx.fillText(grand? "茶山":"文山",0,-20);
   ctx.font="900 30px "+FONT;
   ctx.fillText("調查員",0,22);
   ctx.restore();
@@ -3318,14 +4843,15 @@ function startBattle(id){
   $("battleTitle").textContent="遇見"+m.name+"了！";
   $("battleMonsterName").textContent=m.name+"・"+m.title;
   paintCanvas($("battleMonsterCanvas"),id,false);
-  paintCanvas($("battlePartnerCanvas"),"chabao",false);
+  paintCanvas($("battlePartnerCanvas"),partnerId(),false);
+  $("battlePartnerName").textContent="夥伴・"+partnerName();
   $("battleActions").hidden=false;
   $("questionBox").hidden=true;
   $("captureActions").hidden=true;
   $("teaBall").className="tea-ball";
   setBattleMsg(state.captured[id]
     ? m.name+"又出現了！你已經收服過牠，可以再練習答題或戰鬥，也可以先離開。"
-    : "野生的"+m.name+"從"+(id==="turtle"?"蘆葦邊":"草叢裡")+"探出頭來！答對知識題可以直接收服，或先用茶香拍拍削弱牠。");
+    : "野生的"+m.name+"從"+(id==="turtle"||id==="pothole"?"蘆葦邊":(m.area==="maokong"?"茶園裡":"草叢裡"))+"探出頭來！答對知識題可以直接收服，或先用茶香拍拍削弱牠。");
   updateHp();
   $("battleOverlay").hidden=false;
   setTimeout(function(){ $("actQuestion").focus(); },30);
@@ -3363,7 +4889,7 @@ $("actAttack").addEventListener("click",function(){
   shakeEl($("battlePartnerCanvas"),"bounce");
   updateHp();
   var hint=battle.hp<=battle.maxHp*0.35? "牠有點累了，現在丟茶香球成功機會很高！" : "牠還很有精神，可以再拍拍，或試著答題收服。";
-  setBattleMsg("茶苞仔使出茶香拍拍，造成 "+dmg+" 點影響！"+m.name+"使出"+m.move+"回擊，茶苞仔靈活地躲開了。"+hint);
+  setBattleMsg(partnerName()+"使出茶香拍拍，造成 "+dmg+" 點影響！"+m.name+"使出"+m.move+"回擊，"+partnerName()+"靈活地躲開了。"+hint);
   setTimeout(function(){ if(battle)battle.busy=false; },500);
 });
 $("actBall").addEventListener("click",function(){
@@ -3397,10 +4923,11 @@ function shuffled(arr){
   return a;
 }
 function showQuestion(){
+  var pool=MONSTER_BY_ID[battle.id].area==="maokong"? MK_QUESTIONS : QUESTIONS;
   var idx;
-  do{ idx=Math.floor(Math.random()*QUESTIONS.length); }while(idx===lastQuestionIndex);
+  do{ idx=Math.floor(Math.random()*pool.length); }while(idx===lastQuestionIndex && pool.length>1);
   lastQuestionIndex=idx;
-  var q=QUESTIONS[idx];
+  var q=pool[idx];
   battle.question=q; battle.answeredCorrect=false;
   $("battleActions").hidden=true;
   $("questionBox").hidden=false;
@@ -3436,7 +4963,7 @@ function answerQuestion(btn,opt){
     btn.classList.add("wrong");
     battle.hp=Math.max(6,battle.hp-10);
     updateHp();
-    ex.textContent="差一點點。正確答案是「"+q.options[q.a]+"」。"+q.why+"（茶苞仔趁機拍拍，怪獸體力下降了一點。）";
+    ex.textContent="差一點點。正確答案是「"+q.options[q.a]+"」。"+q.why+"（"+partnerName()+"趁機拍拍，怪獸體力下降了一點。）";
     setBattleMsg("沒關係，學到新知識也是一種收穫。可以再答一題，或改用戰鬥加茶香球。");
   }
   var cont=$("questionContinue");
@@ -3467,7 +4994,13 @@ function captureMonster(prefix){
   shakeEl($("battleMonsterCanvas"),"bounce");
   var extraParts=[];
   if(battle.id==="fence" && !state.repaired) extraParts.push("柵欄獸願意幫忙修復木柵欄，回景美溪畔找阿柵爺爺吧！");
-  if(caughtCount()===5) extraParts.push("五隻怪獸全部收服，圖鑑集滿了！");
+  if(battle.id==="teabasket" && state.teaStarted && !state.teaDone && state.teaStep===2)
+    extraParts.push("茶簍怪願意幫忙揉捻！回揉捻桌完成第三步吧。");
+  if(streetCaught()===5 && MONSTER_BY_ID[battle.id].area==="street")
+    extraParts.push("老街區五隻怪獸全部收服！");
+  if(mkCaught()===areaMonsters("maokong").length && MONSTER_BY_ID[battle.id].area==="maokong")
+    extraParts.push("貓空怪獸全部收服！");
+  if(caughtCount()===MONSTERS.length) extraParts.push("全部 "+MONSTERS.length+" 隻怪獸收服，圖鑑集滿了！");
   var extra=extraParts.join("");
   setBattleMsg(prefix+(isNew? "成功收服"+m.name+"，牠的資料已經寫進圖鑑。" : m.name+"開心地跟你打招呼。")+extra);
   updateHUD();
@@ -3479,37 +5012,93 @@ $("captureDex").addEventListener("click",function(){ endBattle(); switchView("de
 /* ============ HUD / Dex / Characters ============ */
 function updateHUD(){
   refresh3D();
-  $("hudStakes").textContent=stakeCount()+" / 3";
-  $("hudCaught").textContent=caughtCount()+" / 5";
-  $("hudPlaces").textContent=visitedCount()+" / 5";
-  $("hudQuest").textContent=allComplete()? "全部完成！":(state.repaired? "已完成，繼續收集怪獸":"修復木柵欄");
+  syncPartnerSprite();
+  var mk=inMaokong();
+  $("gameTitle").textContent=mk? "貓空茶山大冒險":"木柵老街區大冒險";
+  $("gameSubtitle").textContent=mk
+    ? "搭貓空纜車上山！探索茶園、壺穴與炭窯，找回失傳的製茶步驟。"
+    : "文山小小調查員出發！在 3D 老街區認識家鄉，收服怪獸。";
+  $("gameFooter").textContent=mk
+    ? "貓空茶山・走步道不踩茶樹，垃圾帶下山，一起守護茶山"
+    : "木柵老街區・貓空茶山・地點與歷史小知識請配合實地走讀一起認識家鄉";
+  $("map3d").setAttribute("aria-label",mk
+    ? "貓空茶山 3D 冒險地圖：纜車站、鐵觀音茶園、茶葉研發推廣中心、樟樹步道、壺穴地形與相思木炭窯遺址"
+    : "木柵老街區 3D 冒險地圖：木柵國小、文山公民會館、集應廟、木柵市場、景美溪畔與貓空纜車站");
+  $("hudStakesLabel").textContent=mk? "製茶步驟":"木樁";
+  $("hudStakes").textContent=mk? (state.teaDone? "4 / 4 完成":state.teaStep+" / 4")
+                               : stakeCount()+" / 3";
+  $("hudCaught").textContent=caughtCount()+" / "+MONSTERS.length;
+  var lmTotal=areaLandmarks().length;
+  var lmDone=mk? mkVisited() : streetVisited();
+  $("hudPlaces").textContent=lmDone+" / "+lmTotal;
+  $("hudQuest").textContent=grandComplete()? "兩區全部完成！"
+    : mk? (state.teaDone? "製茶完成，繼續收集":"找回失傳的製茶步驟")
+        : (allComplete()? "老街區全部完成！":(state.repaired? "已完成，繼續收集怪獸":"修復木柵欄"));
   var certBtn=$("certBtn");
   certBtn.hidden=!allComplete();
-  certBtn.textContent=state.finaleSeen? "查看調查員證書":"領取調查員證書";
-  var title=$("questTitle"), text=$("questText"), bar=$("questBar"), prog=$("questProgressText");
-  if(allComplete()){
-    title.textContent="全部完成：文山小小調查員！";
-    text.textContent="木柵欄修復、5 個地標調查、5 隻怪獸收服，全部完成！下一站貓空茶山即將開放，敬請期待。";
+  certBtn.textContent=grandComplete()? (state.finale2Seen? "查看升級版證書":"領取升級版證書")
+    : (state.finaleSeen? "查看調查員證書":"領取調查員證書");
+  var title=$("questTitle"), text=$("questText"), bar=$("questBar"),
+      prog=$("questProgressText"), note=$("questNote");
+  if(mk){
+    if(grandComplete()){
+      title.textContent="兩區全部完成：文山茶山小小調查員！";
+      text.textContent="老街區與貓空茶山全部完成：地標、怪獸、製茶步驟都集滿了！";
+      bar.style.width="100%";
+      prog.textContent="怪獸 "+caughtCount()+" / "+MONSTERS.length+"・地標 "+
+        (streetVisited()+mkVisited())+" / "+(LANDMARKS.length+MK_LANDMARKS.length);
+      note.textContent="從老街到茶山，家鄉的故事都找回來了。";
+    } else if(state.teaDone){
+      title.textContent="主線完成：製茶步驟找回來了";
+      text.textContent="茶苞仔進化成採茶獸，也獲得茶山徽章。繼續調查貓空地標、收服怪獸，把圖鑑集滿。";
+      bar.style.width="100%";
+      prog.textContent="貓空怪獸 "+mkCaught()+" / "+areaMonsters("maokong").length+
+        "・貓空地標 "+mkVisited()+" / "+MK_LANDMARKS.length;
+      note.textContent="想回老街區時，到貓空纜車站搭纜車下山。";
+    } else if(state.teaStarted){
+      var step=TEA_STEPS[state.teaStep];
+      title.textContent="找回失傳的製茶步驟："+step.name;
+      text.textContent=teaStepHint();
+      bar.style.width=Math.round(state.teaStep/TEA_STEPS.length*100)+"%";
+      prog.textContent="步驟 "+state.teaStep+" / "+TEA_STEPS.length+"（採茶→萎凋→揉捻→烘焙）";
+      note.textContent="完成四個步驟，茶苞仔會進化成採茶獸，還能獲得茶山徽章。";
+    } else {
+      title.textContent="找茶農阿姨接任務";
+      text.textContent="茶農阿姨在茶園旁邊等你。接下「找回失傳的製茶步驟」，依序完成採茶、萎凋、揉捻、烘焙。";
+      bar.style.width="0%";
+      prog.textContent="貓空怪獸 "+mkCaught()+" / "+areaMonsters("maokong").length+
+        "・貓空地標 "+mkVisited()+" / "+MK_LANDMARKS.length;
+      note.textContent="也可以先調查纜車站、茶園、炭窯、步道和壺穴，認識貓空的故事。";
+    }
+  } else if(allComplete()){
+    title.textContent="老街區全部完成：文山小小調查員！";
+    text.textContent=state.teaDone
+      ? "老街區全部完成，貓空製茶任務也完成了。把貓空地標和怪獸集滿，就能拿到升級版證書！"
+      : "木柵欄修復、5 個地標調查、5 隻怪獸收服，全部完成！到西北邊的貓空纜車站，搭纜車去貓空茶山吧。";
     bar.style.width="100%";
     prog.textContent="怪獸 5 / 5・地標 5 / 5"+(state.finaleSeen? "・證書已頒發":"");
+    note.textContent="貓空茶山已經開放：纜車站就在老街區西北邊。";
   } else if(state.repaired){
     title.textContent="主線完成：木柵欄修好了";
-    text.textContent="繼續探索老街：收服全部 5 隻怪獸，調查全部 5 個地標，把圖鑑集滿。";
+    text.textContent="繼續探索老街：收服全部 5 隻怪獸，調查全部 5 個地標。也可以到西北邊的貓空纜車站，搭纜車去貓空茶山！";
     bar.style.width="100%";
-    prog.textContent="怪獸 "+caughtCount()+" / 5・地標 "+visitedCount()+" / 5";
+    prog.textContent="怪獸 "+streetCaught()+" / 5・地標 "+streetVisited()+" / 5";
+    note.textContent="貓空纜車站已開放，就在老街區西北邊。";
   } else if(canRepair()){
     title.textContent="回景美溪畔修復木柵欄";
     text.textContent=state.captured.fence? "你收服了柵欄獸！去找阿柵爺爺，一起把木柵欄修好。" : "木樁收集完成！去景美溪畔找阿柵爺爺，把木柵欄修好。";
     bar.style.width="100%";
     prog.textContent="材料準備好了";
+    note.textContent="修好木柵欄後，西北邊的貓空纜車站就會開放！";
   } else {
     title.textContent="修復木柵欄";
     text.textContent="收集 3 根木樁，或收服柵欄獸，再回到景美溪畔找阿柵爺爺。";
     bar.style.width=Math.round(stakeCount()/3*100)+"%";
     prog.textContent="木樁 "+stakeCount()+" / 3"+(state.captured.fence? "・已收服柵欄獸":"");
+    note.textContent="木樁線索：公民會館旁的花園、老樹下、景美溪畔。修好木柵欄後，西北邊的貓空纜車站就會開放！";
   }
   var list=$("landmarkList"); list.innerHTML="";
-  LANDMARKS.forEach(function(l){
+  areaLandmarks().forEach(function(l){
     var li=document.createElement("li");
     if(state.visited[l.id])li.className="done";
     li.innerHTML='<span class="mark">'+(state.visited[l.id]?"★":"○")+'</span><span>'+l.name+(state.visited[l.id]?"（已調查）":"")+'</span>';
@@ -3520,24 +5109,34 @@ function updateHUD(){
 function renderDex(){
   var grid=$("dexGrid"); if(!grid)return;
   grid.innerHTML="";
-  MONSTERS.forEach(function(m){
-    var got=!!state.captured[m.id];
-    var card=document.createElement("article");
-    card.className="monster-card";
-    card.innerHTML=
-      '<div class="sprite-stage"><canvas width="400" height="400" aria-label="'+(got?m.name:"尚未收服的怪獸剪影")+'"></canvas></div>'+
-      '<span class="tag">'+(got? "已收服":"尚未收服")+'・出沒：'+m.habitat+'</span>'+
-      '<h3>'+(got? m.name+"・"+m.title : "？？？")+'</h3>'+
-      (got
-        ? '<p>'+m.desc+'</p><div class="knowledge"><strong>真實小知識：</strong>'+m.knowledge+'</div>'
-        : '<p class="locked-note">在'+m.habitat+'走動，遇見牠後答題或戰鬥收服，就能打開介紹。</p>');
-    grid.appendChild(card);
-    paintCanvas(card.querySelector("canvas"),m.id,!got);
+  [["street","木柵老街區"],["maokong","貓空茶山"]].forEach(function(pair){
+    var area=pair[0], list=areaMonsters(area);
+    var head=document.createElement("h3");
+    head.className="dex-area-head";
+    head.innerHTML=pair[1]+"<small>已收服 "+areaCaught(area)+" / "+list.length+" 隻</small>";
+    grid.appendChild(head);
+    list.forEach(function(m){
+      var got=!!state.captured[m.id];
+      var card=document.createElement("article");
+      card.className="monster-card";
+      card.innerHTML=
+        '<div class="sprite-stage"><canvas width="400" height="400" aria-label="'+(got?m.name:"尚未收服的怪獸剪影")+'"></canvas></div>'+
+        '<span class="tag">'+(got? "已收服":"尚未收服")+'・出沒：'+m.habitat+'</span>'+
+        '<h3>'+(got? m.name+"・"+m.title : "？？？")+'</h3>'+
+        (got
+          ? '<p>'+m.desc+'</p><div class="knowledge"><strong>真實小知識：</strong>'+m.knowledge+'</div>'
+          : '<p class="locked-note">'+(m.id==="picktea"
+              ? "完成貓空主線「找回失傳的製茶步驟」，茶苞仔就會進化成牠。"
+              : "在"+m.habitat+"走動，遇見牠後答題或戰鬥收服，就能打開介紹。")+'</p>');
+      grid.appendChild(card);
+      paintCanvas(card.querySelector("canvas"),m.id,!got);
+    });
   });
-  var pct=Math.round(caughtCount()/5*100);
+  var pct=Math.round(caughtCount()/MONSTERS.length*100);
   $("dexRate").textContent=pct+"%";
   $("dexBar").style.width=pct+"%";
-  $("dexCount").textContent="已收服 "+caughtCount()+" / 5 隻";
+  $("dexCount").textContent="已收服 "+caughtCount()+" / "+MONSTERS.length+" 隻（老街區 "+
+    streetCaught()+" / 5・貓空 "+mkCaught()+" / "+areaMonsters("maokong").length+"）";
 }
 function renderCharacters(){
   var grid=$("charGrid"); grid.innerHTML="";
@@ -3596,7 +5195,9 @@ document.addEventListener("keydown",function(e){
   } else if(e.code==="Enter" && !$("dialogueOverlay").hidden){
     e.preventDefault(); $("dialogueNext").click();
   } else if(e.code==="Escape"){
-    if(!$("saveOverlay").hidden)$("saveOverlay").hidden=true;
+    if(!$("travelOverlay").hidden){ /* gondola ride cannot be interrupted */ }
+    else if(!$("quizOverlay").hidden){ $("quizOverlay").hidden=true; quizState=null; }
+    else if(!$("saveOverlay").hidden)$("saveOverlay").hidden=true;
     else if(!$("resetOverlay").hidden)$("resetOverlay").hidden=true;
     else if(!$("certOverlay").hidden)closeCertificate(null);
     else if(!$("completeOverlay").hidden)closeComplete(null);
@@ -3625,6 +5226,9 @@ function encodeSave(){
   var data={v:1,captured:Object.keys(state.captured),visited:Object.keys(state.visited),
             stakes:Object.keys(state.stakes),repaired:state.repaired,
             finale:state.finaleSeen?1:0, finaleDate:state.finaleDate||undefined,
+            area:state.area, teaStarted:state.teaStarted?1:0, teaStep:state.teaStep,
+            teaDone:state.teaDone?1:0, finale2:state.finale2Seen?1:0,
+            finale2Date:state.finale2Date||undefined, mkArrived:state.mkArrived?1:0,
             player:{x:Math.round(state.player.x),y:Math.round(state.player.y)}};
   return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
 }
@@ -3641,6 +5245,16 @@ function decodeSave(code){
   s.finaleSeen=!!data.finale;
   s.finaleDate=(typeof data.finaleDate==="string" && /^\d{4}-\d{2}-\d{2}$/.test(data.finaleDate))
     ? data.finaleDate : null;
+  /* 貓空 fields: absent in old save codes -> defaults from freshState() */
+  s.area=(data.area==="maokong" && s.repaired)? "maokong":"street";
+  s.teaStarted=!!data.teaStarted;
+  s.teaStep=clamp(Math.floor(+data.teaStep)||0,0,TEA_STEPS.length);
+  s.teaDone=!!data.teaDone || s.teaStep>=TEA_STEPS.length;
+  if(s.teaDone){ s.teaStarted=true; s.teaStep=TEA_STEPS.length; s.captured.picktea=true; }
+  s.finale2Seen=!!data.finale2;
+  s.finale2Date=(typeof data.finale2Date==="string" && /^\d{4}-\d{2}-\d{2}$/.test(data.finale2Date))
+    ? data.finale2Date : null;
+  s.mkArrived=!!data.mkArrived || s.teaStarted;
   if(data.player){ s.player.x=clamp(+data.player.x||480,40,920); s.player.y=clamp(+data.player.y||470,60,530); }
   return s;
 }
@@ -3669,7 +5283,7 @@ $("saveLoad").addEventListener("click",function(){
     if(partnerSprite)setCharView(partnerSprite,"front",false);
     if(camFocus)camFocus.set(W2X(state.player.x),0,W2Z(state.player.y));
     $("saveOverlay").hidden=true;
-    updateHUD(); switchView("game");
+    applyArea(); updateHUD(); switchView("game"); updateNearHint();
     toast("存檔讀取成功，接著冒險吧！");
     maybeStartFinale(1000);
   }catch(err){
@@ -3687,7 +5301,7 @@ $("resetConfirm").addEventListener("click",function(){
   if(playerSprite)setCharView(playerSprite,"front",false);
   if(partnerSprite)setCharView(partnerSprite,"front",false);
   if(camFocus)camFocus.set(W2X(state.player.x),0,W2Z(state.player.y));
-  updateHUD(); switchView("game");
+  applyArea(); updateHUD(); switchView("game"); updateNearHint();
   openDialogue(OPENING,"開場",function(){ state.seenOpening=true; });
 });
 $("replayIntroBtn").addEventListener("click",function(){
@@ -3697,6 +5311,7 @@ $("replayIntroBtn").addEventListener("click",function(){
 
 /* ============ Init ============ */
 renderCharacters();
+applyArea();
 updateHUD();
 updateNearHint();
 requestAnimationFrame(loop);
