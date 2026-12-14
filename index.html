@@ -88,7 +88,7 @@ h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:0;font-weight:900;lett
 #map3d{position:relative;width:100%;aspect-ratio:16/10;border-radius:14px;overflow:hidden;
   background:linear-gradient(180deg,#a8dcf2,#cdeeda);touch-action:none;user-select:none;-webkit-user-select:none}
 #map3d canvas{display:block;width:100%;height:100%;touch-action:none}
-.map3d-chip{position:absolute;left:10px;top:10px;z-index:2;pointer-events:none;
+.map3d-chip{position:absolute;left:10px;top:10px;z-index:2;pointer-events:none;max-width:calc(100% - 96px);
   background:rgba(23,59,42,.82);color:#eafff1;border:2px solid rgba(234,255,241,.65);
   border-radius:999px;padding:4px 13px;font-weight:900;font-size:15px}
 .zoom-chip{position:absolute;left:10px;bottom:10px;z-index:2;pointer-events:none;
@@ -101,7 +101,8 @@ h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:0;font-weight:900;lett
   box-shadow:0 4px 0 rgba(0,0,0,.4);touch-action:none;user-select:none;-webkit-user-select:none;
   display:grid;place-items:center;padding:0}
 .zoom-controls button:active{background:var(--gold);transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
-.zoom-controls button.pano-btn{width:auto;padding:0 12px;font-size:17px;background:#fff3cf}
+.zoom-controls button.mode-btn{width:auto;padding:0 13px;font-size:17px;background:#fff3cf}
+.zoom-controls button.mode-btn.active{background:var(--green);color:#fff}
 .controls-bar{
   display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
   padding:12px 4px 2px;color:#eafff1;
@@ -332,12 +333,14 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
       <div class="game-grid">
         <div class="map-card">
           <div id="map3d" role="img" aria-label="木柵老街區 3D 冒險地圖：木柵國小、文山公民會館、集應廟、木柵市場與景美溪畔">
-            <span class="map3d-chip">3D 老街區・拖曳轉視角・滾輪或雙指縮放</span>
-            <span class="zoom-chip" id="zoomChip">縮放 100%・跟隨主角</span>
-            <div class="zoom-controls" aria-label="地圖縮放控制">
+            <span class="map3d-chip" id="mapChip">3D 老街區・拖曳轉視角・V 切換</span>
+            <span class="zoom-chip" id="zoomChip">俯視・跟隨主角</span>
+            <div class="zoom-controls" aria-label="視角與縮放控制">
               <button id="zoomInBtn" type="button" aria-label="放大地圖">＋</button>
-              <button id="zoomOutBtn" type="button" aria-label="縮小地圖，看全景">－</button>
-              <button id="panoBtn" class="pano-btn" type="button" aria-label="切換全景圖與跟隨主角">全景圖</button>
+              <button id="zoomOutBtn" type="button" aria-label="縮小地圖">－</button>
+              <button id="modeTopBtn" class="mode-btn active" type="button" aria-pressed="true" aria-label="俯視視角，跟隨主角">俯視</button>
+              <button id="modeEyeBtn" class="mode-btn" type="button" aria-pressed="false" aria-label="平視視角，站在主角背後看街景">平視</button>
+              <button id="modePanoBtn" class="mode-btn" type="button" aria-pressed="false" aria-label="全景圖，看整個老街區">全景</button>
             </div>
           </div>
           <div class="controls-bar">
@@ -372,8 +375,9 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
             <h2>怎麼玩</h2>
             <ul class="help-list">
               <li>移動：<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 或 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>，手機用方向鈕。調查員和茶苞仔會朝著走的方向轉身，相機會跟著走。</li>
-              <li>視角：左右拖曳 3D 畫面可以轉動視角，點兩下回到正後方。</li>
-              <li>縮放全景：滑鼠滾輪、手機雙指捏合，或按地圖右上角的 <kbd>＋</kbd><kbd>－</kbd>；縮到最小可以看到整個老街區全景圖，按「全景圖」也能一鍵切換。</li>
+              <li>三種視角：按地圖右上角的「俯視／平視／全景」切換，或按 <kbd>V</kbd> 鍵輪流切換。左右拖曳 3D 畫面可以轉動視角，點兩下回到正後方。</li>
+              <li>平視：相機降到主角背後平視街景，拖曳轉動看的方向，按 <kbd>↑</kbd> 就是朝畫面深處往前走。</li>
+              <li>縮放全景：滑鼠滾輪、手機雙指捏合，或按地圖右上角的 <kbd>＋</kbd><kbd>－</kbd>；縮到最小可以看到整個老街區全景圖。</li>
               <li>調查：靠近地標後按 <kbd>E</kbd>、<kbd>空白鍵</kbd> 或「調查」鈕。</li>
               <li>在高草叢和溪邊蘆葦走動，可能遇見怪獸。</li>
               <li>收服方式：答對在地知識題，或戰鬥削弱後丟茶香球。</li>
@@ -1617,12 +1621,12 @@ var W = 960, H = 640;
    eaves, porch, steps, stone lions, awnings, crates) so the player can
    never walk through a wall or disappear behind a porch roof. */
 var COLLIDERS = [
-  {x:36,y:48,w:248,h:150},   /* school + steps */
-  {x:388,y:48,w:224,h:164},  /* hall + roof + wooden porch */
+  {x:36,y:48,w:248,h:162},   /* school + roof eaves + steps (south edge past the steps) */
+  {x:388,y:48,w:224,h:170},  /* hall + roof + wooden porch + porch posts */
   {x:608,y:138,w:68,h:16},   /* hall side-garden fence */
   {x:376,y:164,w:52,h:40},   /* hall tea bushes (west) */
   {x:606,y:168,w:44,h:38},   /* hall tea bush (east) */
-  {x:668,y:48,w:264,h:172},  /* temple + steps + stone lions */
+  {x:668,y:48,w:264,h:180},  /* temple + roof eaves + steps + stone lions */
   {x:38,y:366,w:224,h:118},  /* market stalls + awnings + crates */
   {x:348,y:340,w:204,h:130}, /* old street houses + roof eaves */
   {x:400,y:496,w:72,h:16},   /* fence left */
@@ -1661,10 +1665,17 @@ function W2Z(y){ return (y-320)/20; }
 var camAzimuth = 0;          /* drag horizontally to orbit a little */
 var camHeightMul = 1;        /* drag vertically to raise / lower */
 var camZoom = 1, camZoomTarget = 1;  /* 1 = follow close-up, min = panorama */
+var camMode = "top";         /* "top" 俯視 follow / "eye" 平視 / "pano" 全景 */
+var camYaw = 0;              /* eye mode: full 360 drag-to-look heading */
+var camPitch = 0.12;         /* eye mode: + look down, - look up */
+var eyeDist = 6.8, eyeDistTarget = 6.8;  /* eye mode camera distance */
+var eyeBlend = 0;            /* 0 = top/pano camera, 1 = eye camera (animated) */
 var CAM_ZOOM_MAX = 1.65;
 var scene3d = null, camera3d = null, renderer3d = null, sceneReady = false;
 var camFocus = null;
 var playerSprite = null, partnerSprite = null, grandpaSprite = null;
+var playerGhost = null, partnerGhost = null;  /* see-through outline when occluded */
+var playerOccluded = false, partnerOccluded = false;
 var playerShadow = null, partnerShadow = null, playerRing = null;
 var occluders = [];          /* buildings/trees that fade when hiding the player */
 var playerHeading = {x:1,y:0};   /* last world-space walk direction */
@@ -1848,9 +1859,12 @@ function viewFromHeading(sx,sy,prevView){
   if(ny<-0.86 || (prevView==="back" && ny<-0.62))return {view:"back",flip:false};
   return {view:"side",flip:sx<0};
 }
+/* Camera heading that movement is relative to: the orbited azimuth in
+   俯視/全景, the free-look yaw in 平視 (so ↑ always walks into the screen). */
+function effectiveAzimuth(){ return camMode==="eye"? camYaw : camAzimuth; }
 /* world heading -> camera-relative heading */
 function screenHeading(vx,vy){
-  var ca=Math.cos(camAzimuth), sa=Math.sin(camAzimuth);
+  var az=effectiveAzimuth(), ca=Math.cos(az), sa=Math.sin(az);
   return {x:vx*ca-vy*sa, y:vx*sa+vy*ca};
 }
 /* ---- camera zoom: close follow <-> whole-street panorama ---- */
@@ -1866,37 +1880,101 @@ function camPanoDist(){
 function camZoomMin(){ return camBaseDist()/camPanoDist(); }
 function setCamZoom(z){
   camZoomTarget=clamp(z,camZoomMin(),CAM_ZOOM_MAX);
-  updateZoomChip();
+  updateCamUI();
 }
-function updateZoomChip(){
+/* ＋/－, wheel and pinch: zoom the map, or step closer/farther in 平視 */
+function zoomBy(factor){
+  if(camMode==="eye")eyeDistTarget=clamp(eyeDistTarget/factor,3.6,9.5);
+  else setCamZoom(camZoomTarget*factor);
+}
+/* Switch between 俯視 (follow) / 平視 (eye-level) / 全景 (panorama) */
+function setCamMode(mode){
+  var enteringEye=(mode==="eye" && camMode!=="eye");
+  camMode=mode;
+  if(enteringEye){
+    /* keep an orbited heading; otherwise stand behind the player's
+       walking direction so 平視 opens looking down the street */
+    camYaw=camAzimuth!==0? camAzimuth
+      : Math.atan2(-playerHeading.x,-playerHeading.y);
+    camPitch=0.02;
+    /* face the way the camera looks (usually the back view) */
+    if(playerSprite){
+      var sh=screenHeading(playerHeading.x,playerHeading.y);
+      var pv=viewFromHeading(sh.x,sh.y,playerSprite.userData.targetView);
+      if(pv)setCharView(playerSprite,pv.view,pv.flip);
+    }
+  }
+  if(mode==="top")setCamZoom(1);
+  else if(mode==="pano")setCamZoom(camZoomMin());
+  updateCamUI();
+}
+function cycleCamMode(){
+  var cur=camMode==="eye"? "eye"
+    : (camZoomTarget<=camZoomMin()*1.04? "pano":"top");
+  setCamMode(cur==="top"? "eye" : (cur==="eye"? "pano":"top"));
+}
+function updateCamUI(){
   var chip=$("zoomChip"); if(!chip)return;
-  var pct=Math.round(camZoomTarget*100);
-  var label=camZoomTarget<=camZoomMin()*1.04? "全景圖"
-    : (camZoomTarget<0.92? "拉遠看街區" : "跟隨主角");
-  chip.textContent="縮放 "+pct+"%・"+label;
-  var btn=$("panoBtn");
-  if(btn)btn.textContent=camZoomTarget<=camZoomMin()*1.04? "跟隨主角":"全景圖";
+  var atPano=camZoomTarget<=camZoomMin()*1.04;
+  if(camMode==="eye")chip.textContent="平視・站在主角背後看街景";
+  else if(atPano)chip.textContent="全景圖・整個木柵老街區";
+  else chip.textContent="俯視・縮放 "+Math.round(camZoomTarget*100)+"%・跟隨主角";
+  var active=camMode==="eye"? "eye" : (atPano? "pano" : (camZoomTarget<0.8? "pano":"top"));
+  [["modeTopBtn","top"],["modeEyeBtn","eye"],["modePanoBtn","pano"]].forEach(function(pair){
+    var b=$(pair[0]); if(!b)return;
+    var on=active===pair[1];
+    b.classList.toggle("active",on);
+    b.setAttribute("aria-pressed",on? "true":"false");
+  });
+  var hint=$("mapChip");
+  if(hint)hint.textContent=camMode==="eye"
+    ? "平視・拖曳轉方向・V 切換"
+    : (atPano? "全景圖・V 切換視角"
+             : "3D 老街區・拖曳轉視角・V 切換");
 }
-/* ---- occlusion fade: a building/tree between camera and player turns
-   translucent so the player never disappears behind it ---- */
-function registerOccluder(group,rect,fadeTo,canopy){
+/* ---- occlusion fade: whenever a building or tree canopy sits on the
+   sight line between the camera and the player (or partner) — from any
+   orbit angle, in any camera mode — it turns translucent and the
+   character also shows as a see-through outline, so nobody can ever
+   vanish behind a wall, eave or tree. ---- */
+function registerOccluder(group,rect,fadeTo,height){
   var mats=[];
   group.traverse(function(o){
     if(o.isMesh && o.material && mats.indexOf(o.material)<0)mats.push(o.material);
   });
-  occluders.push({group:group,rect:rect,mats:mats,opacity:1,fadeTo:fadeTo||0.32,canopy:!!canopy});
+  occluders.push({group:group,rect:rect,mats:mats,opacity:1,
+                  fadeTo:fadeTo||0.3,height:height||4});
+}
+/* Does the 3D sight line camera -> character head pass through this
+   occluder's footprint below its roof/canopy height? Sampled along the
+   segment; samples right at the character are ignored so standing
+   against a wall does not fade the wall behind you. */
+function sightBlocked(o,cam,tx,tz){
+  var r=o.rect;
+  for(var s=2;s<=22;s++){
+    var t=s/24;
+    var wx=cam.x+(tx-cam.x)*t, wz=cam.z+(tz-cam.z)*t;
+    var wy=cam.y+(1.55-cam.y)*t;
+    if(wy>=o.height)continue;
+    var mx=wx*20+480, my=wz*20+320;
+    if(mx>r.x&&mx<r.x+r.w&&my>r.y&&my<r.y+r.h)return true;
+  }
+  return false;
 }
 function updateOccluders(dt){
-  var px=state.player.x, py=state.player.y;
+  if(!camera3d)return;
+  var cam=camera3d.position;
+  var px=W2X(state.player.x), pz=W2Z(state.player.y);
+  var qx=W2X(partner.x), qz=W2Z(partner.y);
+  playerOccluded=false; partnerOccluded=false;
   for(var i=0;i<occluders.length;i++){
-    var o=occluders[i], r=o.rect;
-    /* building: player on the far (north) side, close behind it.
-       tree canopy: player anywhere under/behind the leaves. */
-    var behind=o.canopy
-      ? (Math.abs(px-r.x)<54 && py>r.y-66 && py<r.y+42)
-      : (py<r.y+34 && py>r.y-96 && px>r.x-16 && px<r.x+r.w+16);
-    var target=behind?o.fadeTo:1;
-    o.opacity+=(target-o.opacity)*Math.min(1,dt*7);
+    var o=occluders[i];
+    var blockP=sightBlocked(o,cam,px,pz);
+    var blockQ=sightBlocked(o,cam,qx,qz);
+    if(blockP)playerOccluded=true;
+    if(blockQ)partnerOccluded=true;
+    var target=(blockP||blockQ)? o.fadeTo : 1;
+    o.opacity+=(target-o.opacity)*Math.min(1,dt*8);
     if(Math.abs(o.opacity-target)<0.01)o.opacity=target;
     var faded=o.opacity<0.99;
     for(var j=0;j<o.mats.length;j++){
@@ -1906,6 +1984,23 @@ function updateOccluders(dt){
       m.depthWrite=!faded;
     }
   }
+  /* ghost outlines: fade in only while actually hidden */
+  [[playerGhost,playerSprite,playerOccluded],
+   [partnerGhost,partnerSprite,partnerOccluded]].forEach(function(g){
+    var ghost=g[0], main=g[1];
+    if(!ghost||!main)return;
+    var goal=g[2]? 0.45 : 0;
+    ghost.material.opacity+=(goal-ghost.material.opacity)*Math.min(1,dt*9);
+    ghost.visible=ghost.material.opacity>0.02;
+    if(ghost.visible){
+      ghost.position.copy(main.position);
+      ghost.scale.copy(main.scale);
+      if(ghost.material.map!==main.material.map){
+        ghost.material.map=main.material.map;
+        ghost.material.needsUpdate=true;
+      }
+    }
+  });
 }
 function blobShadow(r){
   var m = new THREE.Mesh(new THREE.CircleGeometry(r,24),
@@ -2095,7 +2190,7 @@ function buildScene3D(){
   cyl3(school,0.05,0.05,3.4,0x7a4b28,4.9,5.4,1.6,{seg:8});
   flagMesh = box3(school,1.5,0.85,0.05,0x35a86b,5.7,6.65,1.6,{cast:false});
   ball3(school,0.22,0xf2b33d,5.35,6.65,1.66,{cast:false,sx:1,sy:1,sz:0.3});
-  registerOccluder(school,{x:36,y:48,w:248,h:150},0.3);
+  registerOccluder(school,{x:36,y:48,w:248,h:162},0.28,4.7);
 
   /* ---- 文山公民會館 hall (1927 校長宿舍) ---- */
   var hall = new THREE.Group(); hall.position.set(W2X(500),0,W2Z(118)); scene3d.add(hall);
@@ -2111,7 +2206,7 @@ function buildScene3D(){
   ball3(hall,0.75,0x35a86b,-5.9,0.62,2.6);                 /* tea bushes */
   ball3(hall,0.6,0x57a84f,-5.2,0.5,3.5);
   ball3(hall,0.65,0x2e7d46,6.4,0.55,3.4);
-  registerOccluder(hall,{x:388,y:48,w:224,h:164},0.3);
+  registerOccluder(hall,{x:388,y:48,w:224,h:170},0.28,4.6);
 
   /* ---- 集應廟 temple ---- */
   var temple = new THREE.Group(); temple.position.set(W2X(800),0,W2Z(118)); scene3d.add(temple);
@@ -2140,7 +2235,7 @@ function buildScene3D(){
     ball3(temple,0.46,0x7d94a6,lx,1.1,4.6,{seg:12});
     ball3(temple,0.3,0x68879c,lx,1.52,4.6,{seg:12});
   });
-  registerOccluder(temple,{x:668,y:48,w:264,h:172},0.3);
+  registerOccluder(temple,{x:668,y:48,w:264,h:180},0.28,5.4);
 
   /* ---- 木柵市場 market stalls ---- */
   var market = new THREE.Group(); market.position.set(W2X(150),0,W2Z(418)); scene3d.add(market);
@@ -2166,10 +2261,10 @@ function buildScene3D(){
     var vegCols=[0x57a84f,0xf2994a,0xd9534f,0xa8dd8a];
     for(var vg=0;vg<5;vg++)
       ball3(market,0.3,vegCols[(vg+ms)%4],sx-1.15+vg*0.58,1.32,1.75,{cast:false});
-    box3(market,0.85,0.7,0.85,0xc98d54,sx-1.1,0.35,2.75);
-    box3(market,0.85,0.7,0.85,0xa06a3a,sx+1.15,0.35,2.75);
+    box3(market,0.85,0.7,0.85,0xc98d54,sx-1.1,0.35,2.4);
+    box3(market,0.85,0.7,0.85,0xa06a3a,sx+1.15,0.35,2.4);
   }
-  registerOccluder(market,{x:38,y:366,w:224,h:118},0.3);
+  registerOccluder(market,{x:38,y:366,w:224,h:118},0.28,3.0);
 
   /* ---- old-street houses ---- */
   var houses = new THREE.Group(); houses.position.set(W2X(450),0,W2Z(398)); scene3d.add(houses);
@@ -2181,15 +2276,19 @@ function buildScene3D(){
   box3(houses,2,0.8,0.12,0x2477a8, 2.9,1.15,2.46,{cast:false});
   ball3(houses,0.6,0x57a84f,-5.1,0.5,1.8);
   ball3(houses,0.55,0x35a86b,5.1,0.46,1.8);
-  registerOccluder(houses,{x:348,y:340,w:204,h:130},0.3);
+  registerOccluder(houses,{x:348,y:340,w:204,h:130},0.28,3.6);
 
   /* ---- trees (gameplay trees + background ring) ---- */
   TREES.forEach(function(t){
-    var tg=tree3(scene3d,W2X(t.x),W2Z(t.y),0.95+t.r/60);
-    registerOccluder(tg,{x:t.x,y:t.y},0.42,true);
+    var ts=0.95+t.r/60;
+    var tg=tree3(scene3d,W2X(t.x),W2Z(t.y),ts);
+    var cr=Math.round(34*ts);  /* canopy radius in map px */
+    registerOccluder(tg,{x:t.x-cr,y:t.y-cr,w:cr*2,h:cr*2},0.35,3.6*ts);
   });
   [[-27,-13],[-27,-3],[-27,7],[27,-12],[27,-2],[27,7],[-19,-19],[-8,-20],[4,-20],[15,-19],
-   [-25,13],[25,13],[-14,-18],[21,-17]].forEach(function(p,i){
+   [-25,13],[25,13],[-14,-18],[21,-17],
+   /* south bank backdrop so 平視 looking across the river has scenery */
+   [-22,21],[-13,22.5],[-4,21.5],[5,22.5],[14,21.5],[22,22]].forEach(function(p,i){
     tree3(scene3d,p[0],p[1],1.15+seeded(i*9)*0.7);
   });
   /* street lamps + benches */
@@ -2207,7 +2306,8 @@ function buildScene3D(){
 
   /* ---- hills + clouds backdrop ---- */
   [[-30,-34,15,7,0x4d9a5f],[-8,-38,19,9,0x3f8a52],[16,-36,17,8,0x4d9a5f],
-   [34,-30,14,6.5,0x57a86b],[-38,-22,13,6,0x57a86b],[40,-18,12,5.5,0x4d9a5f]].forEach(function(hh){
+   [34,-30,14,6.5,0x57a86b],[-38,-22,13,6,0x57a86b],[40,-18,12,5.5,0x4d9a5f],
+   [-24,38,16,6,0x4d9a5f],[10,42,20,7.5,0x3f8a52],[34,36,14,5.5,0x57a86b]].forEach(function(hh){
     ball3(scene3d,hh[2],hh[4],hh[0],-hh[2]+hh[3],hh[1],{seg:20,cast:false});
   });
   var cloudMat = new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0,
@@ -2274,12 +2374,28 @@ function buildScene3D(){
   partnerShadow = blobShadow(0.62);
   playerSprite = makeCharSprite("investigator",2.35);
   playerShadow = blobShadow(0.78);
-  /* golden ring under the player so they stay findable in panorama */
+  /* see-through outlines shown only while a building/tree hides the
+     character, so the player always knows where everyone is */
+  function makeGhost(id,height){
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({
+      map:charTexture(id,"front",false),transparent:true,opacity:0,
+      depthTest:false,depthWrite:false}));
+    sp.center.set(0.5,0);
+    sp.scale.set(height,height,1);
+    sp.renderOrder=8;
+    sp.visible=false;
+    scene3d.add(sp);
+    return sp;
+  }
+  playerGhost=makeGhost("investigator",2.35);
+  partnerGhost=makeGhost("chabao",1.75);
+  /* golden ring under the player so they stay findable in panorama;
+     depthTest off so it also shows through a wall corner */
   playerRing = new THREE.Mesh(new THREE.RingGeometry(0.82,1.02,36),
     new THREE.MeshBasicMaterial({color:0xf2b33d,transparent:true,opacity:0.9,
-      depthWrite:false,side:THREE.DoubleSide}));
+      depthTest:false,depthWrite:false,side:THREE.DoubleSide}));
   playerRing.rotation.x=-Math.PI/2; playerRing.position.y=0.06;
-  playerRing.renderOrder=2;
+  playerRing.renderOrder=3;
   scene3d.add(playerRing);
 
   /* nearby "!" marker */
@@ -2316,15 +2432,21 @@ function buildScene3D(){
     if(ids.length===2){
       var p=ids.map(function(k){return pointers[k];});
       var d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-      if(pinchDist>0 && d>0)setCamZoom(camZoomTarget*d/pinchDist);
+      if(pinchDist>0 && d>0)zoomBy(d/pinchDist);
       pinchDist=d;
       lastPX=e.clientX; lastPY=e.clientY;
       return;
     }
     var dx=e.clientX-lastPX, dy=e.clientY-lastPY;
     lastPX=e.clientX; lastPY=e.clientY;
-    camAzimuth=clamp(camAzimuth-dx*0.005,-0.75,0.75);
-    camHeightMul=clamp(camHeightMul+dy*0.003,0.72,1.25);
+    if(camMode==="eye"){
+      /* free look: drag turns the view a full 360 degrees */
+      camYaw-=dx*0.0055;
+      camPitch=clamp(camPitch+dy*0.0035,-0.38,0.5);
+    }else{
+      camAzimuth=clamp(camAzimuth-dx*0.005,-0.75,0.75);
+      camHeightMul=clamp(camHeightMul+dy*0.003,0.72,1.25);
+    }
   });
   function endPointer(e){
     delete pointers[e.pointerId];
@@ -2336,17 +2458,23 @@ function buildScene3D(){
   el.addEventListener("pointercancel",endPointer);
   el.addEventListener("wheel",function(e){
     e.preventDefault();
-    setCamZoom(camZoomTarget*Math.exp(-e.deltaY*0.0016));
+    zoomBy(Math.exp(-e.deltaY*0.0016));
   },{passive:false});
   el.addEventListener("dblclick",function(){
-    camAzimuth=0; camHeightMul=1; setCamZoom(1);
+    if(camMode==="eye"){
+      /* snap back behind the player's heading */
+      camYaw=Math.atan2(-playerHeading.x,-playerHeading.y);
+      camPitch=0.02;
+    }else{
+      camAzimuth=0; camHeightMul=1; setCamMode("top");
+    }
   });
-  $("zoomInBtn").addEventListener("click",function(){ setCamZoom(camZoomTarget*1.3); });
-  $("zoomOutBtn").addEventListener("click",function(){ setCamZoom(camZoomTarget/1.3); });
-  $("panoBtn").addEventListener("click",function(){
-    setCamZoom(camZoomTarget<=camZoomMin()*1.04?1:camZoomMin());
-  });
-  updateZoomChip();
+  $("zoomInBtn").addEventListener("click",function(){ zoomBy(1.3); });
+  $("zoomOutBtn").addEventListener("click",function(){ zoomBy(1/1.3); });
+  $("modeTopBtn").addEventListener("click",function(){ setCamMode("top"); });
+  $("modeEyeBtn").addEventListener("click",function(){ setCamMode("eye"); });
+  $("modePanoBtn").addEventListener("click",function(){ setCamMode("pano"); });
+  updateCamUI();
 
   sceneReady=true;
   resize3D();
@@ -2386,11 +2514,18 @@ function render3D(time){
   if(reducedMotion)camZoom=camZoomTarget;
   else camZoom+=(camZoomTarget-camZoom)*Math.min(1,dt*6.5);
   if(Math.abs(camZoom-camZoomTarget)<0.001)camZoom=camZoomTarget;
+  /* smooth transition into / out of 平視 eye-level mode */
+  var eyeGoal=camMode==="eye"?1:0;
+  if(reducedMotion)eyeBlend=eyeGoal;
+  else eyeBlend+=(eyeGoal-eyeBlend)*Math.min(1,dt*3.4);
+  if(Math.abs(eyeBlend-eyeGoal)<0.002)eyeBlend=eyeGoal;
+  eyeDist+=(eyeDistTarget-eyeDist)*(reducedMotion?1:Math.min(1,dt*6));
   var zMin=camZoomMin();
   /* 0 at panorama, 1 at close follow: drives focus, height and label size */
   var blend=clamp((camZoom-zMin)/Math.max(0.001,1-zMin),0,1);
   blend=Math.pow(blend,0.75);
-  var charBoost=1+(1-blend)*0.85;   /* keep characters findable zoomed out */
+  /* keep characters findable zoomed out, normal size in 平視 */
+  var charBoost=1+(1-Math.max(blend,eyeBlend))*0.85;
   var moving=keys.up||keys.down||keys.left||keys.right;
   var walkBob=(moving&&!reducedMotion)?Math.abs(Math.sin(t/110))*0.16:0;
   playerSprite.position.set(W2X(state.player.x),walkBob,W2Z(state.player.y));
@@ -2413,9 +2548,8 @@ function render3D(time){
   partnerShadow.scale.setScalar(charBoost);
   var gBob=reducedMotion?0:Math.sin(t/500)*0.05;
   grandpaSprite.position.y=gBob;
-  grandpaSprite.userData.zoomScale=1+(1-blend)*0.5;
+  grandpaSprite.userData.zoomScale=1+(1-Math.max(blend,eyeBlend))*0.5;
   updateCharTurn(grandpaSprite,dt);
-  updateOccluders(dt);
   /* stakes bob + spin */
   STAKES.forEach(function(s,i){
     var g=stakeMeshes[s.id]; if(!g||!g.visible)return;
@@ -2430,8 +2564,8 @@ function render3D(time){
     markerSprite.position.set(W2X(near.type==="fence"?548:near.x),my,W2Z(near.y));
     markerSprite.scale.set(0.9*charBoost,0.9*charBoost,1);
   } else markerSprite.visible=false;
-  /* landmark labels grow a little in panorama so they stay readable */
-  var labelBoost=1+(1-blend)*0.95;
+  /* landmark labels grow a little in panorama, shrink in 平視 */
+  var labelBoost=(1+(1-blend)*0.95)*(1-eyeBlend*0.45);
   Object.keys(labelSprites).forEach(function(id){
     var sp=labelSprites[id].sprite, bw=sp.userData.baseW||4;
     sp.scale.set(bw*labelBoost,bw*labelBoost*140/640,1);
@@ -2449,26 +2583,52 @@ function render3D(time){
     if(flagMesh)flagMesh.rotation.y=Math.sin(t/380)*0.28;
     lanterns3d.forEach(function(l,i){ l.rotation.z=Math.sin(t/520+i*1.7)*0.07; });
   }
-  /* camera: close third-person follow blending out to a whole-street
-     panorama centred on the map as the player zooms out */
+  /* camera, 俯視/全景: close third-person follow blending out to a
+     whole-street panorama centred on the map as the player zooms out */
   var px=W2X(state.player.x), pz=W2Z(state.player.y);
   var focusTarget=new THREE.Vector3(px*blend,0,pz*blend+(1-blend)*0.6);
   camFocus.lerp(focusTarget,reducedMotion?1:Math.min(1,dt*7));
   var dist=camBaseDist()/camZoom;
   var heightRatio=1.52+(1.12*camHeightMul-1.52)*blend;
-  var height=dist*heightRatio;
-  camera3d.position.set(
+  var posTop=new THREE.Vector3(
     camFocus.x+Math.sin(camAzimuth)*dist,
-    height,
+    dist*heightRatio,
     camFocus.z+Math.cos(camAzimuth)*dist);
-  camera3d.lookAt(
+  var lookTop=new THREE.Vector3(
     camFocus.x-Math.sin(camAzimuth)*1.4*blend,
     0.9*blend,
     camFocus.z-Math.cos(camAzimuth)*1.4*blend);
+  /* camera, 平視: eye-level behind the player's shoulder, looking along
+     the drag-controlled yaw so the street stretches out ahead */
+  var fx=-Math.sin(camYaw), fz=-Math.cos(camYaw);
+  var eyeD=eyeDist;
+  if(eyeBlend>0.01){
+    /* pull in if a wall or tree is right behind the player, so the
+       camera never ends up inside a building */
+    eyeD=Math.max(3.2,eyeDist*0.45);
+    for(var tt=1;tt>=0.45;tt-=0.05){
+      var ccx=state.player.x-fx*eyeDist*tt*20;
+      var ccy=state.player.y-fz*eyeDist*tt*20;
+      if(!pointBlocked(ccx,ccy,0)){ eyeD=eyeDist*tt; break; }
+    }
+  }
+  var eyeH=clamp(2.8+camPitch*4.4,1.35,5.2)+(eyeDist-eyeD)*0.5;
+  var posEye=new THREE.Vector3(px-fx*eyeD,eyeH,pz-fz*eyeD);
+  var lookEye=new THREE.Vector3(px+fx*3.4,1.95-camPitch*2.8,pz+fz*3.4);
+  var e=eyeBlend*eyeBlend*(3-2*eyeBlend);
+  camera3d.position.lerpVectors(posTop,posEye,e);
+  var lookNow=new THREE.Vector3().lerpVectors(lookTop,lookEye,e);
+  camera3d.lookAt(lookNow);
+  var fovTarget=46+8*e;
+  if(Math.abs(camera3d.fov-fovTarget)>0.01){
+    camera3d.fov=fovTarget;
+    camera3d.updateProjectionMatrix();
+  }
   if(scene3d.fog){
     scene3d.fog.near=Math.max(58,dist*2.6);
     scene3d.fog.far=Math.max(135,dist*6);
   }
+  updateOccluders(dt);
   renderer3d.render(scene3d,camera3d);
 }
 try{
@@ -2499,6 +2659,63 @@ function collides(x,y){
   }
   return false;
 }
+/* Is a single map point inside a building/tree/lamp footprint?
+   Used to keep the 平視 camera out of walls. */
+function pointBlocked(x,y,margin){
+  margin=margin||0;
+  /* camera may hover over the river/meadow outside the playfield */
+  if(x<-60||x>W+60||y<-40||y>690) return true;
+  for(var i=0;i<COLLIDERS.length;i++){
+    var c=COLLIDERS[i];
+    if(x>c.x-margin&&x<c.x+c.w+margin&&y>c.y-margin&&y<c.y+c.h+margin) return true;
+  }
+  if(state.repaired){
+    var f=FENCE_GAP_COLLIDER;
+    if(x>f.x-margin&&x<f.x+f.w+margin&&y>f.y-margin&&y<f.y+f.h+margin) return true;
+  }
+  for(var j=0;j<TREES.length;j++){
+    if(dist(x,y,TREES[j].x,TREES[j].y)<36+margin) return true;
+  }
+  for(var k=0;k<LAMP_COLLIDERS.length;k++){
+    if(dist(x,y,LAMP_COLLIDERS[k].x,LAMP_COLLIDERS[k].y)<18+margin) return true;
+  }
+  return false;
+}
+/* Can this spot walk back to the main street? (Flood fill on a coarse
+   grid; only used by the safety net below, so cost does not matter.)
+   Prevents rescuing someone into a fenced-off pocket with no exit. */
+function reachableToStreet(x,y){
+  var step=12, seen={}, queue=[[x,y]];
+  seen[Math.round(x/step)+","+Math.round(y/step)]=true;
+  while(queue.length){
+    var cur=queue.shift(), cx=cur[0], cy=cur[1];
+    if(dist(cx,cy,480,300)<26||dist(cx,cy,480,470)<26)return true;
+    var dirs=[[step,0],[-step,0],[0,step],[0,-step]];
+    for(var i=0;i<4;i++){
+      var nx=cx+dirs[i][0], ny=cy+dirs[i][1];
+      var key=Math.round(nx/step)+","+Math.round(ny/step);
+      if(seen[key]||collides(nx,ny))continue;
+      seen[key]=true;
+      queue.push([nx,ny]);
+    }
+  }
+  return false;
+}
+/* Nearest walkable spot to (x,y) that can walk back to the street.
+   Safety net so the player/partner can never end up inside a building
+   (old save, teleport, corner case): instead of letting them walk
+   through walls, move them out to open ground. */
+function freeSpotNear(x,y){
+  if(!collides(x,y)&&reachableToStreet(x,y))return {x:x,y:y};
+  for(var r=10;r<=300;r+=10){
+    for(var a=0;a<16;a++){
+      var ang=a/16*Math.PI*2;
+      var nx=x+Math.cos(ang)*r, ny=y+Math.sin(ang)*r;
+      if(!collides(nx,ny)&&reachableToStreet(nx,ny))return {x:nx,y:ny};
+    }
+  }
+  return {x:480,y:470};
+}
 function nearestInteractable(){
   var best=null,bestD=92;
   LANDMARKS.forEach(function(l){
@@ -2526,13 +2743,23 @@ var lastTime=0;
 function loop(time){
   var dt=Math.min(0.05,(time-lastTime)/1000||0.016); lastTime=time;
   if(currentView==="game" && !anyModalOpen()){
+    /* safety net: never leave anyone inside a building */
+    if(collides(state.player.x,state.player.y)){
+      var fs=freeSpotNear(state.player.x,state.player.y);
+      state.player.x=fs.x; state.player.y=fs.y;
+    }
+    if(collides(partner.x,partner.y)){
+      var pf=freeSpotNear(partner.x,partner.y);
+      partner.x=pf.x; partner.y=pf.y;
+    }
     var sx=0,sy=0;
     if(keys.left)sx-=1; if(keys.right)sx+=1; if(keys.up)sy-=1; if(keys.down)sy+=1;
     if(sx||sy){
       var len=Math.sqrt(sx*sx+sy*sy), speed=185;
       if(sx) state.facing=sx>0?1:-1;
-      /* screen input -> world, so controls follow the orbited camera */
-      var ca=Math.cos(camAzimuth), sa=Math.sin(camAzimuth);
+      /* screen input -> world, so controls follow the camera in every
+         mode: in 平視, ↑ walks away into the screen */
+      var az=effectiveAzimuth(), ca=Math.cos(az), sa=Math.sin(az);
       var vx=(sx*ca+sy*sa)/len, vy=(-sx*sa+sy*ca)/len;
       playerHeading={x:vx,y:vy};
       /* face the way we walk: side / back / front, diagonals included */
@@ -2542,26 +2769,29 @@ function loop(time){
       /* axis-separated movement: slide along walls, never through them */
       var nx=state.player.x+vx*speed*dt;
       var ny=state.player.y+vy*speed*dt;
-      var stuck=collides(state.player.x,state.player.y); /* e.g. old save */
-      if(stuck||!collides(nx,state.player.y)) state.player.x=nx;
-      if(stuck||!collides(state.player.x,ny)) state.player.y=ny;
+      if(!collides(nx,state.player.y)) state.player.x=nx;
+      if(!collides(state.player.x,ny)) state.player.y=ny;
       if(zoneAt(state.player.x,state.player.y)) grassDistance += speed*dt;
       checkStakes(); checkEncounter();
     }
-    /* partner trails behind the player's heading, sliding around walls */
-    var tx=state.player.x-playerHeading.x*46-playerHeading.y*14;
-    var ty=state.player.y-playerHeading.y*46+playerHeading.x*14;
+    /* partner trails behind the player's heading, sliding around walls;
+       in 平視 it steps more to the side so it does not block the view */
+    var behind=46-16*eyeBlend, side=14+18*eyeBlend;
+    var tx=state.player.x-playerHeading.x*behind-playerHeading.y*side;
+    var ty=state.player.y-playerHeading.y*behind+playerHeading.x*side;
     var pd=dist(partner.x,partner.y,tx,ty);
-    if(pd>300){ partner.x=tx; partner.y=ty; pd=0; }
+    if(pd>170){
+      /* fell too far behind (e.g. stuck at a wall): hop to a free spot
+         beside the player, never inside a building */
+      var hop=freeSpotNear(tx,ty);
+      partner.x=hop.x; partner.y=hop.y; pd=0;
+    }
     if(pd>8){
       var ps=Math.min(pd,235*dt);
       var mvx=(tx-partner.x)/pd, mvy=(ty-partner.y)/pd;
       var pnx=partner.x+mvx*ps, pny=partner.y+mvy*ps;
-      if(collides(partner.x,partner.y)){ partner.x=pnx; partner.y=pny; }
-      else{
-        if(!collides(pnx,partner.y))partner.x=pnx;
-        if(!collides(partner.x,pny))partner.y=pny;
-      }
+      if(!collides(pnx,partner.y))partner.x=pnx;
+      if(!collides(partner.x,pny))partner.y=pny;
       partnerHeading={x:mvx,y:mvy};
       var sh=screenHeading(mvx,mvy);
       var cv=viewFromHeading(sh.x,sh.y,
@@ -2615,7 +2845,7 @@ function stepMove(dir){
   var step=16;
   var sx=dir==="left"?-1:dir==="right"?1:0, sy=dir==="up"?-1:dir==="down"?1:0;
   if(sx)state.facing=sx>0?1:-1;
-  var ca=Math.cos(camAzimuth), sa=Math.sin(camAzimuth);
+  var az=effectiveAzimuth(), ca=Math.cos(az), sa=Math.sin(az);
   playerHeading={x:sx*ca+sy*sa,y:-sx*sa+sy*ca};
   var pv=viewFromHeading(sx,sy,playerSprite?playerSprite.userData.targetView:"front");
   if(pv&&playerSprite)setCharView(playerSprite,pv.view,pv.flip);
@@ -2984,14 +3214,16 @@ document.addEventListener("keydown",function(e){
     if(!e.repeat)stepMove(KEYMAP[e.code]);
   } else if((e.code==="KeyE"||e.code==="Space") && currentView==="game" && !anyModalOpen()){
     e.preventDefault(); investigate();
+  } else if(currentView==="game" && !anyModalOpen() && e.code==="KeyV"){
+    e.preventDefault(); cycleCamMode();
   } else if(currentView==="game" && !anyModalOpen() &&
             (e.code==="Equal"||e.code==="NumpadAdd")){
-    e.preventDefault(); setCamZoom(camZoomTarget*1.25);
+    e.preventDefault(); zoomBy(1.25);
   } else if(currentView==="game" && !anyModalOpen() &&
             (e.code==="Minus"||e.code==="NumpadSubtract")){
-    e.preventDefault(); setCamZoom(camZoomTarget/1.25);
+    e.preventDefault(); zoomBy(1/1.25);
   } else if(currentView==="game" && !anyModalOpen() && e.code==="Digit0"){
-    e.preventDefault(); camAzimuth=0; camHeightMul=1; setCamZoom(1);
+    e.preventDefault(); camAzimuth=0; camHeightMul=1; setCamMode("top");
   } else if(e.code==="Enter" && !$("dialogueOverlay").hidden){
     e.preventDefault(); $("dialogueNext").click();
   } else if(e.code==="Escape"){
@@ -3052,7 +3284,10 @@ $("saveCopy").addEventListener("click",function(){
 $("saveLoad").addEventListener("click",function(){
   try{
     state=decodeSave($("saveCode").value);
-    partner={x:state.player.x-50,y:state.player.y-2};
+    /* an old save might place the player inside a building: move out */
+    var sfs=freeSpotNear(state.player.x,state.player.y);
+    state.player.x=sfs.x; state.player.y=sfs.y;
+    partner=freeSpotNear(state.player.x-50,state.player.y-2);
     playerHeading={x:1,y:0};
     if(playerSprite)setCharView(playerSprite,"front",false);
     if(partnerSprite)setCharView(partnerSprite,"front",false);
@@ -3069,7 +3304,7 @@ $("resetCancel").addEventListener("click",function(){ $("resetOverlay").hidden=t
 $("resetConfirm").addEventListener("click",function(){
   $("resetOverlay").hidden=true;
   state=freshState(); partner={x:430,y:468}; encounterCooldownUntil=0; lastTileKey=""; grassDistance=0; firstBattleDone=false;
-  camAzimuth=0; camHeightMul=1; camZoom=1; setCamZoom(1);
+  camAzimuth=0; camHeightMul=1; camZoom=1; eyeBlend=0; setCamMode("top");
   playerHeading={x:1,y:0}; partnerHeading={x:1,y:0};
   if(playerSprite)setCharView(playerSprite,"front",false);
   if(partnerSprite)setCharView(partnerSprite,"front",false);
