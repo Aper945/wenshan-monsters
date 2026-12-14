@@ -268,6 +268,26 @@ textarea{
   opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;text-align:center;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.cert-modal{position:relative;z-index:2}
+.cert-name-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 12px}
+.cert-name-row label{font-weight:900;font-size:19px}
+.cert-name-row input{
+  flex:1 1 180px;min-height:50px;border:3px solid var(--line);border-radius:14px;
+  padding:8px 14px;font:inherit;font-size:20px;font-weight:800;background:var(--panel2);color:var(--ink);
+}
+.cert-name-row input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.cert-note{color:var(--muted);font-weight:700;font-size:15px;margin:0 0 12px}
+#certCanvas{
+  display:block;width:100%;height:auto;border:3px solid var(--line);border-radius:16px;
+  box-shadow:0 8px 0 rgba(23,59,42,.25);background:#fffef8;
+}
+.cert-next{
+  margin:14px 0 0;text-align:center;font-size:20px;font-weight:900;color:var(--green);
+  background:#fff3cf;border:3px dashed var(--gold);border-radius:16px;padding:10px 14px;
+}
+@media (prefers-color-scheme: dark){.cert-next{background:#4a3a12;color:#ffe9a8}}
+#confettiCanvas{position:fixed;inset:0;z-index:60;pointer-events:none}
+#certBtn{margin-top:10px;width:100%}
 footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font-size:15px}
 @media (max-width:920px){
   .game-grid{grid-template-columns:1fr}
@@ -363,6 +383,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
             <p id="questText">收集 3 根木樁，或收服柵欄獸，再回到景美溪畔找阿柵爺爺。</p>
             <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="questBar"></div></div>
             <p id="questProgressText" style="font-weight:900">木樁 0 / 3</p>
+            <button class="btn gold" id="certBtn" type="button" hidden>查看調查員證書</button>
             <p style="color:var(--muted);font-weight:700">木樁線索：公民會館旁的花園、老樹下、景美溪畔。</p>
           </div>
 
@@ -500,6 +521,26 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
       <button class="btn primary" id="completeContinue" type="button">繼續探索老街</button>
     </div>
   </div>
+</div>
+
+<!-- All-complete certificate finale -->
+<div class="overlay" id="certOverlay" hidden>
+  <div class="modal wide cert-modal" role="dialog" aria-modal="true" aria-labelledby="certTitle">
+    <h2 id="certTitle">全部完成！文山小小調查員證書</h2>
+    <div class="cert-name-row">
+      <label for="certName">寫上你的名字（選填）</label>
+      <input id="certName" type="text" maxlength="12" autocomplete="off" placeholder="例：小明">
+    </div>
+    <p class="cert-note">不填名字，證書會寫「文山小小調查員」。姓名只會出現在證書圖片上，不會上傳到任何地方。可以截圖，或下載圖片分享給老師和家人。</p>
+    <canvas id="certCanvas" width="1600" height="1130" role="img" aria-label="文山小小調查員證書：完成修復木柵欄、調查五個地標、收服五隻怪獸"></canvas>
+    <p class="cert-next">下一站預告：貓空茶山即將開放，敬請期待！</p>
+    <div class="modal-actions">
+      <button class="btn" id="certDex" type="button">查看圖鑑</button>
+      <button class="btn blue" id="certDownload" type="button">下載證書圖片</button>
+      <button class="btn primary" id="certContinue" type="button">繼續探索老街</button>
+    </div>
+  </div>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
 </div>
 
 <!-- Save code -->
@@ -659,6 +700,7 @@ var OPENING = [
 var state = freshState();
 function freshState(){
   return { captured:{}, visited:{}, stakes:{}, repaired:false, seenOpening:false,
+           finaleSeen:false, finaleDate:null,
            player:{x:480,y:470}, facing:1 };
 }
 var partner = {x:430,y:468};
@@ -677,6 +719,10 @@ function stakeCount(){ return Object.keys(state.stakes).length; }
 function caughtCount(){ return Object.keys(state.captured).length; }
 function visitedCount(){ return Object.keys(state.visited).length; }
 function canRepair(){ return stakeCount()>=3 || !!state.captured.fence; }
+/* All-complete is derived from existing progress (fence repaired +
+   5 landmarks surveyed + 5 monsters captured), so old save codes
+   qualify automatically with no migration. */
+function allComplete(){ return state.repaired && visitedCount()>=5 && caughtCount()>=5; }
 
 var toastTimer = null;
 function toast(msg){
@@ -2909,7 +2955,8 @@ function investigate(){
       if(!state.visited[lm.id]){
         state.visited[lm.id]=true; updateHUD();
         toast("調查完成："+lm.name+"（"+visitedCount()+" / 5）");
-        if(visitedCount()===5) setTimeout(function(){ toast("五個地標全部調查完成，你是真正的木柵小專家！"); },600);
+        if(allComplete() && !state.finaleSeen) maybeStartFinale(1200);
+        else if(visitedCount()===5) setTimeout(function(){ toast("五個地標全部調查完成，你是真正的木柵小專家！"); },600);
       }
     });
   } else {
@@ -2918,9 +2965,25 @@ function investigate(){
 }
 function investigateFence(){
   if(state.repaired){
+    if(allComplete()){
+      if(!state.finaleSeen){ startFinale(); return; }
+      openDialogue([
+        {who:"grandpa",name:"阿柵爺爺",place:"修好的木柵欄",text:"木柵欄修好了、五個地標都調查完、五隻怪獸也全部收服——你已經是真正的文山小小調查員了！"},
+        {who:"chabao",name:"茶苞仔",place:"修好的木柵欄",text:"圖鑑集滿，太厲害了！證書再給你看一次。下一站貓空茶山即將開放，到時候再一起出發！"}
+      ],"修好的木柵欄",function(){ openCertificate(false); });
+      return;
+    }
+    var chabaoLine;
+    if(caughtCount()===5){
+      chabaoLine="五隻怪獸全部收服，圖鑑集滿了！還剩 "+(5-visitedCount())+" 個地標沒調查，全部完成就有驚喜喔！";
+    } else if(visitedCount()===5){
+      chabaoLine="五個地標全部調查完成，你是木柵小專家！還剩 "+(5-caughtCount())+" 隻怪獸躲在草叢和蘆葦邊，集滿圖鑑就有驚喜喔！";
+    } else {
+      chabaoLine="還差 "+(5-caughtCount())+" 隻怪獸和 "+(5-visitedCount())+" 個地標。怪獸躲在草叢和蘆葦邊，繼續冒險吧！";
+    }
     openDialogue([
-      {who:"grandpa",name:"阿柵爺爺",place:"修好的木柵欄",text:"看，木柵欄站得直直的。以前的人用它保護聚落，現在換我們用故事守護家鄉。"},
-      {who:"chabao",name:"茶苞仔",place:"修好的木柵欄",text:"還沒收服的怪獸躲在草叢和蘆葦邊，圖鑑還沒集滿喔，繼續冒險吧！"}
+      {who:"grandpa",name:"阿柵爺爺",place:"修好的木柵欄",text:"看，木柵欄站得直直的。以前的人用它保護聚落，現在換我們用故事守護家鄉。你已收服 "+caughtCount()+" / 5 隻怪獸、調查 "+visitedCount()+" / 5 個地標。"},
+      {who:"chabao",name:"茶苞仔",place:"修好的木柵欄",text:chabaoLine}
     ],"修好的木柵欄",null);
     return;
   }
@@ -2942,12 +3005,308 @@ function investigateFence(){
   }
 }
 function showComplete(){
-  $("completeStats").textContent="目前進度：已收服怪獸 "+caughtCount()+" / 5 隻，已調查地標 "+visitedCount()+" / 5 個。可以繼續探索，把圖鑑集滿！";
+  $("completeStats").textContent=(allComplete() && !state.finaleSeen)
+    ? "全部任務完成：已收服怪獸 5 / 5 隻，已調查地標 5 / 5 個！關閉這個畫面後，阿柵爺爺有驚喜要送給你！"
+    : "目前進度：已收服怪獸 "+caughtCount()+" / 5 隻，已調查地標 "+visitedCount()+" / 5 個。可以繼續探索，把圖鑑集滿！";
   $("completeOverlay").hidden=false;
   setTimeout(function(){ $("completeContinue").focus(); },30);
 }
-$("completeContinue").addEventListener("click",function(){ $("completeOverlay").hidden=true; });
-$("completeDex").addEventListener("click",function(){ $("completeOverlay").hidden=true; switchView("dex"); });
+function closeComplete(view){
+  $("completeOverlay").hidden=true;
+  if(view)switchView(view);
+  maybeStartFinale(600);
+}
+$("completeContinue").addEventListener("click",function(){ closeComplete(null); });
+$("completeDex").addEventListener("click",function(){ closeComplete("dex"); });
+
+/* ============ All-complete finale: ending dialogue + certificate ============ */
+var finaleTimer=null;
+function maybeStartFinale(delay){
+  if(!allComplete() || state.finaleSeen) return;
+  clearTimeout(finaleTimer);
+  var tries=0;
+  function attempt(){
+    if(!allComplete() || state.finaleSeen) return;
+    if(anyModalOpen()){
+      if(++tries<=25) finaleTimer=setTimeout(attempt,600);
+      return;
+    }
+    startFinale();
+  }
+  finaleTimer=setTimeout(attempt,delay||600);
+}
+function todayISO(){
+  var d=new Date();
+  function p(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function startFinale(){
+  if(state.finaleSeen) return;
+  state.finaleSeen=true; /* the ending plays only once */
+  if(!state.finaleDate) state.finaleDate=todayISO();
+  updateHUD();
+  openDialogue([
+    {who:"grandpa",name:"阿柵爺爺",place:"全部完成",text:"全部完成了！木柵欄修好了、五個地標都調查完、五隻怪獸也全部收服——你是真正的文山小小調查員！"},
+    {who:"chabao",name:"茶苞仔",place:"全部完成",text:"圖鑑集滿啦！跟你一起冒險好開心。忘記霧完全散開，老街的故事都回來了！"},
+    {who:"investigator",name:"文山小小調查員",place:"全部完成",text:"謝謝阿柵爺爺和茶苞仔！我認識了木柵國小、公民會館、集應廟、木柵市場和景美溪畔的故事。"},
+    {who:"grandpa",name:"阿柵爺爺",place:"下一站預告",text:"這張證書送給你。下一站是茶香滿滿的貓空茶山，正在準備中，即將開放——到時候再一起去調查鐵觀音的秘密！"}
+  ],"全部完成",function(){ openCertificate(true); });
+}
+function openCertificate(withConfetti){
+  drawCertificate();
+  $("certOverlay").hidden=false;
+  if(document.fonts && document.fonts.load){
+    document.fonts.load('900 96px "Noto Sans TC"').then(function(){
+      if(!$("certOverlay").hidden) drawCertificate();
+    },function(){});
+  }
+  if(withConfetti) startConfetti();
+  setTimeout(function(){ $("certDownload").focus(); },30);
+}
+function closeCertificate(view){
+  stopConfetti();
+  $("certOverlay").hidden=true;
+  if(view)switchView(view);
+}
+$("certContinue").addEventListener("click",function(){ closeCertificate(null); });
+$("certDex").addEventListener("click",function(){ closeCertificate("dex"); });
+$("certBtn").addEventListener("click",function(){
+  if(!allComplete()) return;
+  if(!state.finaleSeen) startFinale();
+  else openCertificate(false);
+});
+$("certName").addEventListener("input",drawCertificate);
+$("certDownload").addEventListener("click",function(){
+  drawCertificate();
+  var canvas=$("certCanvas");
+  function save(url){
+    var a=document.createElement("a");
+    a.href=url; a.download="文山小小調查員證書.png";
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("證書圖片下載好了，可以分享給老師和家人！");
+  }
+  if(canvas.toBlob){
+    canvas.toBlob(function(blob){
+      if(blob) save(URL.createObjectURL(blob));
+      else save(canvas.toDataURL("image/png"));
+    },"image/png");
+  } else {
+    save(canvas.toDataURL("image/png"));
+  }
+});
+function drawCertificate(){
+  var canvas=$("certCanvas"), ctx=canvas.getContext("2d");
+  var W2=canvas.width, H2=canvas.height;
+  var FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  var name=($("certName").value||"").trim()||"文山小小調查員";
+  function rr(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+  function leaf(x,y,len,wid,angle,fill){
+    ctx.save(); ctx.translate(x,y); ctx.rotate(angle);
+    ctx.beginPath(); ctx.moveTo(0,0);
+    ctx.quadraticCurveTo(len*.45,-wid,len,0);
+    ctx.quadraticCurveTo(len*.45,wid,0,0);
+    ctx.closePath(); ctx.fillStyle=fill; ctx.fill();
+    ctx.strokeStyle="#173b2a"; ctx.lineWidth=3; ctx.stroke();
+    ctx.restore();
+  }
+  /* paper + double border */
+  var bg=ctx.createLinearGradient(0,0,0,H2);
+  bg.addColorStop(0,"#fffef8"); bg.addColorStop(1,"#eef7e4");
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W2,H2);
+  ctx.strokeStyle="#1d7a4f"; ctx.lineWidth=10;
+  ctx.strokeRect(36,36,W2-72,H2-72);
+  ctx.strokeStyle="#f2b33d"; ctx.lineWidth=3;
+  ctx.strokeRect(58,58,W2-116,H2-116);
+  leaf(84,96,64,22,-.7,"#57a84f"); leaf(96,84,64,22,.35,"#8fce62");
+  leaf(W2-84,H2-96,64,22,Math.PI-.7,"#57a84f"); leaf(W2-96,H2-84,64,22,Math.PI+.35,"#8fce62");
+  leaf(84,H2-96,64,22,.7,"#8fce62"); leaf(W2-96,84,64,22,Math.PI-.35,"#57a84f");
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  /* heading */
+  ctx.fillStyle="#4c6b5a"; ctx.font="700 34px "+FONT;
+  ctx.fillText("文 山 怪 獸 大 冒 險 ・ 木 柵 老 街 區",W2/2,132);
+  ctx.fillStyle="#173b2a"; ctx.font="900 96px "+FONT;
+  ctx.fillText("文山小小調查員證書",W2/2,232);
+  ctx.strokeStyle="#c98d54"; ctx.lineWidth=5; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(W2/2-300,292); ctx.lineTo(W2/2-52,292); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W2/2+52,292); ctx.lineTo(W2/2+300,292); ctx.stroke();
+  leaf(W2/2-30,292,60,20,-.45,"#57a84f"); leaf(W2/2+30,292,60,20,Math.PI+.45,"#8fce62");
+  /* recipient */
+  ctx.fillStyle="#173b2a"; ctx.font="700 42px "+FONT;
+  ctx.fillText("茲 證 明",W2/2,356);
+  var nameSize=84;
+  ctx.font="900 "+nameSize+"px "+FONT;
+  while(ctx.measureText(name).width>760 && nameSize>40){
+    nameSize-=6; ctx.font="900 "+nameSize+"px "+FONT;
+  }
+  var nameW=ctx.measureText(name).width;
+  ctx.fillStyle="#1d7a4f";
+  ctx.fillText(name,W2/2,448);
+  ctx.strokeStyle="#f2b33d"; ctx.lineWidth=6;
+  ctx.beginPath();
+  ctx.moveTo(W2/2-Math.max(nameW,380)/2-46,502);
+  ctx.lineTo(W2/2+Math.max(nameW,380)/2+46,502);
+  ctx.stroke();
+  ctx.fillStyle="#173b2a"; ctx.font="700 46px "+FONT;
+  ctx.fillText("完成木柵老街區全部調查任務",W2/2,562);
+  /* achievement pills */
+  var items=["修復木柵欄","調查 5 個地標","收服 5 隻怪獸"];
+  ctx.font="900 38px "+FONT;
+  var widths=items.map(function(t){ return ctx.measureText(t).width+104; });
+  var total=widths[0]+widths[1]+widths[2]+56, px=W2/2-total/2;
+  items.forEach(function(t,i){
+    var w=widths[i];
+    rr(px,606,w,72,36);
+    ctx.fillStyle="#eef9ef"; ctx.fill();
+    ctx.strokeStyle="#1d7a4f"; ctx.lineWidth=4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(px+42,642,21,0,Math.PI*2);
+    ctx.fillStyle="#35a86b"; ctx.fill();
+    ctx.strokeStyle="#fff"; ctx.lineWidth=6; ctx.lineCap="round"; ctx.lineJoin="round";
+    ctx.beginPath();
+    ctx.moveTo(px+31,642); ctx.lineTo(px+39,651); ctx.lineTo(px+54,632);
+    ctx.stroke();
+    ctx.fillStyle="#173b2a"; ctx.textAlign="left";
+    ctx.fillText(t,px+76,644);
+    ctx.textAlign="center";
+    px+=w+28;
+  });
+  ctx.fillStyle="#4c6b5a"; ctx.font="700 39px "+FONT;
+  ctx.fillText("認識家鄉的故事，守護老街的回憶，你是真正的文山小小調查員！",W2/2,728);
+  /* characters: grandpa, investigator, chabao (same smooth sprites) */
+  ctx.fillStyle="rgba(87,168,79,.35)";
+  ctx.beginPath(); ctx.ellipse(470,1022,360,44,0,0,Math.PI*2); ctx.fill();
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+  ctx.drawImage(spriteImage("grandpa",false),150,742,300,300);
+  ctx.drawImage(spriteImage("investigator",false),408,712,330,330);
+  ctx.drawImage(spriteImage("chabao",false),700,772,270,270);
+  /* date + issuers */
+  var iso=state.finaleDate||todayISO(), parts=iso.split("-");
+  var dateText=parts[0]+" 年 "+(+parts[1])+" 月 "+(+parts[2])+" 日";
+  ctx.textAlign="left";
+  ctx.fillStyle="#4c6b5a"; ctx.font="700 34px "+FONT;
+  ctx.fillText("完成日期",1010,806);
+  ctx.fillStyle="#173b2a"; ctx.font="900 46px "+FONT;
+  ctx.fillText(dateText,1010,862);
+  ctx.fillStyle="#4c6b5a"; ctx.font="700 34px "+FONT;
+  ctx.fillText("頒發者",1010,932);
+  ctx.fillStyle="#173b2a"; ctx.font="900 42px "+FONT;
+  ctx.fillText("阿柵爺爺 ＆ 茶苞仔",1010,986);
+  ctx.textAlign="center";
+  /* red seal stamp */
+  ctx.save(); ctx.translate(1418,952); ctx.rotate(-.14);
+  ctx.beginPath(); ctx.arc(0,0,64,0,Math.PI*2);
+  ctx.fillStyle="rgba(217,83,79,.92)"; ctx.fill();
+  ctx.strokeStyle="#fff"; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.arc(0,0,54,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle="#fff"; ctx.font="900 34px "+FONT;
+  ctx.fillText("文山",0,-20);
+  ctx.font="900 30px "+FONT;
+  ctx.fillText("調查員",0,22);
+  ctx.restore();
+  /* gold badge rosette with ribbons, top right */
+  var bx=1408, by=196;
+  ctx.fillStyle="#d9534f";
+  ctx.beginPath();
+  ctx.moveTo(bx-52,by+52); ctx.lineTo(bx-88,by+196); ctx.lineTo(bx-38,by+168);
+  ctx.lineTo(bx-6,by+206); ctx.lineTo(bx-2,by+66); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#1d7a4f";
+  ctx.beginPath();
+  ctx.moveTo(bx+52,by+52); ctx.lineTo(bx+88,by+196); ctx.lineTo(bx+38,by+168);
+  ctx.lineTo(bx+6,by+206); ctx.lineTo(bx+2,by+66); ctx.closePath(); ctx.fill();
+  var gold=ctx.createRadialGradient(bx-26,by-30,10,bx,by,104);
+  gold.addColorStop(0,"#ffe9a8"); gold.addColorStop(1,"#e79a1e");
+  ctx.beginPath();
+  for(var i=0;i<24;i++){
+    var a1=i/24*Math.PI*2, a2=(i+.5)/24*Math.PI*2;
+    var ox=bx+Math.cos(a1)*100, oy=by+Math.sin(a1)*100;
+    var ix=bx+Math.cos(a2)*86, iy=by+Math.sin(a2)*86;
+    if(i===0)ctx.moveTo(ox,oy); else ctx.lineTo(ox,oy);
+    ctx.lineTo(ix,iy);
+  }
+  ctx.closePath(); ctx.fillStyle=gold; ctx.fill();
+  ctx.strokeStyle="#8a5a33"; ctx.lineWidth=4; ctx.stroke();
+  ctx.beginPath(); ctx.arc(bx,by,72,0,Math.PI*2);
+  ctx.fillStyle="#1d7a4f"; ctx.fill();
+  ctx.strokeStyle="#fff3cf"; ctx.lineWidth=4; ctx.stroke();
+  /* little fence + star inside the badge */
+  ctx.fillStyle="#fff3cf";
+  [-42,-14,14].forEach(function(off){
+    ctx.beginPath();
+    ctx.moveTo(bx+off,by+40); ctx.lineTo(bx+off,by-6);
+    ctx.lineTo(bx+off+9,by-20); ctx.lineTo(bx+off+18,by-6);
+    ctx.lineTo(bx+off+18,by+40); ctx.closePath(); ctx.fill();
+  });
+  rr(bx-52,by+8,104,13,6); ctx.fill();
+  ctx.fillStyle="#f2b33d"; ctx.font="900 36px "+FONT;
+  ctx.fillText("★",bx,by-44);
+}
+/* confetti + fireworks over the certificate */
+var confettiRAF=null;
+function stopConfetti(){
+  if(confettiRAF)cancelAnimationFrame(confettiRAF);
+  confettiRAF=null;
+  var c=$("confettiCanvas");
+  if(c)c.getContext("2d").clearRect(0,0,c.width,c.height);
+}
+function startConfetti(){
+  if(reducedMotion) return;
+  stopConfetti();
+  var canvas=$("confettiCanvas"), ctx=canvas.getContext("2d");
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+  var colors=["#35a86b","#8fce62","#f2b33d","#57b8d6","#ffb3ba","#d9534f","#c98d54"];
+  var pieces=[], sparks=[], start=performance.now(), bursts=0;
+  for(var i=0;i<150;i++){
+    pieces.push({
+      x:Math.random()*canvas.width, y:-30-Math.random()*canvas.height*.7,
+      w:7+Math.random()*8, h:10+Math.random()*12,
+      vy:130+Math.random()*190, vx:-46+Math.random()*92,
+      rot:Math.random()*Math.PI, vr:-3.4+Math.random()*6.8,
+      color:colors[i%colors.length], circle:Math.random()<.3
+    });
+  }
+  function burst(){
+    var cx=canvas.width*(.16+Math.random()*.68), cy=canvas.height*(.14+Math.random()*.34);
+    var color=colors[Math.floor(Math.random()*colors.length)];
+    for(var j=0;j<44;j++){
+      var a=j/44*Math.PI*2, sp=120+Math.random()*230;
+      sparks.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,color:color});
+    }
+  }
+  var last=performance.now(), nextBurst=0;
+  function frame(now){
+    var dt=Math.min(.05,(now-last)/1000); last=now;
+    var elapsed=(now-start)/1000;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(elapsed>nextBurst && bursts<6){ burst(); bursts++; nextBurst=elapsed+.55; }
+    pieces.forEach(function(p){
+      p.y+=p.vy*dt; p.x+=p.vx*dt+Math.sin(now/420+p.rot)*36*dt; p.rot+=p.vr*dt;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle=p.color;
+      if(p.circle){ ctx.beginPath(); ctx.arc(0,0,p.w/2,0,Math.PI*2); ctx.fill(); }
+      else ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    sparks=sparks.filter(function(s){ return s.life>0; });
+    sparks.forEach(function(s){
+      s.life-=dt*.85; s.x+=s.vx*dt; s.y+=s.vy*dt; s.vy+=300*dt;
+      ctx.globalAlpha=Math.max(0,s.life);
+      ctx.fillStyle=s.color;
+      ctx.beginPath(); ctx.arc(s.x,s.y,4,0,Math.PI*2); ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    if(elapsed<5 && !$("certOverlay").hidden){
+      confettiRAF=requestAnimationFrame(frame);
+    } else {
+      stopConfetti();
+    }
+  }
+  confettiRAF=requestAnimationFrame(frame);
+}
 
 /* ============ Battle ============ */
 var battle=null;
@@ -2984,6 +3343,7 @@ function endBattle(){
   battle=null;
   encounterCooldownUntil=Date.now()+2500;
   lastTileKey="";
+  maybeStartFinale(600);
 }
 function shakeEl(el,cls){
   el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
@@ -3105,9 +3465,10 @@ function captureMonster(prefix){
   $("captureActions").hidden=false;
   $("teaBall").className="tea-ball";
   shakeEl($("battleMonsterCanvas"),"bounce");
-  var extra="";
-  if(battle.id==="fence" && !state.repaired) extra="柵欄獸願意幫忙修復木柵欄，回景美溪畔找阿柵爺爺吧！";
-  else if(caughtCount()===5) extra="五隻怪獸全部收服，圖鑑集滿了！";
+  var extraParts=[];
+  if(battle.id==="fence" && !state.repaired) extraParts.push("柵欄獸願意幫忙修復木柵欄，回景美溪畔找阿柵爺爺吧！");
+  if(caughtCount()===5) extraParts.push("五隻怪獸全部收服，圖鑑集滿了！");
+  var extra=extraParts.join("");
   setBattleMsg(prefix+(isNew? "成功收服"+m.name+"，牠的資料已經寫進圖鑑。" : m.name+"開心地跟你打招呼。")+extra);
   updateHUD();
   $("captureContinue").focus();
@@ -3121,9 +3482,17 @@ function updateHUD(){
   $("hudStakes").textContent=stakeCount()+" / 3";
   $("hudCaught").textContent=caughtCount()+" / 5";
   $("hudPlaces").textContent=visitedCount()+" / 5";
-  $("hudQuest").textContent=state.repaired? "已完成，繼續收集怪獸":"修復木柵欄";
+  $("hudQuest").textContent=allComplete()? "全部完成！":(state.repaired? "已完成，繼續收集怪獸":"修復木柵欄");
+  var certBtn=$("certBtn");
+  certBtn.hidden=!allComplete();
+  certBtn.textContent=state.finaleSeen? "查看調查員證書":"領取調查員證書";
   var title=$("questTitle"), text=$("questText"), bar=$("questBar"), prog=$("questProgressText");
-  if(state.repaired){
+  if(allComplete()){
+    title.textContent="全部完成：文山小小調查員！";
+    text.textContent="木柵欄修復、5 個地標調查、5 隻怪獸收服，全部完成！下一站貓空茶山即將開放，敬請期待。";
+    bar.style.width="100%";
+    prog.textContent="怪獸 5 / 5・地標 5 / 5"+(state.finaleSeen? "・證書已頒發":"");
+  } else if(state.repaired){
     title.textContent="主線完成：木柵欄修好了";
     text.textContent="繼續探索老街：收服全部 5 隻怪獸，調查全部 5 個地標，把圖鑑集滿。";
     bar.style.width="100%";
@@ -3229,7 +3598,8 @@ document.addEventListener("keydown",function(e){
   } else if(e.code==="Escape"){
     if(!$("saveOverlay").hidden)$("saveOverlay").hidden=true;
     else if(!$("resetOverlay").hidden)$("resetOverlay").hidden=true;
-    else if(!$("completeOverlay").hidden)$("completeOverlay").hidden=true;
+    else if(!$("certOverlay").hidden)closeCertificate(null);
+    else if(!$("completeOverlay").hidden)closeComplete(null);
     else if(!$("dialogueOverlay").hidden)closeDialogue(true);
     else if(!$("battleOverlay").hidden && battle && !battle.busy)endBattle();
   }
@@ -3254,6 +3624,7 @@ $("investigateBtn").addEventListener("click",investigate);
 function encodeSave(){
   var data={v:1,captured:Object.keys(state.captured),visited:Object.keys(state.visited),
             stakes:Object.keys(state.stakes),repaired:state.repaired,
+            finale:state.finaleSeen?1:0, finaleDate:state.finaleDate||undefined,
             player:{x:Math.round(state.player.x),y:Math.round(state.player.y)}};
   return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
 }
@@ -3265,6 +3636,11 @@ function decodeSave(code){
   (data.visited||[]).forEach(function(id){ s.visited[id]=true; });
   (data.stakes||[]).forEach(function(id){ s.stakes[id]=true; });
   s.repaired=!!data.repaired;
+  /* optional fields: old save codes simply leave the finale unplayed,
+     so an already-all-complete old save still triggers the ending */
+  s.finaleSeen=!!data.finale;
+  s.finaleDate=(typeof data.finaleDate==="string" && /^\d{4}-\d{2}-\d{2}$/.test(data.finaleDate))
+    ? data.finaleDate : null;
   if(data.player){ s.player.x=clamp(+data.player.x||480,40,920); s.player.y=clamp(+data.player.y||470,60,530); }
   return s;
 }
@@ -3295,6 +3671,7 @@ $("saveLoad").addEventListener("click",function(){
     $("saveOverlay").hidden=true;
     updateHUD(); switchView("game");
     toast("存檔讀取成功，接著冒險吧！");
+    maybeStartFinale(1000);
   }catch(err){
     toast("這串存檔碼讀不出來，請確認有完整複製。");
   }
@@ -3304,6 +3681,7 @@ $("resetCancel").addEventListener("click",function(){ $("resetOverlay").hidden=t
 $("resetConfirm").addEventListener("click",function(){
   $("resetOverlay").hidden=true;
   state=freshState(); partner={x:430,y:468}; encounterCooldownUntil=0; lastTileKey=""; grassDistance=0; firstBattleDone=false;
+  clearTimeout(finaleTimer); $("certName").value="";
   camAzimuth=0; camHeightMul=1; camZoom=1; eyeBlend=0; setCamMode("top");
   playerHeading={x:1,y:0}; partnerHeading={x:1,y:0};
   if(playerSprite)setCharView(playerSprite,"front",false);
