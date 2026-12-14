@@ -86,11 +86,22 @@ h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:0;font-weight:900;lett
   box-shadow:0 10px 0 rgba(23,59,42,.25);
 }
 #map3d{position:relative;width:100%;aspect-ratio:16/10;border-radius:14px;overflow:hidden;
-  background:linear-gradient(180deg,#a8dcf2,#cdeeda);touch-action:pan-y;user-select:none;-webkit-user-select:none}
-#map3d canvas{display:block;width:100%;height:100%}
+  background:linear-gradient(180deg,#a8dcf2,#cdeeda);touch-action:none;user-select:none;-webkit-user-select:none}
+#map3d canvas{display:block;width:100%;height:100%;touch-action:none}
 .map3d-chip{position:absolute;left:10px;top:10px;z-index:2;pointer-events:none;
   background:rgba(23,59,42,.82);color:#eafff1;border:2px solid rgba(234,255,241,.65);
   border-radius:999px;padding:4px 13px;font-weight:900;font-size:15px}
+.zoom-chip{position:absolute;left:10px;bottom:10px;z-index:2;pointer-events:none;
+  background:rgba(23,59,42,.82);color:#ffe9a8;border:2px solid rgba(234,255,241,.65);
+  border-radius:999px;padding:4px 13px;font-weight:900;font-size:15px}
+.zoom-controls{position:absolute;right:10px;top:10px;z-index:3;display:flex;flex-direction:column;gap:8px}
+.zoom-controls button{
+  width:52px;height:52px;min-height:52px;border:3px solid #0a1a12;border-radius:15px;
+  background:rgba(251,255,248,.96);color:#173b2a;font-size:28px;font-weight:900;line-height:1;
+  box-shadow:0 4px 0 rgba(0,0,0,.4);touch-action:none;user-select:none;-webkit-user-select:none;
+  display:grid;place-items:center;padding:0}
+.zoom-controls button:active{background:var(--gold);transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.zoom-controls button.pano-btn{width:auto;padding:0 12px;font-size:17px;background:#fff3cf}
 .controls-bar{
   display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
   padding:12px 4px 2px;color:#eafff1;
@@ -321,7 +332,13 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
       <div class="game-grid">
         <div class="map-card">
           <div id="map3d" role="img" aria-label="木柵老街區 3D 冒險地圖：木柵國小、文山公民會館、集應廟、木柵市場與景美溪畔">
-            <span class="map3d-chip">3D 老街區・拖曳可轉視角</span>
+            <span class="map3d-chip">3D 老街區・拖曳轉視角・滾輪或雙指縮放</span>
+            <span class="zoom-chip" id="zoomChip">縮放 100%・跟隨主角</span>
+            <div class="zoom-controls" aria-label="地圖縮放控制">
+              <button id="zoomInBtn" type="button" aria-label="放大地圖">＋</button>
+              <button id="zoomOutBtn" type="button" aria-label="縮小地圖，看全景">－</button>
+              <button id="panoBtn" class="pano-btn" type="button" aria-label="切換全景圖與跟隨主角">全景圖</button>
+            </div>
           </div>
           <div class="controls-bar">
             <div class="dpad" aria-label="方向控制">
@@ -354,8 +371,9 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
           <div class="card">
             <h2>怎麼玩</h2>
             <ul class="help-list">
-              <li>移動：<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 或 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>，手機用方向鈕。相機會跟著調查員走。</li>
+              <li>移動：<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 或 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>，手機用方向鈕。調查員和茶苞仔會朝著走的方向轉身，相機會跟著走。</li>
               <li>視角：左右拖曳 3D 畫面可以轉動視角，點兩下回到正後方。</li>
+              <li>縮放全景：滑鼠滾輪、手機雙指捏合，或按地圖右上角的 <kbd>＋</kbd><kbd>－</kbd>；縮到最小可以看到整個老街區全景圖，按「全景圖」也能一鍵切換。</li>
               <li>調查：靠近地標後按 <kbd>E</kbd>、<kbd>空白鍵</kbd> 或「調查」鈕。</li>
               <li>在高草叢和溪邊蘆葦走動，可能遇見怪獸。</li>
               <li>收服方式：答對在地知識題，或戰鬥削弱後丟茶香球。</li>
@@ -639,7 +657,7 @@ function freshState(){
   return { captured:{}, visited:{}, stakes:{}, repaired:false, seenOpening:false,
            player:{x:480,y:470}, facing:1 };
 }
-var partner = {x:436,y:486};
+var partner = {x:430,y:468};
 var keys = {};
 var currentView = "game";
 var encounterCooldownUntil = 0;
@@ -808,7 +826,245 @@ function makePainter(ctx){
   return P;
 }
 
-function drawCharacter(ctx, id){
+/* ---- turned views (back / side) for characters that move on the map ----
+   Side views face right; the texture layer mirrors them for left. */
+function drawInvestigatorTurn(P, ctx, view, skin, woodDark){
+  if(view === "back"){
+    /* legs + shoes (heels) */
+    P.rr(70, 152, 22, 24, 9, skin);
+    P.rr(108, 152, 22, 24, 9, skin);
+    P.rr(56, 170, 42, 17, 8, "#d9534f");
+    P.rr(102, 170, 42, 17, 8, "#d9534f");
+    P.line(58, 182, 96, 182, "#fbfff8", 4);
+    P.line(104, 182, 142, 182, "#fbfff8", 4);
+    /* shorts with back pockets */
+    P.rr(60, 134, 80, 32, 12, "#2b4a7a");
+    P.rr(68, 140, 24, 18, 6, "#24406a", 3);
+    P.rr(108, 140, 24, 18, 6, "#24406a", 3);
+    /* jacket + arms */
+    P.rr(54, 90, 92, 60, 22, P.grad(90, 150, "#2f8ac2", "#1d6391"));
+    P.limb(60, 104, 40, 140, 20, "#1d6391");
+    P.circ(39, 145, 11, skin);
+    P.limb(140, 104, 156, 130, 20, "#1d6391");
+    ctx.save(); ctx.translate(164, 140); ctx.rotate(-0.14);
+    P.rr(-17, -26, 36, 50, 6, "#fff3cf");
+    P.rr(-17, -26, 8, 50, 4, "#c98d54", 3);
+    P.line(-2, -12, 13, -12, "#b57a45", 3.5);
+    P.line(-2, -2, 13, -2, "#b57a45", 3.5);
+    ctx.restore();
+    P.circ(154, 136, 10, skin);
+    /* big backpack facing the camera */
+    P.rr(60, 86, 80, 74, 26, woodDark);
+    P.rr(60, 86, 80, 28, 14, "#8a5a33");
+    P.line(100, 114, 100, 152, "rgba(93,58,30,.6)", 4);
+    P.leaf(88, 140, 30, 11, -0.85, "#57a84f");
+    P.circ(124, 148, 12, "#57b8d6");
+    P.line(113, 148, 135, 148, OUTLINE, 4);
+    P.circ(124, 148, 4.5, "#f2b33d", 2.5);
+    /* scarf + ears + hair covering the back of the head */
+    P.ell(100, 92, 31, 12, "#1d7a4f");
+    P.circ(56, 70, 10, skin);
+    P.circ(144, 70, 10, skin);
+    P.ell(100, 68, 44, 43, "#4a2f1d");
+    P.qline(76, 44, 72, 76, 80, 104, "#38220f", 4);
+    P.qline(100, 40, 100, 74, 100, 108, "#38220f", 4);
+    P.qline(124, 44, 128, 76, 120, 104, "#38220f", 4);
+    /* cap from behind: dome, back strap, leaf badge */
+    P.shape(function(c){
+      c.moveTo(56, 46);
+      c.quadraticCurveTo(62, 8, 100, 8);
+      c.quadraticCurveTo(138, 8, 144, 46);
+      c.quadraticCurveTo(100, 34, 56, 46);
+    }, P.grad(8, 46, "#35a86b", "#1d7a4f"));
+    P.ell(100, 47, 54, 11, "#145c3a");
+    P.circ(100, 13, 6, "#145c3a", 3);
+    P.leaf(120, 20, 27, 10, -0.55, "#8fce62");
+  } else { /* side, facing right */
+    /* far arm + far leg swinging back */
+    P.limb(94, 106, 72, 138, 18, "#1d4a6e");
+    P.circ(70, 144, 10, skin);
+    P.limb(92, 146, 70, 174, 20, skin);
+    P.rr(44, 170, 42, 16, 8, "#b8433f");
+    P.line(46, 181, 84, 181, "#fbfff8", 4);
+    /* backpack behind the torso */
+    P.rr(36, 90, 54, 72, 22, woodDark);
+    P.rr(36, 90, 54, 26, 12, "#8a5a33");
+    P.circ(50, 148, 11, "#57b8d6");
+    P.line(40, 148, 60, 148, OUTLINE, 4);
+    P.circ(50, 148, 4, "#f2b33d", 2.5);
+    /* near leg stepping forward */
+    P.limb(106, 146, 128, 172, 21, skin);
+    P.rr(110, 168, 46, 17, 8, "#d9534f");
+    P.line(112, 180, 154, 180, "#fbfff8", 4);
+    /* stride shorts */
+    P.shape(function(c){
+      c.moveTo(70, 130); c.lineTo(128, 130); c.lineTo(134, 158);
+      c.lineTo(108, 162); c.lineTo(99, 144); c.lineTo(88, 162); c.lineTo(64, 156);
+    }, "#2b4a7a");
+    /* torso: jacket with cream shirt at the front edge */
+    P.rr(68, 88, 62, 58, 20, P.grad(88, 146, "#2f8ac2", "#1d6391"));
+    P.shape(function(c){
+      c.moveTo(116, 92); c.lineTo(130, 96); c.lineTo(130, 144); c.lineTo(112, 144);
+    }, "#fbfff8", 3.5);
+    /* scarf with tail flying behind */
+    P.shape(function(c){
+      c.moveTo(82, 96); c.lineTo(58, 110); c.lineTo(72, 128); c.lineTo(90, 110);
+    }, "#35a86b", 3.5);
+    P.ell(102, 92, 27, 11, "#1d7a4f");
+    /* near arm holding the notebook out front */
+    P.limb(116, 106, 140, 132, 19, "#1d6391");
+    ctx.save(); ctx.translate(154, 138); ctx.rotate(-0.14);
+    P.rr(-17, -26, 36, 50, 6, "#fff3cf");
+    P.rr(-17, -26, 8, 50, 4, "#c98d54", 3);
+    P.line(-2, -12, 13, -12, "#b57a45", 3.5);
+    P.line(-2, -2, 13, -2, "#b57a45", 3.5);
+    P.leaf(2, 20, 13, 5, -0.7, "#57a84f");
+    ctx.restore();
+    P.circ(144, 134, 10, skin);
+    /* head in profile */
+    P.rr(64, 38, 28, 58, 13, "#4a2f1d");
+    P.circ(88, 70, 9, skin);
+    P.ell(104, 66, 40, 42, skin);
+    P.shape(function(c){
+      c.moveTo(68, 56);
+      c.quadraticCurveTo(74, 34, 102, 40);
+      c.quadraticCurveTo(126, 34, 140, 52);
+      c.quadraticCurveTo(122, 42, 104, 50);
+      c.quadraticCurveTo(84, 42, 68, 56);
+    }, "#4a2f1d", 3.5);
+    /* cap with brim pointing forward */
+    P.shape(function(c){
+      c.moveTo(64, 46);
+      c.quadraticCurveTo(70, 8, 104, 8);
+      c.quadraticCurveTo(136, 8, 142, 44);
+      c.quadraticCurveTo(102, 32, 64, 46);
+    }, P.grad(8, 46, "#35a86b", "#1d7a4f"));
+    P.ell(142, 47, 30, 10, "#145c3a");
+    P.leaf(114, 20, 26, 10, -0.55, "#8fce62");
+    /* profile face: one eye, nose, cheek, smile */
+    P.qline(116, 60, 126, 55, 135, 60, "#4a2f1d", 4.5);
+    P.eye(125, 72, 8.5, 12);
+    P.qline(141, 78, 148, 84, 140, 90, "#e0a878", 4);
+    P.smile(127, 95, 13);
+    P.cheek(112, 88);
+  }
+}
+function drawChabaoTurn(P, ctx, view){
+  if(view === "back"){
+    P.ell(70, 181, 25, 12, "#2e7d46");
+    P.ell(130, 181, 25, 12, "#2e7d46");
+    P.shape(function(c){
+      c.moveTo(100, 36);
+      c.bezierCurveTo(140, 36, 163, 76, 163, 117);
+      c.bezierCurveTo(163, 157, 136, 182, 100, 182);
+      c.bezierCurveTo(64, 182, 37, 157, 37, 117);
+      c.bezierCurveTo(37, 76, 60, 36, 100, 36);
+    }, P.grad(36, 182, "#a8dd6e", "#4da33f"));
+    ctx.save(); ctx.globalAlpha = 0.35;
+    P.ell(64, 78, 13, 26, "#ffffff", 0);
+    ctx.restore();
+    /* leaf vein down the back + soft spots, no face */
+    P.qline(100, 58, 100, 112, 100, 164, "rgba(30,92,48,.55)", 5);
+    P.qline(100, 92, 82, 104, 68, 122, "rgba(30,92,48,.4)", 4);
+    P.qline(100, 92, 118, 104, 132, 122, "rgba(30,92,48,.4)", 4);
+    ctx.save(); ctx.globalAlpha = 0.3;
+    P.ell(66, 140, 12, 9, "#2e7d46", 0);
+    P.ell(136, 132, 10, 8, "#2e7d46", 0);
+    ctx.restore();
+    /* little arms at the sides */
+    P.qlimb(48, 126, 34, 148, 46, 164, 17, "#3f9142");
+    P.ell(48, 166, 11, 9, "#57a84f");
+    P.qlimb(152, 126, 166, 148, 154, 164, 17, "#3f9142");
+    P.ell(152, 166, 11, 9, "#57a84f");
+    /* sprout leaves */
+    P.line(100, 40, 100, 22, "#2e7d46", 7);
+    P.leaf(100, 24, 48, 18, -2.62, "#57a84f");
+    P.leaf(100, 24, 48, 18, -0.52, "#6fbf4a");
+    P.leaf(100, 22, 27, 10, -Math.PI / 2, "#8fce62");
+  } else { /* side, facing right */
+    P.ell(62, 181, 24, 11, "#256b38");
+    P.ell(128, 183, 26, 12, "#2e7d46");
+    P.shape(function(c){
+      c.moveTo(94, 36);
+      c.bezierCurveTo(134, 36, 157, 76, 157, 117);
+      c.bezierCurveTo(157, 157, 130, 182, 94, 182);
+      c.bezierCurveTo(58, 182, 31, 157, 31, 117);
+      c.bezierCurveTo(31, 76, 54, 36, 94, 36);
+    }, P.grad(36, 182, "#a8dd6e", "#4da33f"));
+    ctx.save(); ctx.globalAlpha = 0.35;
+    P.ell(56, 78, 12, 25, "#ffffff", 0);
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = 0.9;
+    P.ell(112, 152, 28, 24, "#fff3cf", 0);
+    ctx.restore();
+    /* far arm trailing */
+    P.qlimb(44, 128, 36, 150, 50, 162, 15, "#357a38");
+    P.ell(52, 164, 10, 8, "#3f9142");
+    /* one big eye toward the front */
+    P.eye(121, 99, 14, 20);
+    P.smile(129, 125, 12);
+    P.cheek(102, 121);
+    /* teapot carried in front */
+    P.shape(function(c){
+      c.moveTo(152, 140);
+      c.quadraticCurveTo(170, 132, 173, 120);
+      c.quadraticCurveTo(160, 118, 150, 130);
+    }, "#8a5a33");
+    P.ell(138, 152, 27, 21, P.grad(130, 175, "#c98d54", "#8a5a33"));
+    P.ell(138, 135, 15, 7, "#7a4b28");
+    P.circ(138, 129, 6, "#f2b33d", 3);
+    ctx.save(); ctx.globalAlpha = 0.4;
+    P.ell(126, 146, 7, 11, "#ffffff", 0);
+    ctx.restore();
+    P.qlimb(68, 132, 94, 152, 118, 156, 17, "#3f9142");
+    P.ell(120, 156, 11, 9, "#57a84f");
+    /* sprout leaning into the walk */
+    P.line(94, 40, 98, 22, "#2e7d46", 7);
+    P.leaf(98, 24, 46, 17, -2.75, "#57a84f");
+    P.leaf(98, 24, 48, 18, -0.35, "#6fbf4a");
+    P.leaf(98, 22, 26, 10, -1.25, "#8fce62");
+  }
+}
+function drawGrandpaBack(P, wood, woodDark){
+  P.plank(20, 54, 32, 118, woodDark);
+  P.plank(148, 54, 32, 118, woodDark);
+  P.grain(32, 86, 156, "rgba(93,58,30,.55)");
+  P.grain(164, 86, 156, "rgba(93,58,30,.55)");
+  P.rr(12, 94, 54, 17, 8, "#7a4b28");
+  P.rr(134, 94, 54, 17, 8, "#7a4b28");
+  P.rr(12, 142, 54, 16, 8, "#7a4b28");
+  P.rr(134, 142, 54, 16, 8, "#7a4b28");
+  P.line(170, 96, 176, 180, OUTLINE, 15);
+  P.line(170, 96, 176, 180, "#7a4b28", 8);
+  P.circ(169, 90, 11, "#8a5a33");
+  P.leaf(169, 82, 24, 9, -0.9, "#57a84f");
+  P.ell(70, 181, 26, 11, "#7a4b28");
+  P.ell(130, 181, 26, 11, "#7a4b28");
+  P.shape(function(c){
+    c.moveTo(58, 176);
+    c.lineTo(58, 62);
+    c.quadraticCurveTo(58, 34, 100, 34);
+    c.quadraticCurveTo(142, 34, 142, 62);
+    c.lineTo(142, 176);
+    c.quadraticCurveTo(100, 186, 58, 176);
+  }, wood);
+  P.grain(74, 70, 168, "rgba(122,75,40,.5)");
+  P.grain(100, 64, 172, "rgba(122,75,40,.45)");
+  P.grain(126, 70, 168, "rgba(122,75,40,.5)");
+  /* crossbar across the back with golden nails */
+  P.rr(50, 122, 100, 17, 8, "#7a4b28");
+  P.circ(66, 130, 5, "#f2b33d", 2.5);
+  P.circ(134, 130, 5, "#f2b33d", 2.5);
+  P.grass(72, 40, 26, "#57a84f");
+  P.grass(94, 34, 30, "#35a86b");
+  P.grass(114, 38, 24, "#8fce62");
+  P.flower(126, 34, 7, "#ffb3ba");
+  P.limb(62, 118, 40, 148, 19, "#b57a45");
+  P.circ(39, 152, 11, "#c98d54");
+  P.limb(138, 118, 160, 140, 19, "#b57a45");
+  P.circ(164, 144, 11, "#c98d54");
+}
+function drawCharacter(ctx, id, view){
   var P = makePainter(ctx);
   var wood = P.grad(30, 185, "#d9a45b", "#a06a3a");
   var woodDark = P.grad(30, 185, "#b57a45", "#7a4b28");
@@ -816,6 +1072,8 @@ function drawCharacter(ctx, id){
   var skin = P.grad(20, 120, "#ffd9ae", "#f6c79b");
 
   if (id === "investigator"){
+    if (view === "back" || view === "side"){ drawInvestigatorTurn(P, ctx, view, skin, woodDark); }
+    else {
     /* backpack */
     P.rr(36, 94, 128, 80, 28, woodDark);
     P.rr(28, 120, 28, 42, 12, "#8a5a33");
@@ -892,8 +1150,10 @@ function drawCharacter(ctx, id){
     P.smile(100, 94, 17);
     P.cheek(67, 86);
     P.cheek(133, 86);
-
+    }
   } else if (id === "grandpa"){
+    if (view === "back"){ drawGrandpaBack(P, wood, woodDark); }
+    else {
     /* side fence posts + crossbars */
     P.plank(20, 54, 32, 118, woodDark);
     P.plank(148, 54, 32, 118, woodDark);
@@ -963,8 +1223,10 @@ function drawCharacter(ctx, id){
     P.circ(39, 152, 11, "#c98d54");
     P.limb(138, 118, 160, 140, 19, "#b57a45");
     P.circ(164, 144, 11, "#c98d54");
-
+    }
   } else if (id === "chabao"){
+    if (view === "back" || view === "side"){ drawChabaoTurn(P, ctx, view); }
+    else {
     /* stubby feet */
     P.ell(70, 181, 25, 12, "#2e7d46");
     P.ell(130, 181, 25, 12, "#2e7d46");
@@ -1019,7 +1281,7 @@ function drawCharacter(ctx, id){
     P.qlimb(154, 130, 144, 150, 124, 154, 17, "#3f9142");
     P.ell(78, 154, 11, 9, "#57a84f");
     P.ell(122, 154, 11, 9, "#57a84f");
-
+    }
   } else if (id === "fence"){
     /* arms behind crossbars */
     P.limb(30, 130, 15, 156, 18, "#8a5a33");
@@ -1351,14 +1613,27 @@ function paintCanvas(canvas, id, silhouette){
    the same smooth illustration sprites shown as billboards in the scene,
    so they stay crisp with no jagged edges. */
 var W = 960, H = 640;
+/* Colliders cover each building's full visible footprint (walls, roof
+   eaves, porch, steps, stone lions, awnings, crates) so the player can
+   never walk through a wall or disappear behind a porch roof. */
 var COLLIDERS = [
-  {x:40,y:56,w:240,h:124},   /* school */
-  {x:400,y:56,w:200,h:124},  /* hall */
-  {x:680,y:56,w:240,h:124},  /* temple */
-  {x:40,y:366,w:220,h:104},  /* market */
-  {x:360,y:366,w:180,h:96},  /* old street houses */
-  {x:404,y:496,w:64,h:14},   /* fence left */
-  {x:492,y:496,w:64,h:14}    /* fence right */
+  {x:36,y:48,w:248,h:150},   /* school + steps */
+  {x:388,y:48,w:224,h:164},  /* hall + roof + wooden porch */
+  {x:608,y:138,w:68,h:16},   /* hall side-garden fence */
+  {x:376,y:164,w:52,h:40},   /* hall tea bushes (west) */
+  {x:606,y:168,w:44,h:38},   /* hall tea bush (east) */
+  {x:668,y:48,w:264,h:172},  /* temple + steps + stone lions */
+  {x:38,y:366,w:224,h:118},  /* market stalls + awnings + crates */
+  {x:348,y:340,w:204,h:130}, /* old street houses + roof eaves */
+  {x:400,y:496,w:72,h:16},   /* fence left */
+  {x:488,y:496,w:72,h:16},   /* fence right */
+  {x:344,y:486,w:40,h:28},   /* grandpa by the fence */
+  {x:216,y:506,w:48,h:20},   /* bench west */
+  {x:726,y:506,w:48,h:20}    /* bench east */
+];
+var FENCE_GAP_COLLIDER = {x:468,y:496,w:24,h:16}; /* blocks once repaired */
+var LAMP_COLLIDERS = [
+  {x:290,y:300,r:13},{x:670,y:300,r:13},{x:290,y:456,r:13},{x:730,y:456,r:13}
 ];
 var TREES = [
   {x:330,y:96,r:30},{x:90,y:262,r:28},{x:905,y:268,r:30},{x:300,y:440,r:28},
@@ -1385,10 +1660,15 @@ function W2Z(y){ return (y-320)/20; }
 
 var camAzimuth = 0;          /* drag horizontally to orbit a little */
 var camHeightMul = 1;        /* drag vertically to raise / lower */
+var camZoom = 1, camZoomTarget = 1;  /* 1 = follow close-up, min = panorama */
+var CAM_ZOOM_MAX = 1.65;
 var scene3d = null, camera3d = null, renderer3d = null, sceneReady = false;
 var camFocus = null;
 var playerSprite = null, partnerSprite = null, grandpaSprite = null;
-var playerShadow = null, partnerShadow = null;
+var playerShadow = null, partnerShadow = null, playerRing = null;
+var occluders = [];          /* buildings/trees that fade when hiding the player */
+var playerHeading = {x:1,y:0};   /* last world-space walk direction */
+var partnerHeading = {x:1,y:0};
 var markerSprite = null, flagMesh = null;
 var stakeMeshes = {}, labelSprites = {};
 var fenceBrokenGroup = null, fenceFixedGroup = null;
@@ -1479,6 +1759,7 @@ function makeLabel(id,text,x2d,y2d,height,worldW){
   tex.anisotropy = 8;
   var sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
   sp.scale.set(worldW,worldW*140/640,1);
+  sp.userData.baseW=worldW;
   sp.position.set(W2X(x2d),height,W2Z(y2d));
   sp.renderOrder = 10;
   scene3d.add(sp);
@@ -1497,15 +1778,17 @@ function setLabel(id,text,star){
   L.sprite.material.needsUpdate = true;
   if(old)old.dispose();
 }
-function charTexture(id,flip){
-  var key = id+(flip?"-flip":"");
+/* Directional character textures: front / back / side (side faces right,
+   mirrored for left), all drawn with the same smooth illustration code. */
+function charTexture(id,view,flip){
+  var key = id+"-"+view+(flip?"-flip":"");
   if(charTextures[key])return charTextures[key];
-  var src = spriteImage(id,false);
   var c = document.createElement("canvas"); c.width=SPRITE_SIZE; c.height=SPRITE_SIZE;
   var x = c.getContext("2d");
   x.imageSmoothingEnabled=true; x.imageSmoothingQuality="high";
   if(flip){ x.translate(SPRITE_SIZE,0); x.scale(-1,1); }
-  x.drawImage(src,0,0);
+  x.scale(SPRITE_SIZE/200,SPRITE_SIZE/200);
+  drawCharacter(x,id,view);
   var tex = new THREE.CanvasTexture(c);
   if(THREE.SRGBColorSpace)tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -1514,19 +1797,115 @@ function charTexture(id,flip){
 }
 function makeCharSprite(id,height){
   var sp = new THREE.Sprite(new THREE.SpriteMaterial({
-    map:charTexture(id,false),transparent:true,depthWrite:false}));
+    map:charTexture(id,"front",false),transparent:true,depthWrite:false}));
   sp.center.set(0.5,0);
   sp.scale.set(height,height,1);
   sp.renderOrder = 5;
-  sp.userData = {id:id,flip:false,height:height};
+  sp.userData = {id:id,height:height,view:"front",flip:false,
+                 targetView:"front",targetFlip:false,turn:1,zoomScale:1};
   scene3d.add(sp);
   return sp;
 }
-function setCharFlip(sp,flip){
-  if(!sp||sp.userData.flip===flip)return;
-  sp.userData.flip=flip;
-  sp.material.map = charTexture(sp.userData.id,flip);
-  sp.material.needsUpdate = true;
+/* Ask a character to face a new direction; the turn itself is animated
+   in updateCharTurn as a smooth squash-flip, never an instant swap. */
+function setCharView(sp,view,flip){
+  if(!sp)return;
+  var u=sp.userData;
+  if(u.targetView===view && u.targetFlip===flip)return;
+  u.targetView=view; u.targetFlip=flip;
+  if(reducedMotion){
+    u.view=view; u.flip=flip; u.turn=1;
+    sp.material.map=charTexture(u.id,view,flip);
+    sp.material.needsUpdate=true;
+    return;
+  }
+  if(u.turn>=1)u.turn=0;
+  else if(u.turn>0.5)u.turn=1-u.turn; /* already swapped: squash back through */
+}
+function updateCharTurn(sp,dt){
+  if(!sp)return;
+  var u=sp.userData;
+  if(u.turn<1){
+    u.turn=Math.min(1,u.turn+dt/0.24);
+    if(u.turn>=0.5 && (u.view!==u.targetView || u.flip!==u.targetFlip)){
+      u.view=u.targetView; u.flip=u.targetFlip;
+      sp.material.map=charTexture(u.id,u.view,u.flip);
+      sp.material.needsUpdate=true;
+    }
+  }
+  var squash=u.turn<1?Math.max(0.14,Math.abs(Math.cos(Math.PI*u.turn))):1;
+  var stretch=u.turn<1?1+0.07*Math.sin(Math.PI*u.turn):1;
+  sp.scale.set(u.height*u.zoomScale*squash,u.height*u.zoomScale*stretch,1);
+  sp.material.rotation=u.turn<1?Math.sin(Math.PI*u.turn)*0.07*(u.targetFlip?-1:1):0;
+}
+/* Pick front/back/side from a camera-relative heading (sx right, sy down),
+   with hysteresis so diagonals do not flicker between views. */
+function viewFromHeading(sx,sy,prevView){
+  var len=Math.sqrt(sx*sx+sy*sy);
+  if(len<0.001)return null;
+  var ny=sy/len;
+  if(ny>0.86 || (prevView==="front" && ny>0.62))return {view:"front",flip:false};
+  if(ny<-0.86 || (prevView==="back" && ny<-0.62))return {view:"back",flip:false};
+  return {view:"side",flip:sx<0};
+}
+/* world heading -> camera-relative heading */
+function screenHeading(vx,vy){
+  var ca=Math.cos(camAzimuth), sa=Math.sin(camAzimuth);
+  return {x:vx*ca-vy*sa, y:vx*sa+vy*ca};
+}
+/* ---- camera zoom: close follow <-> whole-street panorama ---- */
+function camBaseDist(){
+  var aspect=(camera3d&&camera3d.aspect)||1.6;
+  return aspect<0.8?15:(aspect<1.25?14:12.8);
+}
+function camPanoDist(){
+  var aspect=(camera3d&&camera3d.aspect)||1.6;
+  /* distance at which the full 48x32 street (plus labels) fits the frame */
+  return Math.max(20.5,35.5/aspect)*1.07;
+}
+function camZoomMin(){ return camBaseDist()/camPanoDist(); }
+function setCamZoom(z){
+  camZoomTarget=clamp(z,camZoomMin(),CAM_ZOOM_MAX);
+  updateZoomChip();
+}
+function updateZoomChip(){
+  var chip=$("zoomChip"); if(!chip)return;
+  var pct=Math.round(camZoomTarget*100);
+  var label=camZoomTarget<=camZoomMin()*1.04? "全景圖"
+    : (camZoomTarget<0.92? "拉遠看街區" : "跟隨主角");
+  chip.textContent="縮放 "+pct+"%・"+label;
+  var btn=$("panoBtn");
+  if(btn)btn.textContent=camZoomTarget<=camZoomMin()*1.04? "跟隨主角":"全景圖";
+}
+/* ---- occlusion fade: a building/tree between camera and player turns
+   translucent so the player never disappears behind it ---- */
+function registerOccluder(group,rect,fadeTo,canopy){
+  var mats=[];
+  group.traverse(function(o){
+    if(o.isMesh && o.material && mats.indexOf(o.material)<0)mats.push(o.material);
+  });
+  occluders.push({group:group,rect:rect,mats:mats,opacity:1,fadeTo:fadeTo||0.32,canopy:!!canopy});
+}
+function updateOccluders(dt){
+  var px=state.player.x, py=state.player.y;
+  for(var i=0;i<occluders.length;i++){
+    var o=occluders[i], r=o.rect;
+    /* building: player on the far (north) side, close behind it.
+       tree canopy: player anywhere under/behind the leaves. */
+    var behind=o.canopy
+      ? (Math.abs(px-r.x)<54 && py>r.y-66 && py<r.y+42)
+      : (py<r.y+34 && py>r.y-96 && px>r.x-16 && px<r.x+r.w+16);
+    var target=behind?o.fadeTo:1;
+    o.opacity+=(target-o.opacity)*Math.min(1,dt*7);
+    if(Math.abs(o.opacity-target)<0.01)o.opacity=target;
+    var faded=o.opacity<0.99;
+    for(var j=0;j<o.mats.length;j++){
+      var m=o.mats[j];
+      if(m.transparent!==faded){ m.transparent=faded; m.needsUpdate=true; }
+      m.opacity=o.opacity;
+      m.depthWrite=!faded;
+    }
+  }
 }
 function blobShadow(r){
   var m = new THREE.Mesh(new THREE.CircleGeometry(r,24),
@@ -1716,6 +2095,7 @@ function buildScene3D(){
   cyl3(school,0.05,0.05,3.4,0x7a4b28,4.9,5.4,1.6,{seg:8});
   flagMesh = box3(school,1.5,0.85,0.05,0x35a86b,5.7,6.65,1.6,{cast:false});
   ball3(school,0.22,0xf2b33d,5.35,6.65,1.66,{cast:false,sx:1,sy:1,sz:0.3});
+  registerOccluder(school,{x:36,y:48,w:248,h:150},0.3);
 
   /* ---- 文山公民會館 hall (1927 校長宿舍) ---- */
   var hall = new THREE.Group(); hall.position.set(W2X(500),0,W2Z(118)); scene3d.add(hall);
@@ -1731,6 +2111,7 @@ function buildScene3D(){
   ball3(hall,0.75,0x35a86b,-5.9,0.62,2.6);                 /* tea bushes */
   ball3(hall,0.6,0x57a84f,-5.2,0.5,3.5);
   ball3(hall,0.65,0x2e7d46,6.4,0.55,3.4);
+  registerOccluder(hall,{x:388,y:48,w:224,h:164},0.3);
 
   /* ---- 集應廟 temple ---- */
   var temple = new THREE.Group(); temple.position.set(W2X(800),0,W2Z(118)); scene3d.add(temple);
@@ -1759,6 +2140,7 @@ function buildScene3D(){
     ball3(temple,0.46,0x7d94a6,lx,1.1,4.6,{seg:12});
     ball3(temple,0.3,0x68879c,lx,1.52,4.6,{seg:12});
   });
+  registerOccluder(temple,{x:668,y:48,w:264,h:172},0.3);
 
   /* ---- 木柵市場 market stalls ---- */
   var market = new THREE.Group(); market.position.set(W2X(150),0,W2Z(418)); scene3d.add(market);
@@ -1787,6 +2169,7 @@ function buildScene3D(){
     box3(market,0.85,0.7,0.85,0xc98d54,sx-1.1,0.35,2.75);
     box3(market,0.85,0.7,0.85,0xa06a3a,sx+1.15,0.35,2.75);
   }
+  registerOccluder(market,{x:38,y:366,w:224,h:118},0.3);
 
   /* ---- old-street houses ---- */
   var houses = new THREE.Group(); houses.position.set(W2X(450),0,W2Z(398)); scene3d.add(houses);
@@ -1798,9 +2181,13 @@ function buildScene3D(){
   box3(houses,2,0.8,0.12,0x2477a8, 2.9,1.15,2.46,{cast:false});
   ball3(houses,0.6,0x57a84f,-5.1,0.5,1.8);
   ball3(houses,0.55,0x35a86b,5.1,0.46,1.8);
+  registerOccluder(houses,{x:348,y:340,w:204,h:130},0.3);
 
   /* ---- trees (gameplay trees + background ring) ---- */
-  TREES.forEach(function(t){ tree3(scene3d,W2X(t.x),W2Z(t.y),0.95+t.r/60); });
+  TREES.forEach(function(t){
+    var tg=tree3(scene3d,W2X(t.x),W2Z(t.y),0.95+t.r/60);
+    registerOccluder(tg,{x:t.x,y:t.y},0.42,true);
+  });
   [[-27,-13],[-27,-3],[-27,7],[27,-12],[27,-2],[27,7],[-19,-19],[-8,-20],[4,-20],[15,-19],
    [-25,13],[25,13],[-14,-18],[21,-17]].forEach(function(p,i){
     tree3(scene3d,p[0],p[1],1.15+seeded(i*9)*0.7);
@@ -1887,6 +2274,13 @@ function buildScene3D(){
   partnerShadow = blobShadow(0.62);
   playerSprite = makeCharSprite("investigator",2.35);
   playerShadow = blobShadow(0.78);
+  /* golden ring under the player so they stay findable in panorama */
+  playerRing = new THREE.Mesh(new THREE.RingGeometry(0.82,1.02,36),
+    new THREE.MeshBasicMaterial({color:0xf2b33d,transparent:true,opacity:0.9,
+      depthWrite:false,side:THREE.DoubleSide}));
+  playerRing.rotation.x=-Math.PI/2; playerRing.position.y=0.06;
+  playerRing.renderOrder=2;
+  scene3d.add(playerRing);
 
   /* nearby "!" marker */
   var markC=document.createElement("canvas"); markC.width=markC.height=160;
@@ -1903,24 +2297,56 @@ function buildScene3D(){
 
   camFocus = new THREE.Vector3(W2X(state.player.x),0,W2Z(state.player.y));
 
-  /* drag to orbit the camera a little (vertical drag still scrolls page) */
-  var dragging=false,lastPX=0,lastPY=0;
+  /* drag to orbit, wheel / pinch to zoom between close-up and panorama */
+  var pointers={}, pinchDist=0, lastPX=0, lastPY=0;
   var el=renderer3d.domElement;
   el.addEventListener("pointerdown",function(e){
-    dragging=true; lastPX=e.clientX; lastPY=e.clientY;
+    pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+    lastPX=e.clientX; lastPY=e.clientY;
+    if(Object.keys(pointers).length===2){
+      var p=Object.keys(pointers).map(function(k){return pointers[k];});
+      pinchDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+    }
     if(el.setPointerCapture)try{el.setPointerCapture(e.pointerId);}catch(err){}
   });
   el.addEventListener("pointermove",function(e){
-    if(!dragging)return;
+    if(!pointers[e.pointerId])return;
+    pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+    var ids=Object.keys(pointers);
+    if(ids.length===2){
+      var p=ids.map(function(k){return pointers[k];});
+      var d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+      if(pinchDist>0 && d>0)setCamZoom(camZoomTarget*d/pinchDist);
+      pinchDist=d;
+      lastPX=e.clientX; lastPY=e.clientY;
+      return;
+    }
     var dx=e.clientX-lastPX, dy=e.clientY-lastPY;
     lastPX=e.clientX; lastPY=e.clientY;
     camAzimuth=clamp(camAzimuth-dx*0.005,-0.75,0.75);
     camHeightMul=clamp(camHeightMul+dy*0.003,0.72,1.25);
   });
-  function endDrag(){ dragging=false; }
-  el.addEventListener("pointerup",endDrag);
-  el.addEventListener("pointercancel",endDrag);
-  el.addEventListener("dblclick",function(){ camAzimuth=0; camHeightMul=1; });
+  function endPointer(e){
+    delete pointers[e.pointerId];
+    pinchDist=0;
+    var ids=Object.keys(pointers);
+    if(ids.length===1){ lastPX=pointers[ids[0]].x; lastPY=pointers[ids[0]].y; }
+  }
+  el.addEventListener("pointerup",endPointer);
+  el.addEventListener("pointercancel",endPointer);
+  el.addEventListener("wheel",function(e){
+    e.preventDefault();
+    setCamZoom(camZoomTarget*Math.exp(-e.deltaY*0.0016));
+  },{passive:false});
+  el.addEventListener("dblclick",function(){
+    camAzimuth=0; camHeightMul=1; setCamZoom(1);
+  });
+  $("zoomInBtn").addEventListener("click",function(){ setCamZoom(camZoomTarget*1.3); });
+  $("zoomOutBtn").addEventListener("click",function(){ setCamZoom(camZoomTarget/1.3); });
+  $("panoBtn").addEventListener("click",function(){
+    setCamZoom(camZoomTarget<=camZoomMin()*1.04?1:camZoomMin());
+  });
+  updateZoomChip();
 
   sceneReady=true;
   resize3D();
@@ -1949,22 +2375,47 @@ function refresh3D(){
   LANDMARKS.forEach(function(l){ setLabel(l.id,l.name,!!state.visited[l.id]); });
   setLabel("fence",state.repaired?"修好的木柵欄":"破損的木柵欄",!!state.repaired);
 }
+var lastRenderTime=0;
 function render3D(time){
   if(!sceneReady||currentView!=="game")return;
   resize3D();
   var t=time||0;
+  var dt=lastRenderTime?Math.min(0.05,(t-lastRenderTime)/1000):0.016;
+  lastRenderTime=t;
+  /* smooth zoom toward the target (wheel / pinch / buttons) */
+  if(reducedMotion)camZoom=camZoomTarget;
+  else camZoom+=(camZoomTarget-camZoom)*Math.min(1,dt*6.5);
+  if(Math.abs(camZoom-camZoomTarget)<0.001)camZoom=camZoomTarget;
+  var zMin=camZoomMin();
+  /* 0 at panorama, 1 at close follow: drives focus, height and label size */
+  var blend=clamp((camZoom-zMin)/Math.max(0.001,1-zMin),0,1);
+  blend=Math.pow(blend,0.75);
+  var charBoost=1+(1-blend)*0.85;   /* keep characters findable zoomed out */
   var moving=keys.up||keys.down||keys.left||keys.right;
   var walkBob=(moving&&!reducedMotion)?Math.abs(Math.sin(t/110))*0.16:0;
   playerSprite.position.set(W2X(state.player.x),walkBob,W2Z(state.player.y));
-  setCharFlip(playerSprite,state.facing<0);
+  playerSprite.userData.zoomScale=charBoost;
+  updateCharTurn(playerSprite,dt);
   playerShadow.position.set(W2X(state.player.x),0.04,W2Z(state.player.y));
+  playerShadow.scale.setScalar(charBoost);
+  if(playerRing){
+    playerRing.position.x=W2X(state.player.x);
+    playerRing.position.z=W2Z(state.player.y);
+    var pulse=reducedMotion?1:1+Math.sin(t/280)*0.09;
+    playerRing.scale.setScalar(charBoost*pulse);
+    playerRing.material.opacity=0.55+(1-blend)*0.45;
+  }
   var pBob=reducedMotion?0:Math.abs(Math.sin(t/180))*0.13;
   partnerSprite.position.set(W2X(partner.x),pBob,W2Z(partner.y));
-  setCharFlip(partnerSprite,state.facing<0);
+  partnerSprite.userData.zoomScale=charBoost;
+  updateCharTurn(partnerSprite,dt);
   partnerShadow.position.set(W2X(partner.x),0.04,W2Z(partner.y));
+  partnerShadow.scale.setScalar(charBoost);
   var gBob=reducedMotion?0:Math.sin(t/500)*0.05;
   grandpaSprite.position.y=gBob;
-  setCharFlip(grandpaSprite,state.player.x<364);
+  grandpaSprite.userData.zoomScale=1+(1-blend)*0.5;
+  updateCharTurn(grandpaSprite,dt);
+  updateOccluders(dt);
   /* stakes bob + spin */
   STAKES.forEach(function(s,i){
     var g=stakeMeshes[s.id]; if(!g||!g.visible)return;
@@ -1977,7 +2428,14 @@ function render3D(time){
     markerSprite.visible=true;
     var my=(near.type==="fence"?3.3:3.4)+(reducedMotion?0:Math.sin(t/240)*0.18);
     markerSprite.position.set(W2X(near.type==="fence"?548:near.x),my,W2Z(near.y));
+    markerSprite.scale.set(0.9*charBoost,0.9*charBoost,1);
   } else markerSprite.visible=false;
+  /* landmark labels grow a little in panorama so they stay readable */
+  var labelBoost=1+(1-blend)*0.95;
+  Object.keys(labelSprites).forEach(function(id){
+    var sp=labelSprites[id].sprite, bw=sp.userData.baseW||4;
+    sp.scale.set(bw*labelBoost,bw*labelBoost*140/640,1);
+  });
   /* ambient motion */
   if(!reducedMotion){
     waterStreaks.forEach(function(st,i){
@@ -1991,20 +2449,26 @@ function render3D(time){
     if(flagMesh)flagMesh.rotation.y=Math.sin(t/380)*0.28;
     lanterns3d.forEach(function(l,i){ l.rotation.z=Math.sin(t/520+i*1.7)*0.07; });
   }
-  /* third-person follow camera: angled from above, behind the player */
-  var target=new THREE.Vector3(W2X(state.player.x),0,W2Z(state.player.y));
-  camFocus.lerp(target,reducedMotion?1:0.085);
-  var aspect=camera3d.aspect||1.6;
-  var dist=aspect<0.8?15:(aspect<1.25?14:12.8);
-  var height=dist*1.12*camHeightMul;
+  /* camera: close third-person follow blending out to a whole-street
+     panorama centred on the map as the player zooms out */
+  var px=W2X(state.player.x), pz=W2Z(state.player.y);
+  var focusTarget=new THREE.Vector3(px*blend,0,pz*blend+(1-blend)*0.6);
+  camFocus.lerp(focusTarget,reducedMotion?1:Math.min(1,dt*7));
+  var dist=camBaseDist()/camZoom;
+  var heightRatio=1.52+(1.12*camHeightMul-1.52)*blend;
+  var height=dist*heightRatio;
   camera3d.position.set(
     camFocus.x+Math.sin(camAzimuth)*dist,
     height,
     camFocus.z+Math.cos(camAzimuth)*dist);
   camera3d.lookAt(
-    camFocus.x-Math.sin(camAzimuth)*1.4,
-    0.9,
-    camFocus.z-Math.cos(camAzimuth)*1.4);
+    camFocus.x-Math.sin(camAzimuth)*1.4*blend,
+    0.9*blend,
+    camFocus.z-Math.cos(camAzimuth)*1.4*blend);
+  if(scene3d.fog){
+    scene3d.fog.near=Math.max(58,dist*2.6);
+    scene3d.fog.far=Math.max(135,dist*6);
+  }
   renderer3d.render(scene3d,camera3d);
 }
 try{
@@ -2023,8 +2487,15 @@ function collides(x,y){
     var c=COLLIDERS[i];
     if(box.x<c.x+c.w && box.x+box.w>c.x && box.y<c.y+c.h && box.y+box.h>c.y) return true;
   }
+  if(state.repaired){
+    var f=FENCE_GAP_COLLIDER;
+    if(box.x<f.x+f.w && box.x+box.w>f.x && box.y<f.y+f.h && box.y+box.h>f.y) return true;
+  }
   for(var j=0;j<TREES.length;j++){
-    if(dist(x,y+14,TREES[j].x,TREES[j].y+22)<26) return true;
+    if(dist(x,y+14,TREES[j].x,TREES[j].y+10)<27) return true;
+  }
+  for(var k=0;k<LAMP_COLLIDERS.length;k++){
+    if(dist(x,y+14,LAMP_COLLIDERS[k].x,LAMP_COLLIDERS[k].y+8)<LAMP_COLLIDERS[k].r+12) return true;
   }
   return false;
 }
@@ -2063,22 +2534,46 @@ function loop(time){
       /* screen input -> world, so controls follow the orbited camera */
       var ca=Math.cos(camAzimuth), sa=Math.sin(camAzimuth);
       var vx=(sx*ca+sy*sa)/len, vy=(-sx*sa+sy*ca)/len;
+      playerHeading={x:vx,y:vy};
+      /* face the way we walk: side / back / front, diagonals included */
+      var pv=viewFromHeading(sx/len,sy/len,
+        playerSprite?playerSprite.userData.targetView:"front");
+      if(pv&&playerSprite)setCharView(playerSprite,pv.view,pv.flip);
+      /* axis-separated movement: slide along walls, never through them */
       var nx=state.player.x+vx*speed*dt;
       var ny=state.player.y+vy*speed*dt;
-      if(!collides(nx,state.player.y)) state.player.x=nx;
-      if(!collides(state.player.x,ny)) state.player.y=ny;
+      var stuck=collides(state.player.x,state.player.y); /* e.g. old save */
+      if(stuck||!collides(nx,state.player.y)) state.player.x=nx;
+      if(stuck||!collides(state.player.x,ny)) state.player.y=ny;
       if(zoneAt(state.player.x,state.player.y)) grassDistance += speed*dt;
       checkStakes(); checkEncounter();
     }
-    /* partner follows */
-    var rX=Math.cos(camAzimuth), rY=-Math.sin(camAzimuth);
-    var dX=Math.sin(camAzimuth), dY=Math.cos(camAzimuth);
-    var tx=state.player.x-state.facing*44*rX+16*dX;
-    var ty=state.player.y-state.facing*44*rY+16*dY;
+    /* partner trails behind the player's heading, sliding around walls */
+    var tx=state.player.x-playerHeading.x*46-playerHeading.y*14;
+    var ty=state.player.y-playerHeading.y*46+playerHeading.x*14;
     var pd=dist(partner.x,partner.y,tx,ty);
+    if(pd>300){ partner.x=tx; partner.y=ty; pd=0; }
     if(pd>8){
-      var ps=Math.min(pd,230*dt);
-      partner.x+=(tx-partner.x)/pd*ps; partner.y+=(ty-partner.y)/pd*ps;
+      var ps=Math.min(pd,235*dt);
+      var mvx=(tx-partner.x)/pd, mvy=(ty-partner.y)/pd;
+      var pnx=partner.x+mvx*ps, pny=partner.y+mvy*ps;
+      if(collides(partner.x,partner.y)){ partner.x=pnx; partner.y=pny; }
+      else{
+        if(!collides(pnx,partner.y))partner.x=pnx;
+        if(!collides(partner.x,pny))partner.y=pny;
+      }
+      partnerHeading={x:mvx,y:mvy};
+      var sh=screenHeading(mvx,mvy);
+      var cv=viewFromHeading(sh.x,sh.y,
+        partnerSprite?partnerSprite.userData.targetView:"front");
+      if(cv&&partnerSprite)setCharView(partnerSprite,cv.view,cv.flip);
+    }
+    /* grandpa turns to face the player (back view from behind the fence) */
+    if(grandpaSprite){
+      var gh=screenHeading(state.player.x-364,state.player.y-500);
+      var gv=viewFromHeading(gh.x,gh.y,grandpaSprite.userData.targetView);
+      if(gv)setCharView(grandpaSprite,gv.view==="side"?"front":gv.view,
+                        gv.view==="side"?gv.flip:false);
     }
     updateNearHint();
   }
@@ -2121,6 +2616,9 @@ function stepMove(dir){
   var sx=dir==="left"?-1:dir==="right"?1:0, sy=dir==="up"?-1:dir==="down"?1:0;
   if(sx)state.facing=sx>0?1:-1;
   var ca=Math.cos(camAzimuth), sa=Math.sin(camAzimuth);
+  playerHeading={x:sx*ca+sy*sa,y:-sx*sa+sy*ca};
+  var pv=viewFromHeading(sx,sy,playerSprite?playerSprite.userData.targetView:"front");
+  if(pv&&playerSprite)setCharView(playerSprite,pv.view,pv.flip);
   var dx=(sx*ca+sy*sa)*step, dy=(-sx*sa+sy*ca)*step;
   if(dx&&!collides(state.player.x+dx,state.player.y))state.player.x+=dx;
   if(dy&&!collides(state.player.x,state.player.y+dy))state.player.y+=dy;
@@ -2486,6 +2984,14 @@ document.addEventListener("keydown",function(e){
     if(!e.repeat)stepMove(KEYMAP[e.code]);
   } else if((e.code==="KeyE"||e.code==="Space") && currentView==="game" && !anyModalOpen()){
     e.preventDefault(); investigate();
+  } else if(currentView==="game" && !anyModalOpen() &&
+            (e.code==="Equal"||e.code==="NumpadAdd")){
+    e.preventDefault(); setCamZoom(camZoomTarget*1.25);
+  } else if(currentView==="game" && !anyModalOpen() &&
+            (e.code==="Minus"||e.code==="NumpadSubtract")){
+    e.preventDefault(); setCamZoom(camZoomTarget/1.25);
+  } else if(currentView==="game" && !anyModalOpen() && e.code==="Digit0"){
+    e.preventDefault(); camAzimuth=0; camHeightMul=1; setCamZoom(1);
   } else if(e.code==="Enter" && !$("dialogueOverlay").hidden){
     e.preventDefault(); $("dialogueNext").click();
   } else if(e.code==="Escape"){
@@ -2546,7 +3052,10 @@ $("saveCopy").addEventListener("click",function(){
 $("saveLoad").addEventListener("click",function(){
   try{
     state=decodeSave($("saveCode").value);
-    partner={x:state.player.x-44,y:state.player.y+16};
+    partner={x:state.player.x-50,y:state.player.y-2};
+    playerHeading={x:1,y:0};
+    if(playerSprite)setCharView(playerSprite,"front",false);
+    if(partnerSprite)setCharView(partnerSprite,"front",false);
     if(camFocus)camFocus.set(W2X(state.player.x),0,W2Z(state.player.y));
     $("saveOverlay").hidden=true;
     updateHUD(); switchView("game");
@@ -2559,8 +3068,11 @@ $("resetBtn").addEventListener("click",function(){ $("resetOverlay").hidden=fals
 $("resetCancel").addEventListener("click",function(){ $("resetOverlay").hidden=true; });
 $("resetConfirm").addEventListener("click",function(){
   $("resetOverlay").hidden=true;
-  state=freshState(); partner={x:436,y:486}; encounterCooldownUntil=0; lastTileKey=""; grassDistance=0; firstBattleDone=false;
-  camAzimuth=0; camHeightMul=1;
+  state=freshState(); partner={x:430,y:468}; encounterCooldownUntil=0; lastTileKey=""; grassDistance=0; firstBattleDone=false;
+  camAzimuth=0; camHeightMul=1; camZoom=1; setCamZoom(1);
+  playerHeading={x:1,y:0}; partnerHeading={x:1,y:0};
+  if(playerSprite)setCharView(playerSprite,"front",false);
+  if(partnerSprite)setCharView(partnerSprite,"front",false);
   if(camFocus)camFocus.set(W2X(state.player.x),0,W2Z(state.player.y));
   updateHUD(); switchView("game");
   openDialogue(OPENING,"開場",function(){ state.seenOpening=true; });
