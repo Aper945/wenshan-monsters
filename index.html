@@ -4602,7 +4602,16 @@ function charTexture(id,view,flip){
    updateOccluders). The plane is re-aimed at the camera azimuth and
    stretched by 1/cos(elevation) each frame in updateCharTurn, so on
    screen it keeps exactly the size and upright look the sprite had,
-   with the same smooth illustration texture. */
+   with the same smooth illustration texture. A world-vertical plane
+   alone still leans on screen in 全景: the camera pitches down
+   steeply, so the head is much closer to it than the feet and any
+   character away from screen centre projects diagonally, top pushed
+   outward. updateCharTurn therefore shears the plane sideways by
+   just enough that the head projects straight above the feet (the
+   shoulder line stays horizontal), and caps the elevation stretch
+   so the head is not magnified out of proportion zoomed out. The
+   plane stays vertical in depth, so the occlusion behaviour above
+   is unchanged. */
 function makeCharSprite(id,height){
   if(!charPlaneGeo){
     charPlaneGeo = new THREE.PlaneGeometry(1,1);
@@ -4613,9 +4622,10 @@ function makeCharSprite(id,height){
     alphaTest:0.01,side:THREE.DoubleSide,toneMapped:false}));
   sp.scale.set(height,height,1);
   sp.renderOrder = 5;
-  sp.rotation.order = "YXZ";
+  /* updateCharTurn composes the matrix by hand (yaw + upright shear) */
+  sp.matrixAutoUpdate = false;
   sp.userData = {id:id,height:height,view:"front",flip:false,
-                 targetView:"front",targetFlip:false,turn:1,zoomScale:1};
+                 targetView:"front",targetFlip:false,turn:1,zoomScale:1,yaw:0};
   scene3d.add(sp);
   charBillboards.push(sp);
   return sp;
@@ -4649,23 +4659,49 @@ function updateCharTurn(sp,dt){
   }
   var squash=u.turn<1?Math.max(0.14,Math.abs(Math.cos(Math.PI*u.turn))):1;
   var stretch=u.turn<1?1+0.07*Math.sin(Math.PI*u.turn):1;
-  /* aim the plane at the camera (yaw only, staying vertical) and
-     stretch it against the camera elevation so its on-screen height
-     matches the old sprite in 俯視 / 平視 / 全景 alike */
-  var elevStretch=1;
+  /* Aim the plane at the camera azimuth and stretch it against the
+     camera elevation so its on-screen height matches the old sprite
+     in 俯視 / 平視 / 全景 alike. Two corrections keep it upright and
+     in proportion zoomed out, where the steep 全景 pitch otherwise
+     leans every off-centre character diagonally and magnifies the
+     head: the stretch is capped (width shrinks with it, so the
+     proportions stay true and the character is simply a little
+     smaller in 全景), and the plane is sheared sideways by
+     -(screen offset / depth) * sin(pitch), exactly cancelling the
+     perspective lean so the head projects straight above the feet.
+     The plane's depth stays that of a vertical standee, so standing
+     in front of a stall still renders in front of it and standing
+     behind one still fades it (updateOccluders). Character parents
+     are identity groups, so sp.position is the world position. */
+  var elevStretch=1, widthFit=1, shear=0, yaw=u.yaw||0;
   if(camera3d){
-    var wp=new THREE.Vector3();
-    sp.getWorldPosition(wp);
-    var dx=camera3d.position.x-wp.x, dz=camera3d.position.z-wp.z;
-    var dy=camera3d.position.y-wp.y;
-    var horiz=Math.sqrt(dx*dx+dz*dz);
-    if(horiz>0.001)sp.rotation.y=Math.atan2(dx,dz);
-    var cosEl=horiz/Math.max(0.001,Math.sqrt(horiz*horiz+dy*dy));
-    elevStretch=clamp(1/Math.max(0.45,cosEl),0.95,1.95);
+    /* face the camera's view azimuth (not the direction to the camera
+       from this character), so the plane's width axis is exactly
+       screen-horizontal wherever the character stands */
+    var e=camera3d.matrixWorld.elements;
+    yaw=Math.atan2(e[8],e[10]);
+    var cosPitch=Math.sqrt(e[8]*e[8]+e[10]*e[10]);
+    elevStretch=clamp(1/Math.max(0.45,cosPitch),0.95,1.5);
+    widthFit=Math.min(1,elevStretch*cosPitch);
+    var wp=sp.position;
+    var relx=wp.x-camera3d.position.x, rely=wp.y-camera3d.position.y,
+        relz=wp.z-camera3d.position.z;
+    var xCam=relx*e[0]+rely*e[1]+relz*e[2];
+    var depth=-(relx*e[8]+rely*e[9]+relz*e[10]);
+    var sinPitch=e[9]; /* camera basis z points backward, up when pitched down */
+    if(depth>0.5)shear=clamp(-(xCam/depth)*sinPitch,-0.55,0.55);
   }
-  sp.scale.set(u.height*u.zoomScale*squash,
-               u.height*u.zoomScale*stretch*elevStretch,1);
-  sp.rotation.z=u.turn<1?Math.sin(Math.PI*u.turn)*0.07*(u.targetFlip?-1:1):0;
+  u.yaw=yaw;
+  if(u.turn<1)shear-=Math.tan(Math.sin(Math.PI*u.turn)*0.07*(u.targetFlip?-1:1));
+  var sx=u.height*u.zoomScale*squash*widthFit;
+  var sy=u.height*u.zoomScale*stretch*elevStretch;
+  var cy=Math.cos(yaw), syaw=Math.sin(yaw);
+  var te=sp.matrix.elements;
+  te[0]=cy*sx;            te[1]=0;  te[2]=-syaw*sx;          te[3]=0;
+  te[4]=shear*cy*sy;      te[5]=sy; te[6]=-shear*syaw*sy;   te[7]=0;
+  te[8]=syaw;             te[9]=0;  te[10]=cy;               te[11]=0;
+  te[12]=sp.position.x;   te[13]=sp.position.y; te[14]=sp.position.z; te[15]=1;
+  sp.matrixWorldNeedsUpdate=true;
 }
 /* Pick front/back/side from a camera-relative heading (sx right, sy down),
    with hysteresis so diagonals do not flicker between views. */
@@ -4861,8 +4897,8 @@ function updateOccluders(dt){
     ghost.visible=ghost.material.opacity>0.02;
     if(ghost.visible){
       ghost.position.copy(main.position);
-      ghost.scale.copy(main.scale);
-      ghost.rotation.copy(main.rotation);
+      ghost.matrix.copy(main.matrix);
+      ghost.matrixWorldNeedsUpdate=true;
       if(ghost.material.map!==main.material.map){
         ghost.material.map=main.material.map;
         ghost.material.needsUpdate=true;
@@ -6731,7 +6767,7 @@ function buildScene3D(){
       side:THREE.DoubleSide,toneMapped:false}));
     sp.scale.set(height,height,1);
     sp.renderOrder=8;
-    sp.rotation.order="YXZ";
+    sp.matrixAutoUpdate=false; /* matrix copied from the character */
     sp.visible=false;
     scene3d.add(sp);
     return sp;
@@ -7077,6 +7113,7 @@ function render3D(time){
   }
   /* aim every character plane at this frame's camera (player, partner,
      NPCs and quest friends alike) before occlusion is judged */
+  camera3d.updateMatrixWorld();
   charBillboards.forEach(function(sp){ updateCharTurn(sp,dt); });
   updateOccluders(dt);
   renderer3d.render(scene3d,camera3d);
