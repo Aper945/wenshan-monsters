@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="文山怪獸大冒險：木柵老街區、貓空茶山、動物園・指南山、景美溪畔與萬芳・仙跡岩 3D 冒險。修復木柵欄、找回製茶步驟、找回走失的小貓熊、守護景美溪，最後登上仙跡岩尋找仙人的足跡，答題或戰鬥收服原創怪獸。">
+<meta name="description" content="文山怪獸大冒險：木柵老街區、貓空茶山、動物園・指南山、景美溪畔與仙跡岩 3D 冒險。修復木柵欄、找回製茶步驟、找回走失的小貓熊、守護景美溪，最後登上仙跡岩尋找仙人的足跡，答題或戰鬥收服原創怪獸。">
 <link rel="icon" href="data:,">
-<title>文山怪獸大冒險-木柵老街區、貓空茶山、動物園指南山、景美溪畔與萬芳仙跡岩</title>
+<title>文山怪獸大冒險-木柵老街區、貓空茶山、動物園指南山、景美溪畔與仙跡岩</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -369,7 +369,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
     <section id="view-game" aria-labelledby="tab-game">
       <div class="game-grid">
         <div class="map-card">
-          <div id="map3d" role="img" aria-label="文山怪獸大冒險 3D 地圖：木柵老街區、貓空茶山、動物園指南山、景美溪畔與萬芳仙跡岩">
+          <div id="map3d" role="img" aria-label="文山怪獸大冒險 3D 地圖：木柵老街區、貓空茶山、動物園指南山、景美溪畔與仙跡岩">
             <span class="map3d-chip" id="mapChip">3D 老街區・拖曳轉視角・V 切換</span>
             <span class="zoom-chip" id="zoomChip">俯視・跟隨主角</span>
             <div class="zoom-controls" aria-label="視角與縮放控制">
@@ -425,7 +425,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
               <li>保育任務：找保育員姐姐接「找回走失的小貓熊」，依序找線索、請穿山甲獸幫忙、爬千階步道、在指南宮山門找到小貓熊，獲得保育徽章！</li>
               <li>景美溪畔：找回小貓熊後開放！到老街區景美溪畔的「景美溪畔方向」告示牌，或動物園區東邊的沿河步道告示牌按「調查」，就能前往第四區；也能沿河步道回老街區和動物園區。</li>
               <li>守護任務：找生態志工姐姐接「守護景美溪」，依序調查溪水、清理河岸、夜市減塑、道南橋宣誓，獲得溪畔守護徽章！</li>
-              <li>萬芳與仙跡岩：完成「守護景美溪」後開放！到景美溪畔西邊的「萬芳與仙跡岩方向」告示牌按「調查」，沿登山步道前往第五區；也能沿步道回景美溪畔，再回前四區。</li>
+              <li>仙跡岩：完成「守護景美溪」後開放！到景美溪畔西邊的「仙跡岩方向」告示牌按「調查」，沿登山步道前往第五區；也能沿步道回景美溪畔，再回前四區。</li>
               <li>登山任務：找登山志工爺爺接「尋找仙人的足跡」，依序調查仙跡巖、請腳印小精靈帶路、登上仙跡岩、在一等衛星控制點遠眺臺北盆地，獲得仙跡岩徽章！</li>
             </ul>
           </div>
@@ -461,7 +461,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
     </section>
   </main>
 
-  <footer id="gameFooter">木柵老街區・貓空茶山・動物園與指南山・景美溪畔・萬芳與仙跡岩・地點與歷史小知識請配合實地走讀一起認識家鄉</footer>
+  <footer id="gameFooter">木柵老街區・貓空茶山・動物園與指南山・景美溪畔・仙跡岩・地點與歷史小知識請配合實地走讀一起認識家鄉</footer>
 </div>
 
 <!-- Dialogue -->
@@ -715,12 +715,12 @@ var MONSTERS = [
   {id:"barbet", area:"wanfang", name:"五色鳥", title:"仙跡岩彩羽歌者", habitat:"仙跡岩樹林與公園大樹上", hp:90, move:"五色歌聲",
    desc:"綠綠的身體、藍藍的頭，喉嚨有紅色和黃色的羽毛，叫聲像敲木魚一樣「咕咕咕」。牠是山林裡最愛唱歌的小鳥。",
    knowledge:"五色鳥是臺灣特有種鳥類，身上有綠、藍、紅、黃、黑五種顏色。仙跡岩的樹林裡常聽見牠的叫聲，是森林健康的好消息。"},
-  {id:"coalspirit", area:"wanfang", name:"煤礦小精靈", title:"萬芳煤礦記憶守護者", habitat:"萬芳煤礦記憶角附近的草叢", hp:95, move:"礦燈亮亮",
-   desc:"黑亮亮的煤塊身體，戴著礦工帽，頭燈一閃一閃，手裡拿著小十字鎬。牠守護著萬芳以前挖煤礦的故事，不讓大家忘記。",
-   knowledge:"「萬芳」地名來自當地的萬隆煤礦和芳川煤礦，各取一個字。以前這一帶有人挖煤，現在變成住宅社區，煤礦小精靈就是這段記憶的守護者。"},
-  {id:"mrtwanfang", area:"wanfang", name:"捷運文湖號", title:"萬芳社區站小列車", habitat:"捷運萬芳社區站與萬芳社區街道旁", hp:110, move:"文湖疾風",
-   desc:"白白的車身配上棕色條紋，車頭燈像大眼睛，跑起來又快又穩。牠每天載著萬芳的居民上下學、去登山，是社區的好朋友。",
-   knowledge:"捷運文湖線在萬芳有萬芳社區站和萬芳醫院站兩站。搭捷運到萬芳社區站，走一小段路就能到仙跡岩登山步道入口。"}
+  {id:"squirrel", area:"wanfang", name:"松鼠獸", title:"仙跡岩赤腹松鼠", habitat:"仙跡岩樹林與步道旁大樹", hp:95, move:"松果跳跳",
+   desc:"紅褐色的身體、奶油色的肚子，還有一條蓬蓬的大尾巴。牠抱著松果在樹枝間跳來跳去，尾巴像降落傘一樣幫牠保持平衡。",
+   knowledge:"赤腹松鼠是仙跡岩步道常見的動物，喜歡在樹林裡找果實和種子吃。看見牠只觀察、不餵食，牠才不會失去自己找食物的本領。"},
+  {id:"bamboospirit", area:"wanfang", name:"竹林小精靈", title:"仙跡岩竹林守護者", habitat:"仙跡岩竹林步道旁", hp:100, move:"竹葉沙沙",
+   desc:"翠綠的竹節身體，頭頂冒出嫩嫩的竹葉，風一吹就沙沙作響。牠守護著步道旁的竹林，提醒登山的人走步道、不折竹枝。",
+   knowledge:"竹子其實是草本植物，生長速度很快。竹林能遮陰、抓住山坡的土壤，也是小動物躲藏休息的好地方。"}
 ];
 var MONSTER_BY_ID = {};
 MONSTERS.forEach(function(m){ MONSTER_BY_ID[m.id]=m; });
@@ -901,9 +901,9 @@ var RS_LANDMARKS = [
    ]}
 ];
 
-/* 萬芳與仙跡岩地標（第五區） */
+/* 仙跡岩地標（第五區） */
 var WF_LANDMARKS = [
-  {id:"wf-rock", name:"仙跡岩巨石", x:470, y:162,
+  {id:"wf-rock", name:"仙跡岩傳說", x:470, y:162,
    lines:[
      {who:"guide", name:"登山志工爺爺", text:"這裡就是仙跡岩的山頂！我們站在景美山上，標高 142 公尺。這塊大巨石，就是仙跡岩名字的由來。"},
      {who:"investigator", name:"文山小小調查員", text:"巨石上面真的有一個像腳印的凹陷，大約 15 公分深，腳趾的形狀都看得出來！"},
@@ -913,37 +913,37 @@ var WF_LANDMARKS = [
   {id:"wf-temple", name:"仙跡巖", x:170, y:238,
    lines:[
      {who:"guide", name:"登山志工爺爺", text:"這座廟叫做仙跡巖，主祀呂洞賓，也就是大家尊稱的孚佑帝君。"},
-     {who:"investigator", name:"文山小小調查員", text:"仙跡巖的正殿在 1952 年初建完成，已經陪伴萬芳和景美的居民七十多年了。"},
+     {who:"investigator", name:"文山小小調查員", text:"仙跡巖的正殿在 1952 年初建完成，已經陪伴附近居民七十多年了。"},
      {who:"picktea", name:"採茶獸", text:"指南宮也主祀呂洞賓！傳說他從蟾蜍山飛往指南宮，途中在仙跡岩留下腳印，故事把三個地方連在一起了。"},
      {who:"guide", name:"登山志工爺爺", text:"參觀廟宇放輕腳步、保持安靜。爬山前來這裡打個招呼，是許多登山客的習慣喔。"}
    ]},
-  {id:"wf-name", name:"萬芳地名・煤礦記憶", x:152, y:424,
+  {id:"wf-root", name:"根抱石", x:248, y:344,
    lines:[
-     {who:"coalspirit", name:"煤礦小精靈", text:"你知道「萬芳」這個地名怎麼來的嗎？以前這一帶有兩座煤礦：萬隆煤礦和芳川煤礦。"},
-     {who:"investigator", name:"文山小小調查員", text:"萬隆的「萬」加上芳川的「芳」，各取一個字，就變成「萬芳」了！"},
-     {who:"guide", name:"登山志工爺爺", text:"以前礦工在山裡挖煤，運下山去賣。現在煤礦停了，但地名把這段歷史留了下來。"},
-     {who:"coalspirit", name:"煤礦小精靈", text:"記住地名的由來，就不會忘記以前在這裡努力生活的人。這就是我守護的故事！"}
+     {who:"guide", name:"登山志工爺爺", text:"看這棵大樹，樹根緊緊抱住大石頭，這叫做「根抱石」，是仙跡岩步道旁有名的自然景觀。"},
+     {who:"investigator", name:"文山小小調查員", text:"樹根一邊抓住石頭、一邊抓住土壤，下雨的時候，山坡的土就不容易被沖走！"},
+     {who:"squirrel", name:"松鼠獸", text:"這棵大樹是我的家！我在樹枝間跳來跳去找松果，你們在步道上就能看見我，不用爬上來喔。"},
+     {who:"picktea", name:"採茶獸", text:"不攀爬大樹和岩石，只用眼睛觀察，根抱石就能一直陪著登山的人。"}
    ]},
-  {id:"wf-community", name:"萬芳社區", x:776, y:222,
+  {id:"wf-zhenhou", name:"圳後山", x:776, y:222,
    lines:[
-     {who:"guide", name:"登山志工爺爺", text:"這一整片山坡上的國宅，就是萬芳社區。以前這裡叫做枹子坑，也有人叫它 140 高地。"},
-     {who:"investigator", name:"文山小小調查員", text:"1972 年市政府把這裡規劃成山坡地示範社區，1978 年起徵收土地、興建國宅，慢慢變成現在的樣子。"},
-     {who:"mrtwanfang", name:"捷運文湖號", text:"萬芳社區的道路全部用「萬」字開頭喔：萬美街、萬安街、萬和街……找路的時候看到「萬」就知道到萬芳了！"},
-     {who:"guide", name:"登山志工爺爺", text:"山坡社區有公園、有學校、有捷運站。住在山邊，又能很快進城，是萬芳居民的生活智慧。"}
+     {who:"guide", name:"登山志工爺爺", text:"仙跡岩這一帶的丘陵裡有兩座小山：標高 142 公尺的景美山，和我們現在站的圳後山，標高 77 公尺。"},
+     {who:"investigator", name:"文山小小調查員", text:"步道旁這根石柱是「圖根點」，是日治時期土地調查局設置的測量點，已經有一百多年歷史了！"},
+     {who:"muntjac", name:"山羌獸", text:"圳後山的樹林很安靜，是我休息和吃嫩葉的地方。清晨來爬山，運氣好就能遠遠看見我。"},
+     {who:"guide", name:"登山志工爺爺", text:"測量點是重要的歷史證據，看見它不要移動、不要刻字，讓它繼續站在稜線上守護這座山。"}
    ]},
-  {id:"wf-mrt", name:"捷運萬芳社區站", x:480, y:462,
+  {id:"wf-triangulation", name:"景美山三角點", x:592, y:196,
    lines:[
-     {who:"mrtwanfang", name:"捷運文湖號", text:"這裡是捷運文湖線的萬芳社區站！文湖線在萬芳還有一個萬芳醫院站，兩個站都在附近。"},
-     {who:"investigator", name:"文山小小調查員", text:"搭捷運到萬芳社區站，走一小段路就能到仙跡岩登山步道入口，爬山好方便！"},
-     {who:"guide", name:"登山志工爺爺", text:"文湖線的列車在高架上跑，坐在車裡可以看見文山的山景和景美溪，風景很漂亮。"},
-     {who:"picktea", name:"採茶獸", text:"從老街、茶山、動物園到萬芳，文山的每個角落都連在一起了！"}
+     {who:"guide", name:"登山志工爺爺", text:"山頂這根石柱是景美山的二等三角點，編號 1043，同時也是一等衛星控制點，等級和臺北第一高峰七星山一樣！"},
+     {who:"investigator", name:"文山小小調查員", text:"三角點是測量地圖用的重要標記。仙跡岩雖然不高，視野卻很開闊，所以被選作測量的好地點。"},
+     {who:"footprint", name:"腳印小精靈", text:"站在這裡可以遠眺整個臺北盆地，天氣好的時候，還能看見遠遠的觀音山和大屯山喔！"},
+     {who:"guide", name:"登山志工爺爺", text:"欣賞風景的時候不要攀爬三角點石柱，站在步道和觀景台上看，就安全又清楚。"}
    ]},
-  {id:"wf-ecology", name:"根抱石與仙跡岩生態", x:248, y:344,
+  {id:"wf-ecology", name:"步道生態", x:152, y:424,
    lines:[
-     {who:"barbet", name:"五色鳥", text:"咕咕咕！我是五色鳥，住在仙跡岩的樹林裡。山羌、藍鵲和我，都是這座山的居民。"},
-     {who:"guide", name:"登山志工爺爺", text:"看這棵大樹，樹根緊緊抱住大石頭，這叫做「根抱石」，是步道旁有名的自然景觀。"},
-     {who:"investigator", name:"文山小小調查員", text:"山頂還有一等衛星控制點，是測量用的重要標記，站在那裡可以遠眺整個臺北盆地！"},
-     {who:"picktea", name:"採茶獸", text:"走步道不摘花、不抓動物，垃圾帶下山。山林乾淨，鳥兒和山羌才會一直住在這裡。"}
+     {who:"barbet", name:"五色鳥", text:"咕咕咕！我是五色鳥，住在仙跡岩的樹林裡。山羌、松鼠和我，都是這座山的居民。"},
+     {who:"guide", name:"登山志工爺爺", text:"仙跡岩步道有 78 階的長壽梯和 100 階的登仙坡，沿途還有生態解說牌，邊爬邊認識山林。"},
+     {who:"squirrel", name:"松鼠獸", text:"春天有山櫻花，五月油桐花像雪一樣飄下來，步道旁還能聽見五色鳥唱歌，四季都有不同的驚喜！"},
+     {who:"picktea", name:"採茶獸", text:"走步道不摘花、不抓動物，垃圾帶下山。山林乾淨，鳥兒和松鼠才會一直住在這裡。"}
    ]}
 ];
 
@@ -1060,7 +1060,7 @@ var RS_QUESTIONS = [
    why:"垃圾會污染溪水，溪哥魚、白鷺鷥和夜鷺就失去乾淨的家。把垃圾帶走，是守護景美溪最簡單的方法。"}
 ];
 
-/* 萬芳與仙跡岩知識題（收服第五區怪獸時使用） */
+/* 仙跡岩知識題（收服第五區怪獸時使用） */
 var WF_QUESTIONS = [
   {q:"仙跡岩在哪一座山上，標高多少公尺？", options:["景美山，標高 142 公尺","指南山，標高 285 公尺","貓空山，標高 300 公尺","蟾蜍山，標高 50 公尺"], a:0,
    why:"仙跡岩在景美山上，標高 142 公尺，山頂有大巨石和一等衛星控制點。"},
@@ -1068,26 +1068,26 @@ var WF_QUESTIONS = [
    why:"巨石上的似腳印凹陷約 15 公分深，形狀像人的腳印，是仙跡岩名字的由來。"},
   {q:"傳說中，在仙跡岩留下腳印的是哪一位神仙？", options:["呂洞賓","媽祖","關公","土地公"], a:0,
    why:"傳說呂洞賓從蟾蜍山飛往指南宮途中失足，在巨石上留下腳印。記得這是傳說故事喔。"},
-  {q:"傳說呂洞賓是從哪裡飛往哪裡的途中，在仙跡岩留下腳印？", options:["從蟾蜍山飛往指南宮","從貓空飛往動物園","從景美飛往木柵市場","從萬芳飛往石碇"], a:0,
+  {q:"傳說呂洞賓是從哪裡飛往哪裡的途中，在仙跡岩留下腳印？", options:["從蟾蜍山飛往指南宮","從貓空飛往動物園","從景美飛往木柵市場","從景美山飛往石碇"], a:0,
    why:"傳說呂洞賓從蟾蜍山飛往指南宮，途中失足踩在景美山的巨石上，留下腳印。"},
   {q:"仙跡巖主要祭祀哪一位神明？", options:["呂洞賓（孚佑帝君）","保儀尊王","媽祖","文昌帝君"], a:0,
    why:"仙跡巖主祀呂洞賓孚佑帝君，和指南宮一樣，都是文山重要的信仰中心。"},
   {q:"仙跡巖的正殿是在哪一年初建完成的？", options:["1952 年","1890 年","1978 年","2007 年"], a:0,
    why:"仙跡巖正殿在 1952 年初建完成，已經陪伴居民七十多年。"},
-  {q:"「萬芳」地名是怎麼來的？", options:["萬隆煤礦和芳川煤礦各取一字","山上有一萬朵芳香的花","以前住著一位叫萬芳的人","河邊有萬間芳香的茶店"], a:0,
-   why:"當地曾有萬隆煤礦與芳川煤礦，各取一字，合起來就是「萬芳」。"},
-  {q:"萬芳社區以前叫做什麼？", options:["枹子坑，又稱 140 高地","景尾","木柵","貓空"], a:0,
-   why:"萬芳社區原名枹子坑，也被稱為 140 高地，後來才規劃成山坡地示範社區。"},
-  {q:"萬芳社區是怎麼發展起來的？", options:["1972 年市府規劃山坡地示範社區，1978 年起徵收興建國宅","清代墾民築木柵欄形成的聚落","日治時期蓋的校長宿舍","動物園搬來之後才出現的"], a:0,
-   why:"1972 年臺北市政府規劃萬芳為山坡地示範社區，1978 年起徵收土地興建國宅。"},
-  {q:"萬芳社區的道路有什麼特色？", options:["全部以「萬」字開頭，如萬美街、萬安街","全部用花的名字命名","全部用動物的名字命名","沒有路名，只有號碼"], a:0,
-   why:"萬芳的道路皆以「萬」字開頭，例如萬美街、萬安街，看到「萬」就知道在萬芳。"},
-  {q:"萬芳社區站和萬芳醫院站在捷運哪一條線？", options:["文湖線","淡水信義線","松山新店線","板南線"], a:0,
-   why:"萬芳社區站與萬芳醫院站都在捷運文湖線上，搭到萬芳社區站就能去爬仙跡岩。"},
-  {q:"仙跡岩山頂的一等衛星控制點，可以遠眺哪裡？", options:["臺北盆地","太平洋","貓空茶園的壺穴","動物園的貓熊館"], a:0,
-   why:"山頂有一等衛星控制點，天氣好時可以遠眺臺北盆地，風景非常開闊。"},
+  {q:"仙跡岩丘陵裡除了景美山，還有哪一座標高 77 公尺的小山？", options:["圳後山","指南山","貓空山","蟾蜍山"], a:0,
+   why:"仙跡岩一帶包含標高 142 公尺的景美山和標高 77 公尺的圳後山兩座小山。"},
+  {q:"圳後山稜線上的「圖根點」是什麼？", options:["土地調查局設置的測量點，有一百多年歷史","登山客休息的石椅","廟口的石獅子","以前的路燈"], a:0,
+   why:"圳後山的圖根點是日治時期土地調查局設置的測量點，已經有一百多年歷史，要好好保護。"},
+  {q:"景美山山頂的三角點是什麼等級，編號多少？", options:["二等三角點，編號 1043","一等三角點，編號 1","四等三角點，編號 77","沒有三角點"], a:0,
+   why:"景美山有二等三角點，編號 1043，同時也是一等衛星控制點。"},
+  {q:"景美山的一等衛星控制點，和臺北市哪一座高山同等級？", options:["七星山","指南山","貓空山","蟾蜍山"], a:0,
+   why:"景美山的一等衛星控制點和臺北第一高峰七星山同等級，代表這裡視野開闊、很適合觀測。"},
   {q:"仙跡岩步道旁的「根抱石」是什麼？", options:["大樹的樹根緊緊抱住岩石的自然景觀","石頭做的樹根雕刻","礦工留下的石頭工具","廟口的石獅子"], a:0,
-   why:"根抱石是樹根包覆岩石生長形成的景觀，是仙跡岩步道旁有名的自然地景。"}
+   why:"根抱石是樹根包覆岩石生長形成的景觀，樹根抓住土壤，也保護山坡。"},
+  {q:"仙跡岩步道一開始要爬的階梯，叫什麼名字？", options:["78 階長壽梯和 100 階登仙坡","千階步道","貓空階梯","溪畔步道"], a:0,
+   why:"從登山口拾級而上，先爬 78 階的長壽梯，再走 100 階的登仙坡，就進入濃蔭的綠色步道。"},
+  {q:"在仙跡岩步道遇見五色鳥和松鼠，應該怎麼做？", options:["只觀察、不餵食、不追趕，垃圾帶下山","餵牠們吃餅乾","抓回家養","大聲喊叫嚇牠們"], a:0,
+   why:"只觀察、不餵食、不追趕，垃圾帶下山，山林的動物才能安心住在這裡。"}
 ];
 
 var CHARACTERS = [
@@ -1179,7 +1179,7 @@ var CHARACTERS = [
    desc:"小自行車模樣的精靈怪獸，車籃裝著花，鈴鐺叮鈴叮鈴，沿著河濱自行車道提醒大家禮讓行人。",
    points:["兩個大輪子是招牌","車籃裡有小花","金色鈴鐺會叮鈴響"]},
   {id:"guide", name:"登山志工爺爺", role:"引導角色・仙跡岩登山志工", palette:["#e07f2e","#2e7d46","#8a5a33","#fbfff8"],
-   desc:"在仙跡岩步道當志工多年的爺爺，戴著遮陽帽、穿著志工背心、拄著登山杖。負責講仙跡岩的傳說與史實，也最懂萬芳的故事。",
+   desc:"在仙跡岩步道當志工多年的爺爺，戴著遮陽帽、穿著志工背心、拄著登山杖。負責講仙跡岩的傳說與史實，也最懂景美山和圳後山的故事。",
    points:["橘色志工背心和遮陽帽是招牌","白鬍子和圓眼鏡，笑起來很慈祥","登山杖和背包不離身"]},
   {id:"rockbeast", name:"仙跡岩獸", role:"怪獸・景美山巨石守護者", palette:["#8fa6b3","#68879c","#57a84f","#f2b33d"],
    desc:"山頂巨石化成的守護獸，頭頂有淺淺的腳印凹痕，身上長著青苔和小草，坐在山頂看臺北盆地。",
@@ -1193,12 +1193,12 @@ var CHARACTERS = [
   {id:"barbet", name:"五色鳥", role:"怪獸・仙跡岩彩羽歌者", palette:["#35a86b","#2477a8","#d9534f","#f2b33d"],
    desc:"綠身體、藍頭、紅黃喉嚨的五色鳥怪獸，叫聲像敲木魚，是山林裡最愛唱歌的小鳥。",
    points:["身上有五種顏色","粗粗的黑嘴巴","圓滾滾的身體"]},
-  {id:"coalspirit", name:"煤礦小精靈", role:"怪獸・萬芳煤礦記憶守護者", palette:["#263238","#f2b33d","#8a5a33","#57b8d6"],
-   desc:"黑亮煤塊身體的小精靈，戴著礦工帽、拿著十字鎬，守護萬隆煤礦和芳川煤礦的故事。",
-   points:["礦工帽上的頭燈會發光","手裡拿著小十字鎬","身體像閃亮的煤塊"]},
-  {id:"mrtwanfang", name:"捷運文湖號", role:"怪獸・萬芳社區站小列車", palette:["#fbfff8","#c48c31","#57b8d6","#263238"],
-   desc:"文湖線列車模樣的怪獸，白車身配棕色條紋，車頭燈像大眼睛，每天載萬芳居民上下學和登山。",
-   points:["棕色文湖線條紋是招牌","大大的車頭燈眼睛","車窗裡看得見乘客剪影"]}
+  {id:"squirrel", name:"松鼠獸", role:"怪獸・仙跡岩赤腹松鼠", palette:["#c97b4a","#8a5a33","#fff3cf","#ffb3ba"],
+   desc:"紅褐色身體、蓬蓬大尾巴的松鼠怪獸，抱著松果在樹枝間跳來跳去，是仙跡岩樹林的居民。",
+   points:["蓬蓬的大尾巴是招牌","懷裡抱著一顆松果","頭頂有一片小葉子"]},
+  {id:"bamboospirit", name:"竹林小精靈", role:"怪獸・仙跡岩竹林守護者", palette:["#35a86b","#8fce62","#fff3cf","#ffb3ba"],
+   desc:"翠綠竹節身體的小精靈，頭頂冒出竹葉，風一吹就沙沙作響，守護著步道旁的竹林。",
+   points:["竹節一節一節的身體","頭頂的竹葉頭髮","身邊有小竹筍朋友"]}
 ];
 
 var OPENING = [
@@ -1317,7 +1317,7 @@ var RS_STEPS = [
    done:"守護宣誓完成！"}
 ];
 
-/* 萬芳與仙跡岩主線：「尋找仙人的足跡」四個步驟 */
+/* 仙跡岩主線：「尋找仙人的足跡」四個步驟 */
 var WF_STEPS = [
   {id:"temple", name:"調查仙跡巖", place:"仙跡巖廟前", x:170, y:266,
    intro:[
@@ -1332,7 +1332,7 @@ var WF_STEPS = [
      {who:"footprint", name:"腳印小精靈", place:"登山任務第二步・小嚮導帶路", text:"跟我來！登山步道從這裡往上，經過根抱石和樹林，就能爬到仙跡岩山頂。記得走步道、不摘花喔。"},
      {who:"guide", name:"登山志工爺爺", place:"登山任務第二步・小嚮導帶路", text:"腳印小精靈最熟悉這條步道。爬山記得帶水、穿好走的鞋，累了就休息，安全第一。"}
    ],
-   question:{q:"傳說呂洞賓是從哪裡飛往哪裡，途中留下腳印？", options:["從蟾蜍山飛往指南宮","從貓空飛往動物園","從景美飛往木柵","從萬芳飛往石碇"], a:0,
+   question:{q:"傳說呂洞賓是從哪裡飛往哪裡，途中留下腳印？", options:["從蟾蜍山飛往指南宮","從貓空飛往動物園","從景美飛往木柵","從景美山飛往石碇"], a:0,
      why:"傳說呂洞賓從蟾蜍山飛往指南宮途中失足，在景美山巨石上留下腳印，所以叫做仙跡岩。"},
    done:"腳印小精靈帶路成功！下一步：沿著登山階梯爬上仙跡岩山頂，看巨石上的腳印凹陷。"},
   {id:"summit", name:"登上仙跡岩", place:"山頂巨石前", x:470, y:186,
@@ -1346,7 +1346,7 @@ var WF_STEPS = [
   {id:"viewpoint", name:"山頂遠眺", place:"一等衛星控制點", x:580, y:168,
    intro:[
      {who:"guide", name:"登山志工爺爺", place:"登山任務第四步・山頂遠眺", text:"這根石柱是一等衛星控制點，是測量用的重要標記。站在這裡，整個臺北盆地都在眼前。"},
-     {who:"investigator", name:"文山小小調查員", place:"登山任務第四步・山頂遠眺", text:"我看見景美溪、萬芳社區、指南山和貓空！從老街、茶山、動物園、景美溪畔到仙跡岩，文山的故事全部連起來了。"}
+     {who:"investigator", name:"文山小小調查員", place:"登山任務第四步・山頂遠眺", text:"我看見景美溪、圳後山、指南山和貓空！從老街、茶山、動物園、景美溪畔到仙跡岩，文山的故事全部連起來了。"}
    ],
    question:{q:"站在仙跡岩山頂的一等衛星控制點，可以遠眺哪裡？", options:["臺北盆地","太平洋","貓空壺穴","動物園貓熊館"], a:0,
      why:"仙跡岩山頂視野開闊，天氣好時可以遠眺整個臺北盆地。"},
@@ -1367,7 +1367,7 @@ function freshState(){
            /* 景美溪畔（第四區）：舊存檔沒有這些欄位時用預設值 */
            riverStarted:false, riverStep:0, riverDone:false,
            finale4Seen:false, finale4Date:null, riverArrived:false,
-           /* 萬芳與仙跡岩（第五區）：舊存檔沒有這些欄位時用預設值 */
+           /* 仙跡岩（第五區）：舊存檔沒有這些欄位時用預設值 */
            trailStarted:false, trailStep:0, trailDone:false,
            finale5Seen:false, finale5Date:null, wanfangArrived:false,
            player:{x:480,y:470}, facing:1 };
@@ -1417,7 +1417,7 @@ function areaLandmarks(){
       : (inZoo()? ZOO_LANDMARKS : (inMaokong()? MK_LANDMARKS : LANDMARKS)));
 }
 function areaDisplayName(){
-  return inWanfang()? "萬芳與仙跡岩"
+  return inWanfang()? "仙跡岩"
     : (inRiverside()? "景美溪畔"
       : (inZoo()? "動物園與指南山" : (inMaokong()? "貓空茶山" : "木柵老街區")));
 }
@@ -4057,121 +4057,120 @@ function drawCharacter(ctx, id, view){
     P.circ(166, 44, 6, "#57b8d6", 2.5);
     P.line(171, 44, 171, 24, "#2477a8", 4);
 
-  } else if (id === "coalspirit"){
-    /* coal chunks at the base */
+  } else if (id === "squirrel"){
+    /* big fluffy tail sweeping up behind the body */
     P.shape(function(c){
-      c.moveTo(30, 190); c.lineTo(44, 168); c.lineTo(62, 178); c.lineTo(58, 190);
-    }, "#3d4a54");
+      c.moveTo(128, 168);
+      c.bezierCurveTo(178, 160, 192, 104, 178, 58);
+      c.bezierCurveTo(168, 24, 132, 12, 118, 34);
+      c.bezierCurveTo(106, 54, 124, 78, 122, 106);
+      c.bezierCurveTo(120, 134, 112, 156, 128, 168);
+    }, P.grad(14, 170, "#e0a05e", "#a85f2e"));
     P.shape(function(c){
-      c.moveTo(138, 190); c.lineTo(152, 166); c.lineTo(172, 180); c.lineTo(168, 190);
-    }, "#263238");
-    P.circ(48, 176, 3.5, "#aee3ff", 0);
-    P.circ(156, 174, 3, "#aee3ff", 0);
-    /* stubby legs + boots */
-    P.rr(70, 156, 22, 24, 9, "#3d4a54");
-    P.rr(108, 156, 22, 24, 9, "#3d4a54");
-    P.ell(76, 186, 23, 10, "#5d3a1e");
-    P.ell(124, 186, 23, 10, "#5d3a1e");
-    /* arms, one holding a pickaxe */
-    P.qlimb(50, 112, 30, 130, 36, 150, 16, "#3d4a54");
-    P.circ(37, 154, 10, "#263238");
-    P.qlimb(150, 112, 172, 98, 168, 78, 16, "#3d4a54");
-    P.line(168, 82, 150, 40, OUTLINE, 11);
-    P.line(168, 82, 150, 40, "#a06a3a", 7);
-    P.qline(124, 30, 150, 22, 178, 34, "#8fa6b3", 9);
-    P.circ(167, 73, 10, "#263238");
-    /* faceted coal body */
+      c.moveTo(140, 148);
+      c.bezierCurveTo(168, 138, 176, 98, 164, 62);
+      c.bezierCurveTo(156, 40, 136, 34, 130, 48);
+      c.bezierCurveTo(124, 64, 138, 86, 136, 110);
+      c.bezierCurveTo(134, 128, 130, 140, 140, 148);
+    }, "rgba(255,243,207,.55)", 0);
+    /* feet */
+    P.ell(66, 184, 24, 11, "#8a4f24");
+    P.ell(118, 184, 24, 11, "#8a4f24");
+    /* round reddish body + cream belly */
+    P.ell(92, 136, 46, 50, P.grad(88, 186, "#d98d4e", "#b06a33"));
+    P.ell(92, 148, 28, 34, "#fff3cf", 3.5);
+    /* arms hugging an acorn */
+    P.qlimb(58, 122, 44, 142, 62, 154, 15, "#b06a33");
+    P.qlimb(126, 122, 140, 142, 122, 154, 15, "#b06a33");
     P.shape(function(c){
-      c.moveTo(100, 40);
-      c.lineTo(142, 62); c.lineTo(156, 112); c.lineTo(134, 158);
-      c.quadraticCurveTo(100, 172, 66, 158);
-      c.lineTo(44, 112); c.lineTo(58, 62);
-    }, P.grad(40, 172, "#4a5a66", "#1d262e"));
-    /* shiny facets */
+      c.moveTo(92, 128);
+      c.bezierCurveTo(112, 128, 118, 146, 108, 162);
+      c.bezierCurveTo(100, 174, 84, 174, 76, 162);
+      c.bezierCurveTo(66, 146, 72, 128, 92, 128);
+    }, P.grad(128, 174, "#e8b06a", "#c97b4a"));
     P.shape(function(c){
-      c.moveTo(70, 66); c.lineTo(96, 54); c.lineTo(92, 92); c.lineTo(64, 100);
-    }, "rgba(174,227,255,.35)", 0);
+      c.moveTo(70, 134);
+      c.quadraticCurveTo(92, 114, 114, 134);
+      c.quadraticCurveTo(92, 144, 70, 134);
+    }, "#7a4b28");
+    P.qline(92, 122, 96, 112, 104, 108, "#5d3a1e", 5);
+    P.circ(58, 156, 9, "#8a4f24");
+    P.circ(126, 156, 9, "#8a4f24");
+    /* ears with tufts */
     P.shape(function(c){
-      c.moveTo(116, 120); c.lineTo(140, 108); c.lineTo(130, 146); c.lineTo(108, 140);
-    }, "rgba(174,227,255,.28)", 0);
-    P.qline(58, 96, 84, 108, 78, 140, "rgba(10,16,20,.55)", 4);
-    P.qline(142, 96, 120, 106, 128, 138, "rgba(10,16,20,.55)", 4);
-    /* miner helmet with lamp */
+      c.moveTo(52, 52); c.lineTo(44, 16); c.lineTo(74, 34);
+      c.quadraticCurveTo(62, 48, 52, 52);
+    }, "#b06a33");
     P.shape(function(c){
-      c.moveTo(56, 58);
-      c.quadraticCurveTo(62, 22, 100, 22);
-      c.quadraticCurveTo(138, 22, 144, 58);
-      c.quadraticCurveTo(100, 46, 56, 58);
-    }, P.grad(20, 60, "#f6c453", "#e79a1e"));
-    P.ell(100, 58, 58, 11, "#d97a26");
-    P.circ(100, 40, 13, "#8a5a33", 3.5);
-    P.circ(100, 40, 8, "#fff3b0", 0);
-    P.circ(97, 37, 2.8, "#ffffff", 0);
-    /* glowing cute face */
-    P.eye(80, 96, 10, 14);
-    P.eye(120, 96, 10, 14);
-    P.cheek(62, 112);
-    P.cheek(138, 112);
-    P.openSmile(100, 112, 26, 12);
-    /* sparkle glints */
-    P.line(52, 140, 52, 152, "#aee3ff", 3);
-    P.line(46, 146, 58, 146, "#aee3ff", 3);
-    P.line(148, 138, 148, 148, "#aee3ff", 3);
-    P.line(143, 143, 153, 143, "#aee3ff", 3);
+      c.moveTo(132, 52); c.lineTo(140, 16); c.lineTo(110, 34);
+      c.quadraticCurveTo(122, 48, 132, 52);
+    }, "#b06a33");
+    P.shape(function(c){
+      c.moveTo(56, 44); c.lineTo(52, 26); c.lineTo(66, 36);
+    }, "#ffb3ba", 0);
+    P.shape(function(c){
+      c.moveTo(128, 44); c.lineTo(132, 26); c.lineTo(118, 36);
+    }, "#ffb3ba", 0);
+    /* head + cream muzzle */
+    P.ell(92, 72, 48, 44, P.grad(30, 116, "#e8a862", "#c97b4a"));
+    P.ell(92, 92, 26, 18, "#fff3cf", 3.5);
+    P.eye(72, 68, 9.5, 13);
+    P.eye(112, 68, 9.5, 13);
+    P.ell(92, 86, 7, 5.5, "#7a3a2a", 2.5);
+    P.openSmile(92, 94, 22, 9);
+    /* buck tooth */
+    P.rr(86, 102, 12, 11, 3, "#ffffff", 2.5);
+    P.line(92, 103, 92, 112, "rgba(23,59,42,.4)", 2.5);
+    P.cheek(52, 86);
+    P.cheek(132, 86);
+    /* leaf on the head */
+    P.leaf(104, 32, 34, 13, -0.7, "#57a84f");
 
-  } else if (id === "mrtwanfang"){
-    /* little wings */
-    P.shape(function(c){
-      c.moveTo(52, 84);
-      c.quadraticCurveTo(22, 62, 14, 78);
-      c.quadraticCurveTo(28, 100, 50, 102);
-    }, "rgba(174,227,255,.92)", 3.5);
-    P.shape(function(c){
-      c.moveTo(148, 84);
-      c.quadraticCurveTo(178, 62, 186, 78);
-      c.quadraticCurveTo(172, 100, 150, 102);
-    }, "rgba(174,227,255,.92)", 3.5);
-    /* track + sleepers */
-    P.line(24, 190, 176, 190, "#8a5a33", 7);
-    [44,74,104,134,162].forEach(function(tx){
-      P.line(tx, 182, tx, 196, "#a06a3a", 6);
+  } else if (id === "bamboospirit"){
+    /* little bamboo shoots at the base */
+    [[34, 118, 0.8], [162, 104, 0.95]].forEach(function(cfg){
+      var bx = cfg[0], top = 190 - cfg[1] * cfg[2];
+      P.rr(bx - 9, top, 18, 190 - top, 8, P.grad(top, 190, "#8fce62", "#4da33f"), 3.5);
+      P.line(bx - 9, top + 26, bx + 9, top + 26, "rgba(30,92,48,.55)", 4);
+      P.line(bx - 9, top + 52, bx + 9, top + 52, "rgba(30,92,48,.55)", 4);
+      P.leaf(bx, top + 4, 30, 11, -2.5, "#57a84f");
+      P.leaf(bx, top + 4, 30, 11, -0.65, "#6fbf4a");
     });
-    /* wheels */
-    P.circ(66, 172, 14, "#263238");
-    P.circ(134, 172, 14, "#263238");
-    P.circ(66, 172, 6, "#8fa6b3", 2.5);
-    P.circ(134, 172, 6, "#8fa6b3", 2.5);
-    /* arms */
-    P.qlimb(48, 118, 28, 134, 34, 152, 15, "#c48c31");
-    P.circ(35, 156, 10, "#fbfff8");
-    P.qlimb(152, 118, 172, 102, 166, 84, 15, "#c48c31");
-    P.circ(165, 79, 10, "#fbfff8");
-    /* rounded train front body */
-    P.rr(44, 34, 112, 140, 30, P.grad(34, 174, "#ffffff", "#dbe9f2"));
-    /* brown Wenhu-line stripe */
-    P.rr(44, 128, 112, 20, 8, "#c48c31", 3.5);
-    P.rr(44, 148, 112, 12, 6, "#8a5a33", 0);
-    /* destination sign */
-    P.rr(72, 44, 56, 18, 8, "#263238", 3);
-    P.circ(86, 53, 5, "#f2b33d", 0);
-    P.line(98, 53, 120, 53, "#7ed3f2", 5);
-    /* windshield with passenger silhouettes */
-    P.rr(58, 68, 84, 44, 16, P.grad(68, 112, "#aee3ff", "#57b8d6"), 4);
-    P.circ(82, 96, 10, "rgba(23,59,42,.55)", 0);
-    P.ell(82, 112, 13, 8, "rgba(23,59,42,.55)", 0);
-    P.circ(118, 96, 10, "rgba(23,59,42,.55)", 0);
-    P.ell(118, 112, 13, 8, "rgba(23,59,42,.55)", 0);
-    P.line(100, 70, 100, 110, "#2477a8", 4);
-    /* headlight eyes + smile */
-    P.circ(68, 138, 11, "#fff3b0", 3.5);
-    P.circ(132, 138, 11, "#fff3b0", 3.5);
-    P.eye(68, 138, 6, 8);
-    P.eye(132, 138, 6, 8);
-    P.cheek(56, 120);
-    P.cheek(144, 120);
-    P.openSmile(100, 118, 24, 10);
-    /* roof equipment */
-    P.rr(78, 24, 44, 14, 6, "#8fa6b3", 3);
+    /* feet */
+    P.ell(74, 186, 22, 10, "#2e7d46");
+    P.ell(126, 186, 22, 10, "#2e7d46");
+    /* leaf arms waving */
+    P.qlimb(64, 118, 40, 104, 34, 82, 14, "#4da33f");
+    P.leaf(34, 84, 36, 14, -2.2, "#57a84f");
+    P.qlimb(136, 118, 160, 104, 166, 82, 14, "#4da33f");
+    P.leaf(166, 84, 36, 14, -0.95, "#6fbf4a");
+    /* bamboo-stalk body with nodes */
+    P.rr(62, 44, 76, 140, 30, P.grad(44, 184, "#a8dd6e", "#4da33f"));
+    [86, 122, 156].forEach(function(ny){
+      P.qline(64, ny, 100, ny + 7, 136, ny, "rgba(30,92,48,.6)", 5);
+      P.qline(64, ny + 6, 100, ny + 12, 136, ny + 6, "rgba(255,255,255,.35)", 3.5);
+    });
+    /* soft highlight down the stalk */
+    ctx.save(); ctx.globalAlpha = 0.35;
+    P.ell(80, 108, 10, 52, "#ffffff", 0);
+    ctx.restore();
+    /* face on the top node */
+    P.eye(84, 68, 9, 12.5);
+    P.eye(116, 68, 9, 12.5);
+    P.openSmile(100, 82, 24, 10);
+    P.cheek(70, 82);
+    P.cheek(130, 82);
+    /* leaf hair sprouting from the top */
+    P.line(100, 46, 100, 28, "#2e7d46", 7);
+    P.leaf(100, 30, 46, 17, -2.62, "#57a84f");
+    P.leaf(100, 30, 46, 17, -0.52, "#6fbf4a");
+    P.leaf(100, 28, 27, 10, -Math.PI / 2, "#8fce62");
+    /* tiny ladybug friend on the stalk */
+    P.circ(124, 140, 9, "#d9534f", 2.5);
+    P.line(124, 132, 124, 148, OUTLINE, 2.5);
+    P.circ(120, 138, 2, "#263238", 0);
+    P.circ(128, 143, 2, "#263238", 0);
+    P.circ(124, 131, 4.5, "#263238", 2);
   }
 }
 
@@ -4274,7 +4273,7 @@ var ZOO_RIVER_SIGN = {x:820,y:478,name:"沿河步道去景美溪畔"};
 var VOLUNTEER_POINT = {x:470,y:430,name:"生態志工姐姐"};
 var RS_STREET_SIGN = {x:90,y:470,name:"沿河步道回木柵老街區"};
 var RS_ZOO_SIGN = {x:716,y:430,name:"沿河步道回動物園與指南山"};
-var RS_WF_SIGN = {x:240,y:466,name:"沿登山步道去萬芳與仙跡岩"};
+var RS_WF_SIGN = {x:240,y:466,name:"沿登山步道去仙跡岩"};
 var GUIDE_POINT = {x:520,y:420,name:"登山志工爺爺"};
 var WF_RS_SIGN = {x:90,y:470,name:"沿登山步道回景美溪畔"};
 /* ---- 貓空茶山 gameplay layout (same 960x640 plane, second area) ---- */
@@ -4364,37 +4363,44 @@ var RS_GRASS_ZONES = [
   {id:"rsbridge",x:884,y:300,w:64,h:120,pool:["bridgelion","heron","bridgelion"]}
 ];
 
-/* ---- 萬芳與仙跡岩 gameplay layout (same 960x640 plane, fifth area) ---- */
+/* ---- 仙跡岩 gameplay layout (same 960x640 plane, fifth area) ---- */
 var WF_COLLIDERS = [
   {x:52,y:64,w:236,h:150},   /* 仙跡巖 temple + roof eaves + steps + stone lions */
   {x:396,y:48,w:148,h:92},   /* 仙跡岩 summit boulder */
   {x:566,y:106,w:28,h:28},   /* 一等衛星控制點 pillar */
   {x:396,y:188,w:24,h:12},   /* summit mesa south wall (west of the stairs) */
   {x:520,y:188,w:100,h:12},  /* summit mesa south wall (east of the stairs) */
-  {x:640,y:64,w:116,h:130},  /* 萬芳社區國宅 west block */
-  {x:796,y:64,w:116,h:130},  /* 萬芳社區國宅 east block */
-  {x:64,y:320,w:176,h:76},   /* 煤礦記憶角 mine display */
+  {x:640,y:64,w:116,h:110},  /* 圳後山 west mound */
+  {x:796,y:64,w:116,h:110},  /* 圳後山 east mound */
+  {x:762,y:136,w:28,h:28},   /* 圳後山圖根點 stone pillar */
+  {x:64,y:320,w:176,h:76},   /* 步道生態觀察站 deck + sign boards */
   {x:216,y:262,w:64,h:56},   /* 根抱石 root-wrapped boulder */
-  {x:356,y:316,w:110,h:60},  /* 公園涼亭 pavilion */
-  {x:676,y:296,w:236,h:92},  /* 萬芳社區商店街 */
+  {x:356,y:316,w:110,h:60},  /* 步道涼亭 pavilion */
+  {x:676,y:296,w:76,h:92},   /* 竹林 west grove */
+  {x:800,y:296,w:112,h:92},  /* 竹林 east grove */
   {x:494,y:400,w:52,h:40},   /* 登山志工爺爺 */
-  {x:330,y:486,w:300,h:54}   /* 捷運萬芳社區站 station */
+  {x:424,y:496,w:28,h:34},   /* 仙跡岩登山口牌樓 west pillar */
+  {x:508,y:496,w:28,h:34},   /* 仙跡岩登山口牌樓 east pillar */
+  {x:330,y:548,w:300,h:20}   /* 登山口花籬 hedge */
 ];
 var WF_TREES = [
   {x:322,y:170,r:26},{x:636,y:150,r:24},{x:110,y:268,r:26},
-  {x:268,y:486,r:24},{x:652,y:452,r:24}
+  {x:268,y:486,r:24},{x:652,y:452,r:24},{x:700,y:112,r:24},
+  {x:856,y:112,r:24},{x:880,y:452,r:24}
 ];
 var WF_LAMP_COLLIDERS = [
   {x:300,y:440,r:13},{x:660,y:440,r:13},{x:386,y:262,r:13},{x:590,y:392,r:13}
 ];
 var WF_GRASS_ZONES = [
   {id:"wftrail",x:292,y:216,w:84,h:190,pool:["footprint","muntjac","footprint"]},
-  {id:"wfforest",x:560,y:216,w:100,h:150,pool:["muntjac","barbet","rockbeast"]},
+  {id:"wfforest",x:560,y:216,w:100,h:150,pool:["muntjac","barbet","squirrel"]},
   {id:"wfsummit",x:552,y:140,w:66,h:48,pool:["rockbeast","barbet","rockbeast"]},
-  {id:"wfpark",x:320,y:396,w:160,h:52,pool:["barbet","footprint","barbet"]},
-  {id:"wfcoal",x:56,y:404,w:200,h:40,pool:["coalspirit","footprint","coalspirit"]},
-  {id:"wfcommunity",x:648,y:204,w:264,h:36,pool:["mrtwanfang","barbet","mrtwanfang"]},
-  {id:"wfstation",x:640,y:420,w:272,h:44,pool:["mrtwanfang","barbet","mrtwanfang"]}
+  {id:"wfpark",x:320,y:396,w:160,h:52,pool:["barbet","footprint","squirrel"]},
+  {id:"wfeco",x:56,y:404,w:200,h:40,pool:["squirrel","barbet","bamboospirit"]},
+  {id:"wfhill",x:648,y:204,w:264,h:36,pool:["squirrel","muntjac","barbet"]},
+  {id:"wfbamboo",x:736,y:296,w:64,h:92,pool:["bamboospirit","squirrel","bamboospirit"]},
+  {id:"wfsouth",x:640,y:420,w:272,h:44,pool:["bamboospirit","barbet","squirrel"]},
+  {id:"wftrailhead",x:120,y:500,w:180,h:36,pool:["footprint","squirrel","barbet"]}
 ];
 
 function seeded(n){ var x = Math.sin(n*127.1)*43758.5453; return x - Math.floor(x); }
@@ -4415,7 +4421,7 @@ var streetGroup = null, maokongGroup = null, zooGroup = null, riversideGroup = n
 var auntieSprite = null, keeperSprite = null, volunteerSprite = null, guideSprite = null;
 var zooClueGroup = null, zooFoundGroup = null;
 var rsLitterGroup = null, rsCleanGroup = null;
-var wfDoneGroup = null, wfTrains = [];
+var wfDoneGroup = null;
 var gondolaCabins = [], kilnSmoke = [];
 var camFocus = null;
 var playerSprite = null, partnerSprite = null, grandpaSprite = null;
@@ -4662,7 +4668,7 @@ function updateCamUI(){
   var chip=$("zoomChip"); if(!chip)return;
   var atPano=camZoomTarget<=camZoomMin()*1.04;
   var areaName=areaDisplayName();
-  if(camMode==="eye")chip.textContent="平視・站在主角背後看"+(inWanfang()?"萬芳與仙跡岩":(inRiverside()?"景美溪畔":(inZoo()?"動物園與指南山":(inMaokong()?"茶山":"街景"))));
+  if(camMode==="eye")chip.textContent="平視・站在主角背後看"+(inWanfang()?"仙跡岩":(inRiverside()?"景美溪畔":(inZoo()?"動物園與指南山":(inMaokong()?"茶山":"街景"))));
   else if(atPano)chip.textContent="全景圖・整個"+areaName;
   else chip.textContent="俯視・縮放 "+Math.round(camZoomTarget*100)+"%・跟隨主角";
   var active=camMode==="eye"? "eye" : (atPano? "pano" : (camZoomTarget<0.8? "pano":"top"));
@@ -4676,7 +4682,7 @@ function updateCamUI(){
   if(hint)hint.textContent=camMode==="eye"
     ? "平視・拖曳轉方向・V 切換"
     : (atPano? "全景圖・V 切換視角"
-             : (inWanfang()? "3D 萬芳與仙跡岩・拖曳轉視角・V 切換"
+             : (inWanfang()? "3D 仙跡岩・拖曳轉視角・V 切換"
                : (inRiverside()? "3D 景美溪畔・拖曳轉視角・V 切換"
                : (inZoo()? "3D 動物園與指南山・拖曳轉視角・V 切換"
                  : (inMaokong()? "3D 貓空茶山・拖曳轉視角・V 切換"
@@ -5806,7 +5812,7 @@ function buildRiversideScene(){
     cg.position.set(-30+cl*12+seeded(cl*7+2)*5,15+seeded(cl*11+2)*3.5,-28-seeded(cl*13+2)*10);
     G.add(cg); clouds3d.push(cg);
   }
-  /* travel sign toward 萬芳與仙跡岩 (fifth area) */
+  /* travel sign toward 仙跡岩 (fifth area) */
   cyl3(G,0.09,0.11,2.3,0x7a4b28,W2X(RS_WF_SIGN.x),1.15,W2Z(RS_WF_SIGN.y),{seg:8});
   box3(G,2.6,0.62,0.12,0xe07f2e,W2X(RS_WF_SIGN.x),2.1,W2Z(RS_WF_SIGN.y),{ry:-0.25});
   ball3(G,0.24,0xf2b33d,W2X(RS_WF_SIGN.x),2.1,W2Z(RS_WF_SIGN.y)+0.12,{cast:false,sz:0.4});
@@ -5820,7 +5826,7 @@ function buildRiversideScene(){
   makeLabel("volunteer","生態志工姐姐",470,398,4.3,5.2,G);
   makeLabel("rs-street-sign","回木柵老街區",90,436,3.6,5.2,G);
   makeLabel("rs-zoo-sign","回動物園與指南山",716,396,3.6,6.2,G);
-  makeLabel("rs-wf-sign","萬芳與仙跡岩方向",240,430,3.6,6.2,G);
+  makeLabel("rs-wf-sign","仙跡岩方向",240,430,3.6,5.2,G);
   /* NPC sprite */
   volunteerSprite=makeCharSprite("volunteer",2.6);
   volunteerSprite.position.set(W2X(VOLUNTEER_POINT.x),0,W2Z(VOLUNTEER_POINT.y));
@@ -5829,11 +5835,11 @@ function buildRiversideScene(){
   volunteerShadow.position.set(W2X(VOLUNTEER_POINT.x),0.04,W2Z(VOLUNTEER_POINT.y));
   G.add(volunteerShadow);
 }
-/* ================= 萬芳與仙跡岩 3D scene (fifth area) =================
+/* ================= 仙跡岩 3D scene (fifth area) =================
    仙跡巖 temple, 仙跡岩 summit boulder with footprint hollow and a
-   climbable stair trail, 萬芳 hillside housing blocks, coal-mine memory
-   corner, root-wrapped boulder, park, community shops and the elevated
-   文湖線 萬芳社區站 with a moving train. Gameplay on the 960x640 plane. */
+   climbable stair trail, 圳後山 hill with its 圖根點 pillar, bamboo
+   grove, root-wrapped boulder, trail ecology deck, pavilion and the
+   仙跡岩登山口 arch with the 長壽梯 steps. Gameplay on the 960x640 plane. */
 function buildWanfangScene(){
   var G=wanfangGroup;
   var dummy=new THREE.Object3D(), colTmp=new THREE.Color();
@@ -5850,12 +5856,12 @@ function buildWanfangScene(){
     new THREE.MeshStandardMaterial({map:checkerTex,roughness:1,metalness:0}));
   ground.rotation.x=-Math.PI/2; ground.receiveShadow=true;
   G.add(ground);
-  /* paths: south promenade, centre axis, west trail, community streets */
+  /* paths: south promenade, centre axis, west trail, ridge + bamboo trails */
   patch3(G,0,444,W,42,0xe8d9ae,0.02);
   patch3(G,448,300,44,186,0xe8d9ae,0.021);
   patch3(G,120,214,44,256,0xdfcfa2,0.021);
-  patch3(G,640,196,272,36,0xd9d2c2,0.022);
-  patch3(G,756,196,40,248,0xd9d2c2,0.021);
+  patch3(G,640,196,272,36,0xdfcfa2,0.022);
+  patch3(G,756,150,40,346,0xdfcfa2,0.021);
   patch3(G,300,388,612,32,0xe8d9ae,0.022);
   patch3(G,292,214,84,192,0xdfcfa2,0.02);
   for(var px=14;px<W;px+=52){
@@ -5973,97 +5979,90 @@ function buildWanfangScene(){
   [528,556,584,612].forEach(function(rx){
     cyl3(G,0.055,0.065,1.1,0x7a4b28,W2X(rx),2.5,W2Z(194),{seg:8});
   });
-  /* ---- 萬芳社區 hillside housing blocks ---- */
-  [[698,0xe8dcc2,0x2477a8],[854,0xf2e2c4,0xd9534f]].forEach(function(cfg){
-    var block=new THREE.Group();
-    block.position.set(W2X(cfg[0]),0,W2Z(129)); G.add(block);
-    box3(block,5.8,6.4,6.0,cfg[1],0,3.2,0);
-    box3(block,6.2,0.4,6.4,0x8a7a5f,0,6.6,0);
-    /* water tanks + roof boxes */
-    cyl3(block,0.55,0.55,0.9,0x57b8d6,-1.7,7.25,-1.2,{seg:12});
-    cyl3(block,0.45,0.45,0.75,0xd9d2c2,0.2,7.18,-1.4,{seg:12});
-    box3(block,1.5,0.8,1.2,0xc9bda3,1.8,7.2,0.6);
-    /* window grid + balconies */
-    for(var fl=0;fl<4;fl++){
-      windows3(block,0,1.7+fl*1.35,3.02,3,1.75,1.05,0.95,cfg[2],0xbfeaff);
-      box3(block,5.9,0.14,0.55,0xbfae8f,0,1.12+fl*1.35,3.15,{cast:false});
-    }
-    /* ground-floor arcade + entrance */
-    box3(block,1.5,2.0,0.16,0x5d3a1e,0,1.0,3.04);
-    box3(block,6.0,0.3,1.0,cfg[2],0,2.35,3.3);
-    ball3(block,0.5,0x57a84f,-2.9,0.45,3.3);
-    ball3(block,0.45,0x35a86b,2.9,0.4,3.3);
-    registerOccluder(block,{x:cfg[0]-58,y:64,w:116,h:130},0.3,6.8,"wanfang");
+  /* ---- 圳後山 hill (標高 77 公尺) with 圖根點 pillar on the ridge ---- */
+  var hill=new THREE.Group(); G.add(hill);
+  [[698,0x3f8a52],[854,0x357a47]].forEach(function(cfg){
+    ball3(hill,3.4,cfg[1],W2X(cfg[0]),-1.15,W2Z(118),{seg:20,sy:0.72,sz:0.92});
+    ball3(hill,2.3,0x4d9a5f,W2X(cfg[0])-1.6,-0.55,W2Z(150),{seg:16,sy:0.66,sz:0.85});
+    ball3(hill,1.9,0x57a84f,W2X(cfg[0])+1.8,-0.7,W2Z(96),{seg:16,sy:0.62,sz:0.85});
+    ball3(hill,0.8,0x8fa6b3,W2X(cfg[0])-2.2,0.35,W2Z(168),{seg:12,sy:0.7});
+    ball3(hill,0.6,0x7d94a6,W2X(cfg[0])+2.4,0.28,W2Z(160),{seg:12,sy:0.7});
   });
-  /* street-name posts 萬美街 / 萬安街 */
+  /* ridge path stones up between the mounds */
+  for(var rs2=0;rs2<5;rs2++)
+    box3(hill,1.7,0.16,0.8,rs2%2?0xd9c9a3:0xcbb98f,W2X(776),0.1,W2Z(196-rs2*13),{cast:false});
+  /* 圖根點: weathered stone survey pillar with a cross mark */
+  var tugen=new THREE.Group();
+  tugen.position.set(W2X(776),0,W2Z(150)); hill.add(tugen);
+  box3(tugen,1.15,0.32,1.15,0x9db2bf,0,0.16,0);
+  box3(tugen,0.72,1.5,0.72,0xd9d2c2,0,1.05,0);
+  box3(tugen,0.9,0.2,0.9,0x8fa6b3,0,1.9,0);
+  box3(tugen,0.5,0.1,0.06,0x46617a,0,1.32,0.38,{cast:false});
+  box3(tugen,0.1,0.5,0.06,0x46617a,0,1.32,0.38,{cast:false});
+  cyl3(hill,0.07,0.09,1.9,0x7a4b28,W2X(806),0.95,W2Z(178),{seg:8});
+  box3(hill,2.0,0.85,0.1,0x173b2a,W2X(806),1.95,W2Z(178),{ry:-0.3});
+  ball3(hill,0.24,0xf2b33d,W2X(806),1.95,W2Z(178)+0.12,{cast:false,sz:0.4});
+  registerOccluder(hill,{x:640,y:64,w:272,h:110},0.35,4.6,"wanfang");
+  /* trail direction posts */
   [[776,244,0x2477a8],[736,404,0x1d7a4f],[896,404,0x2477a8]].forEach(function(pp){
     cyl3(G,0.07,0.09,2.2,0x3d5566,W2X(pp[0]),1.1,W2Z(pp[1]),{seg:8});
     box3(G,2.2,0.55,0.1,pp[2],W2X(pp[0]),2.05,W2Z(pp[1]),{ry:0.2});
     ball3(G,0.2,0xfbfff8,W2X(pp[0]),2.05,W2Z(pp[1])+0.1,{cast:false,sz:0.4});
   });
-  /* ---- 萬芳社區商店街 ---- */
-  var shops=new THREE.Group();
-  shops.position.set(W2X(794),0,W2Z(342)); G.add(shops);
-  var shopCols=[0x35a86b,0xf2994a,0x2477a8];
-  for(var ms=0;ms<3;ms++){
-    var sx2=-3.9+ms*3.9;
-    box3(shops,3.6,3.0,4.2,0xfff3cf,sx2,1.5,-0.3);
-    box3(shops,3.8,0.35,4.5,0x8a7a5f,sx2,3.15,-0.3);
-    windows3(shops,sx2,2.35,1.82,2,1.5,1.0,0.85,shopCols[ms],0xbfeaff);
-    var stripeC=document.createElement("canvas"); stripeC.width=stripeC.height=64;
-    var sctx=stripeC.getContext("2d");
-    sctx.fillStyle="#fbfff8"; sctx.fillRect(0,0,64,64);
-    sctx.fillStyle="#"+shopCols[ms].toString(16).padStart(6,"0");
-    sctx.fillRect(0,0,32,64);
-    var stripeTex=new THREE.CanvasTexture(stripeC);
-    stripeTex.wrapS=stripeTex.wrapT=THREE.RepeatWrapping; stripeTex.repeat.set(3,1);
-    if(THREE.SRGBColorSpace)stripeTex.colorSpace=THREE.SRGBColorSpace;
-    box3(shops,3.7,0.13,1.7,0xffffff,sx2,1.72,2.2,{rx:0.4,
-      material:new THREE.MeshStandardMaterial({map:stripeTex,roughness:0.8,metalness:0})});
-    box3(shops,1.6,1.45,0.14,0x3d2612,sx2-0.7,0.73,1.84);
-    box3(shops,1.1,1.1,0.14,0xfff3b0,sx2+0.95,0.85,1.84,{cast:false,rough:0.3});
-    var sl=ball3(shops,0.3,0xd9534f,sx2+1.6,2.15,2.3,{cast:false,sy:1.1,
-      material:new THREE.MeshBasicMaterial({color:0xe85a54})});
-    lanterns3d.push(sl);
+  /* ---- 竹林步道: bamboo groves flanking the trail ---- */
+  var bamboo=new THREE.Group(); G.add(bamboo);
+  function bambooStalk(bx,by,hgt,lean,seed){
+    var x=W2X(bx), z=W2Z(by);
+    var stalk=cyl3(bamboo,0.09,0.13,hgt,seed%3?0x57a84f:0x6fbf4a,x,hgt/2,z,{seg:8});
+    stalk.rotation.z=lean;
+    for(var nd=1;nd<4;nd++)
+      cyl3(bamboo,0.115,0.115,0.09,0x2e7d46,x-lean*hgt*nd/4,hgt*nd/4,z,{seg:8,cast:false});
+    ball3(bamboo,0.85,0x35a86b,x-lean*hgt,hgt+0.25,z,{seg:12,sy:0.55,sx:1.5,sz:0.8});
+    ball3(bamboo,0.6,0x8fce62,x-lean*hgt+0.7,hgt-0.35,z+0.25,{seg:12,sy:0.5,sx:1.4,sz:0.75});
+    ball3(bamboo,0.55,0x57a84f,x-lean*hgt-0.7,hgt-0.55,z-0.2,{seg:12,sy:0.5,sx:1.35,sz:0.75});
   }
-  registerOccluder(shops,{x:676,y:296,w:236,h:92},0.3,3.6,"wanfang");
-  /* ---- 煤礦記憶角: timber frame, mine cart, coal piles ---- */
-  var mine=new THREE.Group();
-  mine.position.set(W2X(152),0,W2Z(358)); G.add(mine);
-  box3(mine,8.8,0.35,3.8,0xcbb98f,0,0.18,0);
-  /* rails */
-  box3(mine,7.6,0.09,0.14,0x5d6b4f,0,0.42,0.55,{cast:false});
-  box3(mine,7.6,0.09,0.14,0x5d6b4f,0,0.42,-0.55,{cast:false});
-  for(var sl2=0;sl2<8;sl2++)
-    box3(mine,0.3,0.08,1.5,0x8a5a33,-3.3+sl2*0.95,0.38,0,{cast:false});
-  /* timber pit frame */
-  [[-3.4,-1.2],[3.4,-1.2],[-3.4,1.2],[3.4,1.2]].forEach(function(pp){
-    cyl3(mine,0.14,0.17,3.4,0x7a4b28,pp[0],1.7,pp[1],{seg:8});
+  for(var bs=0;bs<26;bs++){
+    var west=bs<12;
+    var bx2=west? 686+seeded(bs*3+1)*58 : 808+seeded(bs*3+2)*94;
+    var by2=306+seeded(bs*5+3)*72;
+    bambooStalk(bx2,by2,3.4+seeded(bs*7)*1.7,(seeded(bs*11)-0.5)*0.14,bs);
+  }
+  /* bamboo shoots + stepping stones along the trail */
+  [[742,318],[812,356],[744,372]].forEach(function(pp){
+    var shoot=new THREE.Mesh(new THREE.ConeGeometry(0.3,0.95,10),mat3(0x8fce62,0.8));
+    shoot.position.set(W2X(pp[0]),0.48,W2Z(pp[1])); shoot.castShadow=true; bamboo.add(shoot);
+    cyl3(bamboo,0.2,0.24,0.16,0x6fbf4a,W2X(pp[0]),0.32,W2Z(pp[1]),{seg:10,cast:false});
   });
-  box3(mine,7.6,0.32,0.32,0x8a5a33,0,3.45,-1.2);
-  box3(mine,7.6,0.32,0.32,0x8a5a33,0,3.45,1.2);
-  box3(mine,0.32,0.32,2.9,0x8a5a33,-3.4,3.45,0);
-  box3(mine,0.32,0.32,2.9,0x8a5a33,3.4,3.45,0);
-  roof3(mine,3.6,8.2,0.9,0x5d3a1e,0,3.6,0,Math.PI/2);
-  /* mine cart full of coal */
-  var cart=new THREE.Group(); cart.position.set(-1.2,0.45,0); mine.add(cart);
-  box3(cart,2.2,1.0,1.5,0x6e4525,0,0.75,0);
-  box3(cart,2.35,0.18,1.65,0x8a5a33,0,1.3,0);
-  ball3(cart,0.55,0x263238,-0.5,1.45,0,{seg:10,sy:0.7});
-  ball3(cart,0.5,0x3d4a54,0.45,1.5,0.2,{seg:10,sy:0.7});
-  ball3(cart,0.4,0x1d262e,0.05,1.62,-0.3,{seg:10,sy:0.7});
-  [[-0.75,0.62],[0.75,0.62],[-0.75,-0.62],[0.75,-0.62]].forEach(function(pp){
-    var wheel=cyl3(cart,0.34,0.34,0.14,0x3d5566,pp[0],0.05,pp[1],{seg:14});
-    wheel.rotation.x=Math.PI/2;
+  for(var st2=0;st2<6;st2++)
+    ball3(bamboo,0.42,0xcbb98f,W2X(768+(st2%2)*16),0.1,W2Z(308+st2*14),{seg:10,sy:0.35,cast:false});
+  registerOccluder(bamboo,{x:676,y:296,w:236,h:92},0.35,4.4,"wanfang");
+  /* ---- 步道生態觀察站: wooden deck, ecology sign boards, flower beds ---- */
+  var eco=new THREE.Group();
+  eco.position.set(W2X(152),0,W2Z(358)); G.add(eco);
+  box3(eco,8.8,0.35,3.8,0xa06a3a,0,0.18,0);
+  for(var pk=0;pk<7;pk++)
+    box3(eco,0.14,0.06,3.7,0x8a5a33,-3.6+pk*1.2,0.38,0,{cast:false});
+  /* three ecology sign boards: bird, squirrel, flower panels */
+  [[-2.9,0x57b8d6],[0,0xf2b33d],[2.9,0x35a86b]].forEach(function(cfg,bi){
+    cyl3(eco,0.08,0.1,1.7,0x7a4b28,cfg[0]-0.7,0.85,0.9,{seg:8});
+    cyl3(eco,0.08,0.1,1.7,0x7a4b28,cfg[0]+0.7,0.85,0.9,{seg:8});
+    box3(eco,2.1,1.35,0.12,0x173b2a,cfg[0],1.85,0.9,{rx:-0.12});
+    box3(eco,1.85,1.1,0.14,cfg[1],cfg[0],1.85,0.92,{rx:-0.12,cast:false});
+    ball3(eco,0.34,0xfbfff8,cfg[0]-0.45,2.05,1.02,{cast:false,sz:0.35});
+    ball3(eco,0.24,0x173b2a,cfg[0]+0.42,1.72,1.02,{cast:false,sz:0.35});
+    box3(eco,1.3,0.14,0.06,0xfbfff8,cfg[0],1.48,1.02,{cast:false});
+    if(bi===1)ball3(eco,0.2,0xd9534f,cfg[0]+0.62,2.18,1.02,{cast:false,sz:0.35});
   });
-  /* coal piles + sign board */
-  ball3(mine,0.95,0x263238,2.6,0.55,0.7,{seg:12,sy:0.65});
-  ball3(mine,0.7,0x3d4a54,3.5,0.42,-0.5,{seg:12,sy:0.65});
-  ball3(mine,0.6,0x1d262e,-3.3,0.4,0.8,{seg:12,sy:0.65});
-  cyl3(mine,0.07,0.09,1.9,0x7a4b28,-3.9,0.95,1.9,{seg:8});
-  box3(mine,2.0,0.85,0.1,0x173b2a,-3.9,1.95,1.9,{ry:0.3});
-  ball3(mine,0.24,0xf2b33d,-3.9,1.95,2.02,{cast:false,sz:0.4});
-  registerOccluder(mine,{x:64,y:320,w:176,h:76},0.32,4.2,"wanfang");
+  /* flower beds + butterfly */
+  for(var fl3=0;fl3<10;fl3++){
+    var fx3=-3.9+fl3*0.87;
+    ball3(eco,0.2,[0xffb3ba,0xf2b33d,0xffffff,0xe85a54][fl3%4],fx3,0.55,1.75,{cast:false});
+    cyl3(eco,0.035,0.035,0.5,0x35a86b,fx3,0.28,1.75,{cast:false,seg:6});
+  }
+  ball3(eco,0.3,0xf2994a,-1.6,2.9,1.6,{cast:false,sy:0.35,sx:1.5,sz:0.8});
+  ball3(eco,0.3,0x57b8d6,-0.9,3.05,1.6,{cast:false,sy:0.35,sx:1.5,sz:0.8});
+  cyl3(eco,0.05,0.05,0.55,0x263238,-1.25,2.95,1.6,{seg:6,cast:false}).rotation.z=Math.PI/2;
+  registerOccluder(eco,{x:64,y:320,w:176,h:76},0.32,3.4,"wanfang");
   /* ---- 根抱石: boulder wrapped in tree roots ---- */
   var rootRock=new THREE.Group();
   rootRock.position.set(W2X(248),0,W2Z(290)); G.add(rootRock);
@@ -6102,47 +6101,39 @@ function buildWanfangScene(){
     ball3(G,0.2,[0xffb3ba,0xf2b33d,0xffffff][fl%3],W2X(fx2),0.3,W2Z(392),{cast:false});
     cyl3(G,0.035,0.035,0.45,0x35a86b,W2X(fx2),0.12,W2Z(392),{cast:false,seg:6});
   }
-  /* ---- 捷運文湖線 viaduct + 萬芳社區站 + moving train ---- */
-  var mrt=new THREE.Group(); G.add(mrt);
-  /* elevated deck across the south edge */
-  box3(mrt,48,0.5,1.7,0xb9c6cf,0,3.35,W2Z(520),{cast:false});
-  box3(mrt,48,0.35,0.18,0xc48c31,0,3.72,W2Z(520)-0.8,{cast:false});
-  for(var pi=0;pi<9;pi++){
-    var pxx=-22+pi*5.5;
-    cyl3(mrt,0.34,0.42,3.2,0x9db2bf,pxx,1.6,W2Z(520),{seg:10});
+  /* ---- 仙跡岩登山口牌樓 + 長壽梯 stone steps ---- */
+  var arch=new THREE.Group();
+  arch.position.set(W2X(480),0,W2Z(513)); G.add(arch);
+  [-2.1,2.1].forEach(function(px2){
+    box3(arch,1.15,0.5,1.5,0x9db2bf,px2,0.25,0);
+    cyl3(arch,0.42,0.5,3.6,0xa93226,px2,2.05,0,{seg:12});
+    ball3(arch,0.34,0xf2b33d,px2,4.05,0);
+  });
+  box3(arch,6.4,0.55,0.7,0x8a5a33,0,3.75,0);
+  roof3(arch,1.9,7.4,0.95,0x2e7d46,0,4.02,0,Math.PI/2);
+  box3(arch,3.4,0.95,0.16,0x173b2a,0,3.05,0.42,{cast:false});
+  ball3(arch,0.3,0xf2b33d,-1.25,3.05,0.55,{cast:false,sz:0.4});
+  ball3(arch,0.3,0x8fce62,1.25,3.05,0.55,{cast:false,sz:0.4});
+  box3(arch,1.5,0.18,0.08,0xfbfff8,0,3.05,0.52,{cast:false});
+  [-1.35,1.35].forEach(function(lx){
+    var lant2=ball3(arch,0.34,0xd9534f,lx,2.55,0.45,{cast:false,sy:1.1,
+      material:new THREE.MeshBasicMaterial({color:0xe85a54})});
+    lanterns3d.push(lant2);
+  });
+  registerOccluder(arch,{x:424,y:496,w:112,h:34},0.3,4.6,"wanfang");
+  /* 長壽梯: broad stone steps climbing north from the arch */
+  for(var ds2=0;ds2<5;ds2++){
+    box3(G,3.2,0.22+ds2*0.1,0.85,ds2%2?0xd9c9a3:0xcbb98f,
+      W2X(480),(0.22+ds2*0.1)/2,W2Z(528-ds2*11),{cast:false});
   }
-  /* station building in front of the deck */
-  var station=new THREE.Group();
-  station.position.set(W2X(480),0,W2Z(513)); mrt.add(station);
-  box3(station,15,2.9,2.7,0xf2ede0,0,1.45,0);
-  box3(station,15.6,0.45,3.3,0xc48c31,0,3.1,0);
-  roof3(station,3.9,16.2,0.95,0x8a5a33,0,3.32,0,Math.PI/2);
-  windows3(station,0,1.95,1.37,6,2.3,1.6,1.15,0xc48c31,0xbfeaff);
-  box3(station,2.2,2.1,0.16,0x5d3a1e,0,1.05,1.38);
-  box3(station,5.2,0.85,0.14,0x173b2a,0,2.62,1.42,{cast:false});
-  ball3(station,0.3,0xf2b33d,-2.1,2.62,1.52,{cast:false,sz:0.4});
-  ball3(station,0.3,0x57b8d6,2.1,2.62,1.52,{cast:false,sz:0.4});
-  registerOccluder(station,{x:330,y:486,w:300,h:54},0.3,4.0,"wanfang");
-  /* 文湖號 train riding the deck (east segment, animated in render3D) */
-  function makeTrain(x,z){
-    var tr=new THREE.Group(); tr.position.set(x,3.6,z); mrt.add(tr);
-    for(var car=0;car<2;car++){
-      var cx3=car*5.3-2.65;
-      box3(tr,5.0,1.7,1.45,0xfbfff8,cx3,0.95,0);
-      box3(tr,5.05,0.42,1.5,0xc48c31,cx3,0.42,0,{cast:false});
-      box3(tr,4.5,0.62,1.52,0x57b8d6,cx3,1.28,0,{cast:false,rough:0.25});
-      box3(tr,4.2,0.3,1.1,0x8fa6b3,cx3,1.95,0,{cast:false});
-    }
-    ball3(tr,0.22,0xfff3b0,5.25,0.75,0.42,{cast:false});
-    ball3(tr,0.22,0xfff3b0,5.25,0.75,-0.42,{cast:false});
-    return tr;
+  /* flower hedge closing the south edge */
+  for(var hg=0;hg<11;hg++){
+    ball3(G,0.85,hg%2?0x35a86b:0x2e7d46,W2X(348+hg*27),0.55,W2Z(556),{seg:12,sy:0.8});
+    if(hg%2===0)ball3(G,0.2,0xffb3ba,W2X(348+hg*27),1.15,W2Z(552),{cast:false});
   }
-  var trainEast=makeTrain(W2X(770),W2Z(520));
-  wfTrains.push({group:trainEast,min:W2X(680),max:W2X(880),offset:0});
-  makeTrain(W2X(150),W2Z(520));
-  /* 萬芳醫院站 direction sign */
+  /* 圳後山 direction sign */
   cyl3(G,0.09,0.11,2.3,0x7a4b28,W2X(850),1.15,W2Z(462),{seg:8});
-  box3(G,2.6,0.62,0.12,0x2477a8,W2X(850),2.1,W2Z(462),{ry:-0.25});
+  box3(G,2.6,0.62,0.12,0x1d7a4f,W2X(850),2.1,W2Z(462),{ry:-0.25});
   ball3(G,0.24,0xf2b33d,W2X(850),2.1,W2Z(462)+0.12,{cast:false,sz:0.4});
   /* after the quest: celebration flags + footprint fairy friend */
   wfDoneGroup=new THREE.Group(); G.add(wfDoneGroup);
@@ -6200,14 +6191,16 @@ function buildWanfangScene(){
   }
   /* labels */
   makeLabel("wf-temple","仙跡巖",170,64,9.0,4.0,G);
-  makeLabel("wf-rock","仙跡岩",470,40,8.6,4.0,G);
-  makeLabel("wf-community","萬芳社區",776,56,8.6,4.6,G);
-  makeLabel("wf-ecology","根抱石",248,250,6.0,3.8,G);
-  makeLabel("wf-name","萬芳地名・煤礦",152,308,5.6,5.6,G);
-  makeLabel("wf-mrt","捷運萬芳社區站",480,474,5.6,6.0,G);
+  makeLabel("wf-rock","仙跡岩傳說",470,40,8.6,4.6,G);
+  makeLabel("wf-zhenhou","圳後山",776,56,6.4,4.0,G);
+  makeLabel("wf-root","根抱石",248,250,6.0,3.8,G);
+  makeLabel("wf-ecology","步道生態",152,308,5.2,4.6,G);
+  makeLabel("wf-triangulation","景美山三角點",592,96,6.6,5.4,G);
+  makeLabel("wf-bamboo","竹林步道",794,282,4.8,4.6,G);
+  makeLabel("wf-trailhead","仙跡岩登山口",480,452,6.6,5.6,G);
   makeLabel("guide","登山志工爺爺",520,388,4.3,5.6,G);
   makeLabel("wf-rs-sign","回景美溪畔",90,436,3.6,5.2,G);
-  makeLabel("wf-hospital-sign","萬芳醫院站方向",850,428,3.6,6.2,G);
+  makeLabel("wf-zhenhou-sign","圳後山方向",850,428,3.6,5.6,G);
   /* NPC sprite */
   guideSprite=makeCharSprite("guide",2.6);
   guideSprite.position.set(W2X(GUIDE_POINT.x),0,W2Z(GUIDE_POINT.y));
@@ -6237,7 +6230,7 @@ function buildScene3D(){
   if(THREE.ACESFilmicToneMapping)renderer3d.toneMapping = THREE.ACESFilmicToneMapping;
   renderer3d.toneMappingExposure = 1.12;
   if(THREE.SRGBColorSpace)renderer3d.outputColorSpace = THREE.SRGBColorSpace;
-  renderer3d.domElement.setAttribute("aria-label","文山怪獸大冒險 3D 地圖：木柵老街區、貓空茶山、動物園指南山、景美溪畔與萬芳仙跡岩");
+  renderer3d.domElement.setAttribute("aria-label","文山怪獸大冒險 3D 地圖：木柵老街區、貓空茶山、動物園指南山、景美溪畔與仙跡岩");
   container.appendChild(renderer3d.domElement);
 
   var hemi = new THREE.HemisphereLight(0xeaf7ff,0x5d8a4f,0.95);
@@ -6590,7 +6583,7 @@ function buildScene3D(){
   buildZooScene();
   /* ---- 景美溪畔 (fourth area) ---- */
   buildRiversideScene();
-  /* ---- 萬芳與仙跡岩 (fifth area) ---- */
+  /* ---- 仙跡岩 (fifth area) ---- */
   buildWanfangScene();
 
   /* ---- characters: smooth illustration billboards ---- */
@@ -6746,7 +6739,7 @@ function refresh3D(){
   setLabel("volunteer","生態志工姐姐",!!state.riverDone);
   if(rsLitterGroup)rsLitterGroup.visible=!state.riverDone;
   if(rsCleanGroup)rsCleanGroup.visible=!!state.riverDone;
-  setLabel("rs-wf-sign",state.riverDone? "萬芳與仙跡岩方向":"萬芳與仙跡岩方向（未開放）",!!state.riverDone);
+  setLabel("rs-wf-sign",state.riverDone? "仙跡岩方向":"仙跡岩方向（未開放）",!!state.riverDone);
   WF_LANDMARKS.forEach(function(l){ setLabel(l.id,l.name,!!state.visited[l.id]); });
   setLabel("guide","登山志工爺爺",!!state.trailDone);
   if(wfDoneGroup)wfDoneGroup.visible=!!state.trailDone;
@@ -6886,13 +6879,6 @@ function render3D(time){
       var k=tt<1?tt:2-tt;
       cab.group.position.lerpVectors(cab.a,cab.b,k);
       cab.group.rotation.z=Math.sin(t/700+cab.offset*9)*0.045;
-    });
-    /* 文湖號 train rides the viaduct back and forth */
-    wfTrains.forEach(function(tr){
-      var tt=(t/14000+tr.offset)%2;
-      var k=tt<1?tt:2-tt;
-      tr.group.position.x=tr.min+(tr.max-tr.min)*k;
-      tr.group.rotation.y=tt<1?0:Math.PI;
     });
     /* kiln smoke rises and fades */
     kilnSmoke.forEach(function(puff){
@@ -7136,7 +7122,7 @@ function nearestInteractable(){
     }
     consider(dist(state.player.x,state.player.y,RS_WF_SIGN.x,RS_WF_SIGN.y),
       {type:"gondola",id:"rs-wf-sign",
-       name:state.riverDone? RS_WF_SIGN.name : "萬芳與仙跡岩方向（未開放）",
+       name:state.riverDone? RS_WF_SIGN.name : "仙跡岩方向（未開放）",
        x:RS_WF_SIGN.x,y:RS_WF_SIGN.y,markerH:3.6});
   } else if(inWanfang()){
     consider(dist(state.player.x,state.player.y,WF_RS_SIGN.x,WF_RS_SIGN.y),
@@ -7400,7 +7386,7 @@ function investigate(){
   if(anyModalOpen()||currentView!=="game") return;
   var near=nearestInteractable();
   if(!near){
-    toast(inWanfang()? "附近沒有可以調查的地點，走近仙跡巖、仙跡岩巨石、根抱石、萬芳社區、捷運站或登山志工爺爺試試。"
+    toast(inWanfang()? "附近沒有可以調查的地點，走近仙跡巖、仙跡岩巨石、根抱石、圳後山、竹林或登山志工爺爺試試。"
       : (inRiverside()? "附近沒有可以調查的地點，走近集應廟、景尾老街、夜市、道南橋、河濱公園或生態志工姐姐試試。"
       : (inZoo()? "附近沒有可以調查的地點，走近動物園大門、貓熊館、指南宮、千階步道或保育員姐姐試試。"
         : (inMaokong()? "附近沒有可以調查的地點，走近纜車站、茶園、炭窯、步道或茶農阿姨試試。"
@@ -7418,7 +7404,7 @@ function investigate(){
         toast("調查完成："+lm.name+"（"+done+" / "+total+"）");
         if(finalePending()) maybeStartFinale(1200);
         else if(done===total) setTimeout(function(){
-          toast(inWanfang()? "萬芳與仙跡岩六個地標全部調查完成，你是登山小專家！"
+          toast(inWanfang()? "仙跡岩六個地標全部調查完成，你是登山小專家！"
             : (inRiverside()? "景美溪畔六個地標全部調查完成，你是溪畔小專家！"
             : (inZoo()? "動物園與指南山六個地標全部調查完成，你是保育小專家！"
               : (inMaokong()? "貓空六個地標全部調查完成，你是茶山小專家！"
@@ -7514,16 +7500,16 @@ function investigateGondola(id){
   } else if(id==="rs-wf-sign"){
     if(!state.riverDone){
       openDialogue([
-        {who:"investigator",name:"文山小小調查員",place:"萬芳與仙跡岩方向",text:"告示牌寫著「萬芳與仙跡岩方向」，沿著登山步道可以走到仙跡巖、萬芳社區和仙跡岩山頂！可是步道還沒開放。"},
-        {who:"volunteer",name:"生態志工姐姐",place:"萬芳與仙跡岩方向",text:"先完成「守護景美溪」吧。河岸清理乾淨、宣誓完成後，登山步道就會開放，帶你去尋找仙人的足跡。"},
-        {who:"picktea",name:"採茶獸",place:"萬芳與仙跡岩方向",text:"調查溪水、清理河岸、夜市減塑、道南橋宣誓，完成之後我們再一起登上仙跡岩！"}
-      ],"萬芳與仙跡岩方向",null);
+        {who:"investigator",name:"文山小小調查員",place:"仙跡岩方向",text:"告示牌寫著「仙跡岩方向」，沿著登山步道可以走到仙跡巖、圳後山和仙跡岩山頂！可是步道還沒開放。"},
+        {who:"volunteer",name:"生態志工姐姐",place:"仙跡岩方向",text:"先完成「守護景美溪」吧。河岸清理乾淨、宣誓完成後，登山步道就會開放，帶你去尋找仙人的足跡。"},
+        {who:"picktea",name:"採茶獸",place:"仙跡岩方向",text:"調查溪水、清理河岸、夜市減塑、道南橋宣誓，完成之後我們再一起登上仙跡岩！"}
+      ],"仙跡岩方向",null);
       return;
     }
     openDialogue([
-      {who:"footprint",name:"腳印小精靈",place:"萬芳與仙跡岩方向",text:"景美溪守護完成了，登山步道開放了！跟我來，仙跡巖、萬芳社區和山頂的仙人腳印都在等你們。"},
-      {who:"picktea",name:"採茶獸",place:"萬芳與仙跡岩方向",text:"最後一區「萬芳與仙跡岩」出發！登山志工爺爺在公園旁等我們。"}
-    ],"萬芳與仙跡岩方向",function(){ travelTo("wanfang"); });
+      {who:"footprint",name:"腳印小精靈",place:"仙跡岩方向",text:"景美溪守護完成了，登山步道開放了！跟我來，仙跡巖、根抱石、圳後山和山頂的仙人腳印都在等你們。"},
+      {who:"picktea",name:"採茶獸",place:"仙跡岩方向",text:"最後一區「仙跡岩」出發！登山志工爺爺在涼亭旁等我們。"}
+    ],"仙跡岩方向",function(){ travelTo("wanfang"); });
   } else if(id==="wf-rs-sign"){
     openDialogue([
       {who:"footprint",name:"腳印小精靈",place:"回景美溪畔",text:"沿著登山步道往下走，就能回到景美溪畔。生態志工姐姐和白鷺鷥獸在河岸等我們喔。"}
@@ -7550,10 +7536,10 @@ function travelTo(area,spawn){
                sub:"跟著景美溪慢慢走，道南橋、夜市燈籠和集應廟越來越近了。",
                cabin:"河濱步道",
                x:150,y:470,toast:"到達景美溪畔！找生態志工姐姐接守護任務，或先調查地標。"},
-    wanfang:{text:"沿著登山步道前往萬芳與仙跡岩……",
-             sub:"步道慢慢往上，仙跡巖的屋簷、萬芳國宅和仙跡岩巨石越來越近了。",
+    wanfang:{text:"沿著登山步道前往仙跡岩……",
+             sub:"步道慢慢往上，仙跡巖的屋簷、竹林和仙跡岩巨石越來越近了。",
              cabin:"登山步道",
-             x:300,y:470,toast:"到達萬芳與仙跡岩！找登山志工爺爺接登山任務，或先調查地標。"}
+             x:300,y:470,toast:"到達仙跡岩！找登山志工爺爺接登山任務，或先調查地標。"}
   }[area];
   if(spawn){ dest.x=spawn.x; dest.y=spawn.y; }
   if(area==="street" && spawn){
@@ -7612,10 +7598,10 @@ function travelTo(area,spawn){
     } else if(area==="wanfang" && !state.wanfangArrived){
       state.wanfangArrived=true;
       openDialogue([
-        {who:"guide",name:"登山志工爺爺",place:"萬芳與仙跡岩",text:"歡迎來到萬芳與仙跡岩！我是登山志工爺爺。這裡有仙跡巖、萬芳社區、捷運站，還有山頂巨石上的仙人腳印。"},
-        {who:"picktea",name:"採茶獸",place:"萬芳與仙跡岩",text:"傳說呂洞賓在這裡留下腳印！爺爺，我們想登上仙跡岩，親眼看看那個腳印。"},
-        {who:"guide",name:"登山志工爺爺",place:"萬芳與仙跡岩",text:"沒問題。先在社區和公園逛逛、調查地標，再來找我接「尋找仙人的足跡」任務。步道旁和山坡草叢裡也有新怪獸喔！"}
-      ],"萬芳與仙跡岩",null);
+        {who:"guide",name:"登山志工爺爺",place:"仙跡岩",text:"歡迎來到仙跡岩！我是登山志工爺爺。這裡有仙跡巖、根抱石、圳後山、竹林，還有山頂巨石上的仙人腳印。"},
+        {who:"picktea",name:"採茶獸",place:"仙跡岩",text:"傳說呂洞賓在這裡留下腳印！爺爺，我們想登上仙跡岩，親眼看看那個腳印。"},
+        {who:"guide",name:"登山志工爺爺",place:"仙跡岩",text:"沒問題。先沿著步道逛逛、調查地標，再來找我接「尋找仙人的足跡」任務。步道旁和山坡草叢裡也有新怪獸喔！"}
+      ],"仙跡岩",null);
     } else if(area==="zoo" && !state.zooArrived){
       state.zooArrived=true;
       openDialogue([
@@ -7808,9 +7794,9 @@ function investigateVolunteer(){
     if(rsVisited()<RS_LANDMARKS.length)rest.push("還有 "+(RS_LANDMARKS.length-rsVisited())+" 個景美溪畔地標沒調查");
     if(rsCaught()<areaMonsters("riverside").length)rest.push("還有 "+(areaMonsters("riverside").length-rsCaught())+" 隻怪獸沒收服");
     openDialogue([
-      {who:"volunteer",name:"生態志工姐姐",place:"景美溪畔",text:"河岸清理乾淨了，白鷺鷥又回到蘆葦邊找魚。謝謝你，溪畔守護徽章是你的了！對了，西邊的登山步道開放了，可以前往第五區「萬芳與仙跡岩」喔！"},
+      {who:"volunteer",name:"生態志工姐姐",place:"景美溪畔",text:"河岸清理乾淨了，白鷺鷥又回到蘆葦邊找魚。謝謝你，溪畔守護徽章是你的了！對了，西邊的登山步道開放了，可以前往第五區「仙跡岩」喔！"},
       {who:"egret",name:"白鷺鷥獸",place:"景美溪畔",text:rest.length? rest.join("，")+"。四區全部完成，就能拿到文山四區小小調查員證書，再登上仙跡岩拿最終證書！"
-        : "四區全部完成了！最後一區「萬芳與仙跡岩」也開放了，沿登山步道出發吧！"}
+        : "四區全部完成了！最後一區「仙跡岩」也開放了，沿登山步道出發吧！"}
     ],"景美溪畔",function(){ maybeStartFinale(600); });
     return;
   }
@@ -7863,11 +7849,11 @@ function completeRiverStep(step){
           "「景美」地名有一說來自「梘尾」，和引水的水圳有關，後來寫成景尾、再變成景美。",
           "道南橋是通往指南宮參拜的橋，1935 年由指南宮自費興建，連接木柵渡船頭和新興（今萬興里），跨越景美溪；景美夜市在景美街一帶，靠近捷運景美站。",
           "白鷺鷥、夜鷺和臺灣藍鵲都住在河濱。只觀察、不餵食、垃圾帶走，就是守護牠們最好的方法。",
-          "第五區「萬芳與仙跡岩」開放了：到景美溪畔西邊的登山步道告示牌，前往仙跡巖、萬芳社區與仙跡岩山頂，尋找仙人的足跡！"
+          "第五區「仙跡岩」開放了：到景美溪畔西邊的登山步道告示牌，前往仙跡巖、圳後山與仙跡岩山頂，尋找仙人的足跡！"
         ],
         stats:"目前進度：景美溪畔地標 "+rsVisited()+" / "+RS_LANDMARKS.length+
               "，怪獸 "+rsCaught()+" / "+areaMonsters("riverside").length+
-              "。四區全部完成，就能拿到文山四區小小調查員證書；萬芳與仙跡岩也開放了！",
+              "。四區全部完成，就能拿到文山四區小小調查員證書；仙跡岩也開放了！",
         continueText:"繼續探索溪畔"
       });
     });
@@ -7887,13 +7873,13 @@ function trailStepHint(){
 function investigateGuide(){
   if(state.trailDone){
     var rest=[];
-    if(wfVisited()<WF_LANDMARKS.length)rest.push("還有 "+(WF_LANDMARKS.length-wfVisited())+" 個萬芳與仙跡岩地標沒調查");
+    if(wfVisited()<WF_LANDMARKS.length)rest.push("還有 "+(WF_LANDMARKS.length-wfVisited())+" 個仙跡岩地標沒調查");
     if(wfCaught()<areaMonsters("wanfang").length)rest.push("還有 "+(areaMonsters("wanfang").length-wfCaught())+" 隻怪獸沒收服");
     openDialogue([
-      {who:"guide",name:"登山志工爺爺",place:"萬芳與仙跡岩",text:"仙人的足跡找到了，仙跡岩徽章是你的了。從老街、茶山、動物園、景美溪畔到仙跡岩，你把整個文山都走遍了！"},
-      {who:"footprint",name:"腳印小精靈",place:"萬芳與仙跡岩",text:rest.length? rest.join("，")+"。五區全部完成，就能拿到最終版的文山全區大調查員證書！"
+      {who:"guide",name:"登山志工爺爺",place:"仙跡岩",text:"仙人的足跡找到了，仙跡岩徽章是你的了。從老街、茶山、動物園、景美溪畔到仙跡岩，你把整個文山都走遍了！"},
+      {who:"footprint",name:"腳印小精靈",place:"仙跡岩",text:rest.length? rest.join("，")+"。五區全部完成，就能拿到最終版的文山全區大調查員證書！"
         : "五區全部完成了！我們是真正的文山全區大調查員！"}
-    ],"萬芳與仙跡岩",function(){ maybeStartFinale(600); });
+    ],"仙跡岩",function(){ maybeStartFinale(600); });
     return;
   }
   if(!state.trailStarted){
@@ -7918,7 +7904,7 @@ function investigateTrailStep(){
   if(step.needCapture && !state.captured[step.needCapture]){
     openDialogue([
       {who:"guide",name:"登山志工爺爺",place:step.place,text:"帶路需要腳印小精靈幫忙。去登山步道旁的草叢走走，收服腳印小精靈，再回來步道入口。"},
-      {who:"picktea",name:"採茶獸",place:step.place,text:"腳印小精靈喜歡躲在步道旁的草叢。遇見牠，答對萬芳與仙跡岩知識題就能收服！"}
+      {who:"picktea",name:"採茶獸",place:step.place,text:"腳印小精靈喜歡躲在步道旁的草叢。遇見牠，答對仙跡岩知識題就能收服！"}
     ],step.place,null);
     return;
   }
@@ -7938,18 +7924,18 @@ function completeTrailStep(step){
     ],"尋找仙人的足跡",function(){
       showQuestComplete({
         title:"仙人的足跡找到了！",
-        body:"太棒了，文山小小調查員！你調查仙跡巖、請腳印小精靈帶路、登上標高 142 公尺的仙跡岩看見腳印凹陷，最後在一等衛星控制點遠眺臺北盆地，也獲得了仙跡岩徽章。公園裡掛起了慶祝旗幟，腳印小精靈也來陪登山志工爺爺了！",
+        body:"太棒了，文山小小調查員！你調查仙跡巖、請腳印小精靈帶路、登上標高 142 公尺的仙跡岩看見腳印凹陷，最後在一等衛星控制點遠眺臺北盆地，也獲得了仙跡岩徽章。涼亭旁掛起了慶祝旗幟，腳印小精靈也來陪登山志工爺爺了！",
         learn:[
           "仙跡岩在景美山上，標高 142 公尺，山頂巨石上有約 15 公分深的似腳印凹陷。",
           "傳說呂洞賓從蟾蜍山飛往指南宮途中失足留下腳印——這是傳說；腳印凹陷是真實地形，要分清楚喔。",
           "仙跡巖主祀呂洞賓孚佑帝君，正殿在 1952 年初建完成。",
-          "「萬芳」地名來自萬隆煤礦與芳川煤礦各取一字；萬芳社區原名枹子坑（140 高地），1972 年規劃、1978 年起興建國宅，道路皆以「萬」字開頭。",
-          "捷運文湖線有萬芳社區站與萬芳醫院站；仙跡岩步道旁有根抱石，山頂一等衛星控制點可遠眺臺北盆地。"
+          "仙跡岩一帶包含景美山和圳後山（標高 77 公尺）；圳後山稜線上有土地調查局設置的圖根點，已經有一百多年歷史。",
+          "景美山山頂有二等三角點（編號 1043），同時是一等衛星控制點，和七星山同等級；步道旁有根抱石和竹林，山頂可遠眺臺北盆地。"
         ],
-        stats:"目前進度：萬芳與仙跡岩地標 "+wfVisited()+" / "+WF_LANDMARKS.length+
+        stats:"目前進度：仙跡岩地標 "+wfVisited()+" / "+WF_LANDMARKS.length+
               "，怪獸 "+wfCaught()+" / "+areaMonsters("wanfang").length+
               "。五區全部完成，就能拿到最終版的文山全區大調查員證書！",
-        continueText:"繼續探索萬芳"
+        continueText:"繼續探索仙跡岩"
       });
     });
   } else {
@@ -8033,7 +8019,7 @@ function investigateFence(){
         {who:"chabao",name:"茶苞仔",place:"修好的木柵欄",text:wanfangComplete()?
           "五區全部完成了，你是文山全區大調查員！最終版證書再給你看一次。"
           : (state.riverDone?
-            "景美溪也守護完成了，太厲害了！證書再給你看一次，第五區「萬芳與仙跡岩」也開放了喔。"
+            "景美溪也守護完成了，太厲害了！證書再給你看一次，第五區「仙跡岩」也開放了喔。"
             : (state.teaDone?
               "貓空茶山也全部完成了，太厲害了！證書再給你看一次，動物園與指南山也開放了喔。"
               : "證書再給你看一次。貓空茶山已經開放，到老街區西北邊的纜車站，搭纜車上山吧！"))}
@@ -8186,7 +8172,7 @@ function startFinale4(){
     {who:"volunteer",name:"生態志工姐姐",place:"四區全部完成",text:"景美溪畔六個地標都調查完、六隻怪獸全部收服、守護任務也完成了——老街、茶山、動物園、指南山和景美溪畔，你全都走遍了！"},
     {who:"egret",name:"白鷺鷥獸",place:"四區全部完成",text:"圖鑑集滿了！謝謝你守護景美溪，也認識我們的家。河岸乾淨了，我們會一直住在這裡。"},
     {who:"investigator",name:"文山小小調查員",place:"四區全部完成",text:"謝謝阿柵爺爺、茶農阿姨、保育員姐姐、生態志工姐姐和採茶獸！我認識了家鄉的故事，也學會守護溪流和動物。"},
-    {who:"grandpa",name:"阿柵爺爺",place:"四區全部完成",text:"這張文山四區小小調查員證書送給你。第五區「萬芳與仙跡岩」也開放了——沿著登山步道登上仙跡岩，尋找仙人的足跡吧！"}
+    {who:"grandpa",name:"阿柵爺爺",place:"四區全部完成",text:"這張文山四區小小調查員證書送給你。第五區「仙跡岩」也開放了——沿著登山步道登上仙跡岩，尋找仙人的足跡吧！"}
   ],"四區全部完成",function(){ openCertificate(true); });
 }
 function startFinale5(){
@@ -8195,7 +8181,7 @@ function startFinale5(){
   if(!state.finale5Date) state.finale5Date=todayISO();
   updateHUD();
   openDialogue([
-    {who:"guide",name:"登山志工爺爺",place:"五區全部完成",text:"萬芳與仙跡岩六個地標都調查完、六隻怪獸全部收服、仙人的足跡也找到了——老街、茶山、動物園、指南山、景美溪畔和仙跡岩，你全部走遍了！"},
+    {who:"guide",name:"登山志工爺爺",place:"五區全部完成",text:"仙跡岩六個地標都調查完、六隻怪獸全部收服、仙人的足跡也找到了——老街、茶山、動物園、指南山、景美溪畔和仙跡岩，你全部走遍了！"},
     {who:"grandpa",name:"阿柵爺爺",place:"五區全部完成",text:"從景美溪畔的木柵欄開始，你修好了柵欄，忘記霧散開，家鄉的故事一頁一頁回來了。"},
     {who:"auntie",name:"茶農阿姨",place:"五區全部完成",text:"製茶步驟找回來了，茶香又飄滿貓空。茶苞仔也進化成採茶獸，陪你走完全程！"},
     {who:"keeper",name:"保育員姐姐",place:"五區全部完成",text:"小貓熊平安回家，穿山甲、石虎和藍鵲也謝謝你。保護動物，你做到了！"},
@@ -8212,9 +8198,9 @@ function openCertificate(withConfetti){
         : (grand? "兩區全部完成！文山茶山小小調查員證書"
                 : "全部完成！文山小小調查員證書")));
   $("certNext").textContent=wf
-    ? "木柵老街區＋貓空茶山＋動物園與指南山＋景美溪畔＋萬芳與仙跡岩，五區全部完成！你是真正的文山全區大調查員，家鄉的故事就交給你了。"
+    ? "木柵老街區＋貓空茶山＋動物園與指南山＋景美溪畔＋仙跡岩，五區全部完成！你是真正的文山全區大調查員，家鄉的故事就交給你了。"
     : (river
-      ? "下一站：萬芳與仙跡岩已經開放！到景美溪畔西邊的登山步道告示牌，登上仙跡岩尋找仙人的足跡，完成最終證書。"
+      ? "下一站：仙跡岩已經開放！到景美溪畔西邊的登山步道告示牌，登上仙跡岩尋找仙人的足跡，完成最終證書。"
       : (full
       ? "下一站：景美溪畔已經開放！到老街區景美溪畔或動物園區東邊的沿河步道告示牌，前往道南橋、景美夜市與景美集應廟，守護景美溪。"
       : (grand
@@ -8337,7 +8323,7 @@ function drawCertificate(){
   ctx.lineTo(W2/2+Math.max(nameW,380)/2+46,502);
   ctx.stroke();
   ctx.fillStyle="#173b2a"; ctx.font="700 "+((wf||river)?42:46)+"px "+FONT;
-  ctx.fillText(wf? "完成老街區、貓空茶山、動物園指南山、景美溪畔與萬芳仙跡岩全部任務"
+  ctx.fillText(wf? "完成老街區、貓空茶山、動物園指南山、景美溪畔與仙跡岩全部任務"
     : (river? "完成老街區、貓空茶山、動物園指南山與景美溪畔全部任務"
       : (full? "完成木柵老街區、貓空茶山與動物園指南山全部調查任務"
         : (grand? "完成木柵老街區與貓空茶山全部調查任務"
@@ -8559,7 +8545,7 @@ function startBattle(id){
   $("teaBall").className="tea-ball";
   setBattleMsg(state.captured[id]
     ? m.name+"又出現了！你已經收服過牠，可以再練習答題或戰鬥，也可以先離開。"
-    : "野生的"+m.name+"從"+(id==="turtle"||id==="pothole"||id==="egret"||id==="streamfish"||id==="heron"?"蘆葦邊":(id==="footprint"||id==="muntjac"?"登山步道旁":(m.area==="wanfang"?"山坡草叢裡":(m.area==="riverside"?"河濱草叢裡":(m.area==="zoo"?"園區草叢裡":(m.area==="maokong"?"茶園裡":"草叢裡"))))))+"探出頭來！答對知識題可以直接收服，或先用茶香拍拍削弱牠。");
+    : "野生的"+m.name+"從"+(id==="turtle"||id==="pothole"||id==="egret"||id==="streamfish"||id==="heron"?"蘆葦邊":(id==="bamboospirit"?"竹林裡":(id==="squirrel"?"樹林裡":(id==="footprint"||id==="muntjac"?"登山步道旁":(m.area==="wanfang"?"山坡草叢裡":(m.area==="riverside"?"河濱草叢裡":(m.area==="zoo"?"園區草叢裡":(m.area==="maokong"?"茶園裡":"草叢裡"))))))))+"探出頭來！答對知識題可以直接收服，或先用茶香拍拍削弱牠。");
   updateHp();
   $("battleOverlay").hidden=false;
   setTimeout(function(){ $("actQuestion").focus(); },30);
@@ -8722,7 +8708,7 @@ function captureMonster(prefix){
   if(rsCaught()===areaMonsters("riverside").length && MONSTER_BY_ID[battle.id].area==="riverside")
     extraParts.push("景美溪畔怪獸全部收服！");
   if(wfCaught()===areaMonsters("wanfang").length && MONSTER_BY_ID[battle.id].area==="wanfang")
-    extraParts.push("萬芳與仙跡岩怪獸全部收服！");
+    extraParts.push("仙跡岩怪獸全部收服！");
   if(caughtCount()===MONSTERS.length) extraParts.push("全部 "+MONSTERS.length+" 隻怪獸收服，圖鑑集滿了！");
   var extra=extraParts.join("");
   setBattleMsg(prefix+(isNew? "成功收服"+m.name+"，牠的資料已經寫進圖鑑。" : m.name+"開心地跟你打招呼。")+extra);
@@ -8737,24 +8723,24 @@ function updateHUD(){
   refresh3D();
   syncPartnerSprite();
   var mk=inMaokong(), zoo=inZoo(), rs=inRiverside(), wf=inWanfang();
-  $("gameTitle").textContent=wf? "萬芳與仙跡岩大冒險"
+  $("gameTitle").textContent=wf? "仙跡岩大冒險"
     : (rs? "景美溪畔大冒險"
       : (zoo? "動物園與指南山大冒險"
         : (mk? "貓空茶山大冒險":"木柵老街區大冒險")));
   $("gameSubtitle").textContent=wf
-    ? "沿著登山步道來到萬芳與仙跡岩！探索仙跡巖、萬芳社區與山頂巨石，尋找仙人的足跡。"
+    ? "沿著登山步道來到仙跡岩！探索仙跡巖、根抱石、圳後山與山頂巨石，尋找仙人的足跡。"
     : (rs? "沿著河濱步道來到景美溪畔！探索道南橋、景美夜市與集應廟，守護景美溪。"
       : (zoo? "搭纜車到指南宮站！探索動物園、貓熊館與指南宮，找回走失的小貓熊。"
         : (mk? "搭貓空纜車上山！探索茶園、壺穴與炭窯，找回失傳的製茶步驟。"
              : "文山小小調查員出發！在 3D 老街區認識家鄉，收服怪獸。")));
   $("gameFooter").textContent=wf
-    ? "萬芳與仙跡岩・走步道不摘花，垃圾帶下山，傳說與史實分清楚"
+    ? "仙跡岩・走步道不摘花，垃圾帶下山，傳說與史實分清楚"
     : (rs? "景美溪畔・只觀察不下水，垃圾帶走，一起守護景美溪"
       : (zoo? "動物園與指南山・不餵食、不敲玻璃，爬千階步道記得帶水"
         : (mk? "貓空茶山・走步道不踩茶樹，垃圾帶下山，一起守護茶山"
-             : "木柵老街區・貓空茶山・動物園與指南山・景美溪畔・萬芳與仙跡岩・地點與歷史小知識請配合實地走讀一起認識家鄉")));
+             : "木柵老街區・貓空茶山・動物園與指南山・景美溪畔・仙跡岩・地點與歷史小知識請配合實地走讀一起認識家鄉")));
   $("map3d").setAttribute("aria-label",wf
-    ? "萬芳與仙跡岩 3D 冒險地圖：仙跡巖、仙跡岩巨石與登山階梯、根抱石、萬芳社區國宅與商店街、煤礦記憶角、公園與捷運萬芳社區站"
+    ? "仙跡岩 3D 冒險地圖：仙跡巖、仙跡岩巨石與登山階梯、根抱石、圳後山與圖根點、竹林步道、生態觀察站、涼亭與登山口牌樓"
     : (rs? "景美溪畔 3D 冒險地圖：景美集應廟、景尾老街、景美夜市、河濱生態公園、自行車道、道南橋與景美溪"
       : (zoo? "動物園與指南山 3D 冒險地圖：臺北市立動物園、貓熊館、動物欄舍、指南宮、千階步道與貓空纜車指南宮站"
         : (mk? "貓空茶山 3D 冒險地圖：纜車站、鐵觀音茶園、茶葉研發推廣中心、樟樹步道、壺穴地形與相思木炭窯遺址"
@@ -8790,7 +8776,7 @@ function updateHUD(){
   if(wf){
     if(wanfangComplete()){
       title.textContent="五區全部完成：文山全區大調查員！";
-      text.textContent="老街區、貓空茶山、動物園與指南山、景美溪畔、萬芳與仙跡岩全部完成：地標、怪獸與五區主線任務都集滿了！";
+      text.textContent="老街區、貓空茶山、動物園與指南山、景美溪畔、仙跡岩全部完成：地標、怪獸與五區主線任務都集滿了！";
       bar.style.width="100%";
       prog.textContent="怪獸 "+caughtCount()+" / "+MONSTERS.length+"・地標 "+
         (streetVisited()+mkVisited()+zooVisited()+rsVisited()+wfVisited())+" / "+
@@ -8812,11 +8798,11 @@ function updateHUD(){
       note.textContent="完成四個步驟，就能獲得仙跡岩徽章。";
     } else {
       title.textContent="找登山志工爺爺接任務";
-      text.textContent="登山志工爺爺在公園旁等你。接下「尋找仙人的足跡」，依序調查仙跡巖、請腳印小精靈帶路、登上仙跡岩、在一等衛星控制點遠眺臺北盆地。";
+      text.textContent="登山志工爺爺在涼亭旁等你。接下「尋找仙人的足跡」，依序調查仙跡巖、請腳印小精靈帶路、登上仙跡岩、在一等衛星控制點遠眺臺北盆地。";
       bar.style.width="0%";
       prog.textContent="怪獸 "+wfCaught()+" / "+areaMonsters("wanfang").length+
         "・地標 "+wfVisited()+" / "+WF_LANDMARKS.length;
-      note.textContent="也可以先調查仙跡巖、巨石、根抱石、萬芳社區和捷運站，認識這裡的故事。";
+      note.textContent="也可以先調查仙跡巖、巨石、根抱石、圳後山和步道生態，認識這裡的故事。";
     }
   } else if(rs){
     if(riversideComplete()){
@@ -8826,14 +8812,14 @@ function updateHUD(){
       prog.textContent="怪獸 "+caughtCount()+" / "+MONSTERS.length+"・地標 "+
         (streetVisited()+mkVisited()+zooVisited()+rsVisited())+" / "+
         (LANDMARKS.length+MK_LANDMARKS.length+ZOO_LANDMARKS.length+RS_LANDMARKS.length);
-      note.textContent="第五區「萬芳與仙跡岩」開放了：到西邊的登山步道告示牌，登上仙跡岩尋找仙人的足跡。";
+      note.textContent="第五區「仙跡岩」開放了：到西邊的登山步道告示牌，登上仙跡岩尋找仙人的足跡。";
     } else if(state.riverDone){
       title.textContent="主線完成：景美溪守護完成";
       text.textContent="獲得溪畔守護徽章，河岸變乾淨了。繼續調查地標、收服怪獸，把圖鑑集滿。";
       bar.style.width="100%";
       prog.textContent="怪獸 "+rsCaught()+" / "+areaMonsters("riverside").length+
         "・地標 "+rsVisited()+" / "+RS_LANDMARKS.length;
-      note.textContent="想去第五區「萬芳與仙跡岩」，走西邊的登山步道告示牌；想回老街區或動物園區，沿河濱步道走告示牌的方向。";
+      note.textContent="想去第五區「仙跡岩」，走西邊的登山步道告示牌；想回老街區或動物園區，沿河濱步道走告示牌的方向。";
     } else if(state.riverStarted){
       var rstep=RS_STEPS[state.riverStep];
       title.textContent="守護景美溪："+rstep.name;
@@ -8949,7 +8935,7 @@ function updateHUD(){
 function renderDex(){
   var grid=$("dexGrid"); if(!grid)return;
   grid.innerHTML="";
-  [["street","木柵老街區"],["maokong","貓空茶山"],["zoo","動物園與指南山"],["riverside","景美溪畔"],["wanfang","萬芳與仙跡岩"]].forEach(function(pair){
+  [["street","木柵老街區"],["maokong","貓空茶山"],["zoo","動物園與指南山"],["riverside","景美溪畔"],["wanfang","仙跡岩"]].forEach(function(pair){
     var area=pair[0], list=areaMonsters(area);
     var head=document.createElement("h3");
     head.className="dex-area-head";
@@ -8979,7 +8965,7 @@ function renderDex(){
     streetCaught()+" / 5・貓空 "+mkCaught()+" / "+areaMonsters("maokong").length+
     "・動物園指南山 "+zooCaught()+" / "+areaMonsters("zoo").length+
     "・景美溪畔 "+rsCaught()+" / "+areaMonsters("riverside").length+
-    "・萬芳仙跡岩 "+wfCaught()+" / "+areaMonsters("wanfang").length+"）";
+    "・仙跡岩 "+wfCaught()+" / "+areaMonsters("wanfang").length+"）";
 }
 function renderCharacters(){
   var grid=$("charGrid"); grid.innerHTML="";
@@ -9088,8 +9074,16 @@ function decodeSave(code){
   var data=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
   if(!data||data.v!==1)throw new Error("bad save");
   var s=freshState(); s.seenOpening=true;
-  (data.captured||[]).forEach(function(id){ if(MONSTER_BY_ID[id])s.captured[id]=true; });
-  (data.visited||[]).forEach(function(id){ s.visited[id]=true; });
+  /* legacy fifth-area monsters/landmarks from before the 仙跡岩 rework
+     map onto their replacements, so old save codes keep their progress */
+  var LEGACY_MONSTERS={coalspirit:"squirrel",mrtwanfang:"bamboospirit"};
+  var LEGACY_LANDMARKS={"wf-name":"wf-ecology","wf-ecology":"wf-root",
+                        "wf-community":"wf-zhenhou","wf-mrt":"wf-triangulation"};
+  (data.captured||[]).forEach(function(id){
+    var mapped=LEGACY_MONSTERS[id]||id;
+    if(MONSTER_BY_ID[mapped])s.captured[mapped]=true;
+  });
+  (data.visited||[]).forEach(function(id){ s.visited[LEGACY_LANDMARKS[id]||id]=true; });
   (data.stakes||[]).forEach(function(id){ s.stakes[id]=true; });
   s.repaired=!!data.repaired;
   /* optional fields: old save codes simply leave the finale unplayed,
@@ -9129,7 +9123,7 @@ function decodeSave(code){
   s.riverArrived=!!data.riverArrived || s.riverStarted;
   /* fourth area unlocks only after the panda quest; derive from progress */
   if(data.area==="riverside" && s.zooDone) s.area="riverside";
-  /* 萬芳與仙跡岩 fields: absent in old save codes -> defaults */
+  /* 仙跡岩 fields: absent in old save codes -> defaults */
   s.trailStarted=!!data.trailStarted;
   s.trailStep=clamp(Math.floor(+data.trailStep)||0,0,WF_STEPS.length);
   s.trailDone=!!data.trailDone || s.trailStep>=WF_STEPS.length;
