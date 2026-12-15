@@ -306,6 +306,63 @@ textarea{
 .travel-sub{color:var(--muted);font-weight:700;margin:0}
 @media (prefers-reduced-motion: reduce){.travel-cabin{animation:none;left:42%}}
 footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font-size:15px}
+/* ---- 班級排行榜 ---- */
+.tab.lb-tab{background:var(--gold);color:#3d2a05}
+.lb-score-card{
+  display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;
+  background:#fff3cf;border:3px dashed var(--gold);border-radius:18px;padding:14px 18px;margin:4px 0 12px;
+}
+@media (prefers-color-scheme: dark){.lb-score-card{background:#4a3a12}}
+.lb-score-num{font-size:44px;font-weight:900;line-height:1;color:var(--green)}
+@media (prefers-color-scheme: dark){.lb-score-num{color:#ffe9a8}}
+.lb-score-num small{font-size:19px;font-weight:900}
+.lb-stars{font-size:30px;letter-spacing:4px;color:var(--gold);line-height:1.2;text-shadow:0 2px 0 rgba(23,59,42,.35)}
+.lb-stars .off{color:rgba(128,128,128,.45);text-shadow:none}
+.lb-breakdown{font-weight:800;color:var(--muted);font-size:16px}
+.lb-banner{
+  background:var(--panel2);border:3px solid var(--green2);border-radius:16px;
+  padding:12px 16px;font-weight:900;font-size:19px;text-align:center;margin:0 0 12px;
+}
+.lb-privacy{color:var(--muted);font-weight:700;font-size:15px;margin:0 0 10px}
+.lb-form{display:grid;grid-template-columns:1fr 110px 1fr;gap:10px;align-items:end;margin:0 0 6px}
+.lb-form label{font-weight:900;display:block;margin-bottom:4px}
+.lb-form input,.lb-teacher input{
+  width:100%;min-height:52px;border:3px solid var(--line);border-radius:14px;
+  padding:8px 14px;font:inherit;font-size:20px;font-weight:800;background:var(--panel2);color:var(--ink);
+}
+.lb-form input:focus-visible,.lb-teacher input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.lb-status{font-weight:800;color:var(--muted);min-height:1.5em;margin:8px 0}
+.lb-status.warn{color:#b03a2e}
+@media (prefers-color-scheme: dark){.lb-status.warn{color:#ffb3ba}}
+.lb-board h3,.lb-teacher h3{font-size:23px;font-weight:900;margin:16px 0 8px}
+.lb-rows{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.lb-row{
+  display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;
+  background:var(--panel2);border:3px solid var(--line);border-radius:15px;padding:8px 14px;font-weight:800;
+}
+.lb-row .lb-rank{font-size:19px;font-weight:900;text-align:center;white-space:nowrap}
+.lb-row.r1{background:#ffe9a8;color:#4a3205}.lb-row.r2{background:#eef2f5;color:#33424f}.lb-row.r3{background:#f6ddc4;color:#5d3a1e}
+.lb-row.mine{outline:4px solid var(--gold);outline-offset:-4px}
+.lb-row .lb-who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:19px}
+.lb-row .lb-who small{color:inherit;opacity:.75;font-weight:700}
+.lb-row .lb-pts{text-align:right;font-size:20px;font-weight:900;white-space:nowrap}
+.lb-row .lb-pts small{display:block;font-size:15px;color:var(--gold);letter-spacing:2px}
+.lb-mine-line{font-weight:900;font-size:19px;margin:10px 0 0}
+.lb-teacher-toggle{
+  background:none;border:none;color:var(--muted);font-weight:800;font-size:15px;
+  text-decoration:underline;padding:8px 4px;min-height:44px;
+}
+.lb-teacher{border-top:3px dashed var(--green2);margin-top:10px;padding-top:4px}
+.lb-teacher .lb-form{grid-template-columns:1fr 1fr}
+.lb-teacher-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.lb-class-code{font-size:40px;font-weight:900;letter-spacing:6px;color:var(--green);text-align:center;margin:6px 0}
+@media (prefers-color-scheme: dark){.lb-class-code{color:#ffe9a8}}
+@media (max-width:560px){
+  .lb-form{grid-template-columns:1fr 96px}
+  .lb-form .lb-nick-field{grid-column:1/-1}
+  .lb-teacher .lb-form{grid-template-columns:1fr}
+  .lb-score-num{font-size:38px}
+}
 @media (max-width:920px){
   .game-grid{grid-template-columns:1fr}
   .side{grid-template-columns:1fr}
@@ -355,6 +412,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
   <nav class="tabs" role="tablist" aria-label="遊戲頁面">
     <button class="tab" role="tab" id="tab-game" aria-selected="true" data-view="game" type="button">3D 冒險地圖</button>
     <button class="tab" role="tab" id="tab-dex" aria-selected="false" data-view="dex" type="button">怪獸圖鑑</button>
+    <button class="tab lb-tab" id="lbBtn" type="button" aria-haspopup="dialog">★ 班級排行榜</button>
     <button class="tab" role="tab" id="tab-char" aria-selected="false" data-view="char" type="button">角色設定圖</button>
   </nav>
 
@@ -611,6 +669,97 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
       <button class="btn" id="saveClose" type="button">關閉</button>
       <button class="btn blue" id="saveLoad" type="button">讀取存檔</button>
       <button class="btn primary" id="saveCopy" type="button">複製存檔碼</button>
+    </div>
+  </div>
+</div>
+
+<!-- Class leaderboard -->
+<div class="overlay" id="lbOverlay" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <h2 id="lbTitle">★ 班級排行榜</h2>
+    <div class="lb-score-card">
+      <div>
+        <div style="font-weight:900">我的分數</div>
+        <div class="lb-score-num"><span id="lbMyScore">0</span><small> 分</small></div>
+      </div>
+      <div>
+        <div class="lb-stars" id="lbMyStars" aria-label="星級"></div>
+        <div class="lb-breakdown" id="lbBreakdown"></div>
+      </div>
+    </div>
+    <p class="lb-banner" id="lbComingSoon" hidden>班級排行榜即將開放，老師設定完成後就能上榜！</p>
+    <p class="lb-privacy">用座號和暱稱上榜就好，不要填真名喔。第一次上榜先填下面三格，之後會自動記住。</p>
+    <div class="lb-form">
+      <div>
+        <label for="lbClassCode">班級代碼（6 碼）</label>
+        <input id="lbClassCode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例：ABC123">
+      </div>
+      <div>
+        <label for="lbSeat">座號</label>
+        <input id="lbSeat" type="number" min="1" max="60" inputmode="numeric" placeholder="1–60">
+      </div>
+      <div class="lb-nick-field">
+        <label for="lbNickname">暱稱</label>
+        <input id="lbNickname" type="text" maxlength="12" autocomplete="off" placeholder="例：茶山小隊長">
+      </div>
+    </div>
+    <div class="modal-actions" style="justify-content:flex-start;margin-top:10px">
+      <button class="btn primary" id="lbSaveBtn" type="button">儲存並上榜</button>
+      <button class="btn blue" id="lbRefreshBtn" type="button">重新整理排行榜</button>
+    </div>
+    <p class="lb-status" id="lbStatus" role="status" aria-live="polite"></p>
+    <div class="lb-board" id="lbBoard" hidden>
+      <h3 id="lbClassTitle">全班排行榜</h3>
+      <ol class="lb-rows" id="lbTopList"></ol>
+      <p class="lb-mine-line" id="lbMineLine"></p>
+      <h3>本週進步獎</h3>
+      <ol class="lb-rows" id="lbProgressList"></ol>
+    </div>
+    <button class="lb-teacher-toggle" id="lbTeacherToggle" type="button" aria-expanded="false">老師建班／管理</button>
+    <div class="lb-teacher" id="lbTeacher" hidden>
+      <h3>老師建立新班級</h3>
+      <div class="lb-form">
+        <div>
+          <label for="lbNewClassName">班級名稱</label>
+          <input id="lbNewClassName" type="text" maxlength="30" autocomplete="off" placeholder="例：木柵國小三年二班">
+        </div>
+        <div>
+          <label for="lbNewClassPw">管理密碼（至少 4 個字）</label>
+          <input id="lbNewClassPw" type="password" autocomplete="new-password" placeholder="自己記得住的密碼">
+        </div>
+      </div>
+      <div class="lb-teacher-actions">
+        <button class="btn gold" id="lbCreateClassBtn" type="button">建立班級</button>
+      </div>
+      <div id="lbCreatedBox" hidden>
+        <p style="font-weight:900;margin:0">班級建立好了！班級代碼是：</p>
+        <div class="lb-class-code" id="lbCreatedCode"></div>
+        <p style="font-weight:800;margin:0">請把代碼抄下來告訴學生，學生在上面填代碼、座號和暱稱就能上榜。管理密碼也請自己記好。</p>
+      </div>
+      <h3>管理已有班級</h3>
+      <div class="lb-form">
+        <div>
+          <label for="lbAdminCode">班級代碼</label>
+          <input id="lbAdminCode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="6 碼代碼">
+        </div>
+        <div>
+          <label for="lbAdminPw">管理密碼</label>
+          <input id="lbAdminPw" type="password" autocomplete="current-password" placeholder="建班時設定的密碼">
+        </div>
+        <div>
+          <label for="lbAdminSeat">要刪除的座號</label>
+          <input id="lbAdminSeat" type="number" min="1" max="60" inputmode="numeric" placeholder="例：12">
+        </div>
+      </div>
+      <div class="lb-teacher-actions">
+        <button class="btn" id="lbDeleteSeatBtn" type="button">刪除這個座號的紀錄</button>
+        <button class="btn blue" id="lbExportBtn" type="button">匯出全班成績 CSV</button>
+        <button class="btn danger" id="lbResetClassBtn" type="button">重置全班紀錄</button>
+      </div>
+      <p class="lb-status" id="lbTeacherStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn primary" id="lbCloseBtn" type="button">關閉，繼續冒險</button>
     </div>
   </div>
 </div>
@@ -1369,6 +1518,8 @@ function freshState(){
            finale4Seen:false, finale4Date:null, riverArrived:false,
            /* 仙跡岩（第五區）：舊存檔沒有這些欄位時用預設值 */
            trailStarted:false, trailStep:0, trailDone:false,
+           /* 班級排行榜：答對知識題次數（舊存檔沒有此欄位時預設 0） */
+           quizCorrect:0,
            finale5Seen:false, finale5Date:null, wanfangArrived:false,
            player:{x:480,y:470}, facing:1 };
 }
@@ -7573,7 +7724,7 @@ function investigate(){
     areaLandmarks().forEach(function(l){ if(l.id===near.id)lm=l; });
     openDialogue(lm.lines,lm.name,function(){
       if(!state.visited[lm.id]){
-        state.visited[lm.id]=true; updateHUD();
+        state.visited[lm.id]=true; updateHUD(); syncScore();
         var total=areaLandmarks().length;
         var done=inWanfang()? wfVisited() : (inRiverside()? rsVisited() : (inZoo()? zooVisited() : (inMaokong()? mkVisited() : streetVisited())));
         toast("調查完成："+lm.name+"（"+done+" / "+total+"）");
@@ -7844,6 +7995,7 @@ function completeTeaStep(step){
   if(state.teaStep>=TEA_STEPS.length){
     state.teaDone=true;
     state.captured.picktea=true;
+    syncScore();
     syncPartnerSprite();
     updateHUD();
     openDialogue([
@@ -7927,7 +8079,7 @@ function completeZooStep(step){
   state.zooStep++;
   if(state.zooStep>=ZOO_STEPS.length){
     state.zooDone=true;
-    updateHUD();
+    updateHUD(); syncScore();
     openDialogue([
       {who:"keeper",name:"保育員姐姐",place:"小貓熊找到了",text:"小貓熊平安回到貓熊館了！這是保育徽章，送給你。謝謝你保護動物、也認識了指南山的故事。"},
       {who:"investigator",name:"文山小小調查員",place:"小貓熊找到了",text:"從動物園大門、貓熊館、千階步道到指南宮，我們把整個文山都走遍了！"},
@@ -8009,7 +8161,7 @@ function completeRiverStep(step){
   state.riverStep++;
   if(state.riverStep>=RS_STEPS.length){
     state.riverDone=true;
-    updateHUD();
+    updateHUD(); syncScore();
     openDialogue([
       {who:"volunteer",name:"生態志工姐姐",place:"守護完成",text:"調查、清理、減塑、宣誓，四個步驟全部完成了！這是溪畔守護徽章，送給你。"},
       {who:"investigator",name:"文山小小調查員",place:"守護完成",text:"河岸變乾淨了，白鷺鷥和夜鷺又回來了。景美溪的水聲聽起來好開心！"},
@@ -8091,7 +8243,7 @@ function completeTrailStep(step){
   state.trailStep++;
   if(state.trailStep>=WF_STEPS.length){
     state.trailDone=true;
-    updateHUD();
+    updateHUD(); syncScore();
     openDialogue([
       {who:"guide",name:"登山志工爺爺",place:"登山完成",text:"調查、帶路、登頂、遠眺，四個步驟全部完成了！這是仙跡岩徽章，送給你。"},
       {who:"investigator",name:"文山小小調查員",place:"登山完成",text:"我親眼看見巨石上似腳印的凹洞，也分清楚了史實和傳說。站在山頂，整個文山都在眼前！"},
@@ -8158,6 +8310,7 @@ function answerQuiz(btn,opt){
   var cont=$("quizContinue");
   cont.hidden=false;
   if(opt.correct){
+    state.quizCorrect=(state.quizCorrect||0)+1; syncScoreThrottled();
     ex.textContent="答對了！"+q.why;
     cont.textContent="完成這一步！";
   } else {
@@ -8222,7 +8375,7 @@ function investigateFence(){
       {who:"investigator",name:"文山小小調查員",place:"修復中",text:"我扶著木樁，阿柵爺爺綁橫木，茶苞仔負責喊口號：一、二、三，站好！"},
       {who:"chabao",name:"茶苞仔",place:"修復中",text:"成功了！木柵欄修好了，景美溪的水聲聽起來都更開心了！忘記霧散開，西北邊的貓空纜車站也重新開放了！"}
     ],"破損的木柵欄",function(){
-      state.repaired=true; updateHUD(); showComplete();
+      state.repaired=true; updateHUD(); syncScore(); showComplete();
     });
   } else {
     openDialogue([
@@ -8829,6 +8982,7 @@ function answerQuestion(btn,opt){
   var ex=$("explainBox");
   ex.hidden=false;
   if(opt.correct){
+    state.quizCorrect=(state.quizCorrect||0)+1; syncScoreThrottled();
     ex.textContent="答對了！"+q.why;
     setBattleMsg("太厲害了！"+MONSTER_BY_ID[battle.id].name+"眼睛亮了起來，好像在說：你真的認識家鄉！");
   } else {
@@ -8858,6 +9012,7 @@ function captureMonster(prefix){
   var m=MONSTER_BY_ID[battle.id];
   var isNew=!state.captured[battle.id];
   state.captured[battle.id]=true;
+  if(isNew)syncScore();
   battle.busy=false;
   $("battleActions").hidden=true;
   $("questionBox").hidden=true;
@@ -9161,7 +9316,7 @@ function renderCharacters(){
 /* ============ Views ============ */
 function switchView(view){
   currentView=view; keys={};
-  document.querySelectorAll(".tab").forEach(function(t){
+  document.querySelectorAll(".tab[data-view]").forEach(function(t){
     t.setAttribute("aria-selected",t.dataset.view===view? "true":"false");
   });
   $("view-game").hidden=view!=="game";
@@ -9170,7 +9325,7 @@ function switchView(view){
   if(view==="dex")renderDex();
   window.scrollTo({top:0,behavior:reducedMotion?"auto":"smooth"});
 }
-document.querySelectorAll(".tab").forEach(function(t){
+document.querySelectorAll(".tab[data-view]").forEach(function(t){
   t.addEventListener("click",function(){ switchView(t.dataset.view); });
 });
 document.querySelectorAll("[data-goto]").forEach(function(b){
@@ -9201,6 +9356,7 @@ document.addEventListener("keydown",function(e){
   } else if(e.code==="Escape"){
     if(!$("travelOverlay").hidden){ /* gondola ride cannot be interrupted */ }
     else if(!$("quizOverlay").hidden){ $("quizOverlay").hidden=true; quizState=null; }
+    else if(!$("lbOverlay").hidden)closeLeaderboard();
     else if(!$("saveOverlay").hidden)$("saveOverlay").hidden=true;
     else if(!$("resetOverlay").hidden)$("resetOverlay").hidden=true;
     else if(!$("certOverlay").hidden)closeCertificate(null);
@@ -9242,6 +9398,7 @@ function encodeSave(){
             trailStarted:state.trailStarted?1:0, trailStep:state.trailStep,
             trailDone:state.trailDone?1:0, finale5:state.finale5Seen?1:0,
             finale5Date:state.finale5Date||undefined, wanfangArrived:state.wanfangArrived?1:0,
+            quizCorrect:state.quizCorrect||0,
             player:{x:Math.round(state.player.x),y:Math.round(state.player.y)}};
   return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
 }
@@ -9309,6 +9466,7 @@ function decodeSave(code){
   s.wanfangArrived=!!data.wanfangArrived || s.trailStarted;
   /* fifth area unlocks only after the river quest; derive from progress */
   if(data.area==="wanfang" && s.riverDone) s.area="wanfang";
+  s.quizCorrect=clamp(Math.floor(+data.quizCorrect)||0,0,10000);
   if(data.player){ s.player.x=clamp(+data.player.x||480,40,920); s.player.y=clamp(+data.player.y||470,60,530); }
   return s;
 }
@@ -9361,6 +9519,467 @@ $("resetConfirm").addEventListener("click",function(){
 $("replayIntroBtn").addEventListener("click",function(){
   switchView("game");
   openDialogue(OPENING,"開場",function(){ state.seenOpening=true; });
+});
+
+/* ============ 班級排行榜（Cloudflare Workers + D1） ============
+   後端部署完成後，把 Worker 網址填進 LEADERBOARD_API（例：
+   "https://wenshan-leaderboard.example.workers.dev"）即可上線。
+   留空時面板只顯示自己的分數預覽，不發出任何網路請求。 */
+const LEADERBOARD_API = "https://wenshan-monsters-leaderboard.hiroho.workers.dev";
+var LB_IDENTITY_KEY = "wenshan-lb-identity";
+var LB_OFFLINE_MSG = "目前無法連線，成績會在下次連線時同步";
+var LB_COMING_SOON_MSG = "班級排行榜即將開放，老師設定完成後就能上榜！";
+var lbOffline = false;
+var lbSyncInFlight = false;
+var lbSyncPending = false;
+var lbLastSyncAt = 0;
+var lbThrottleTimer = null;
+var lbResetArmed = false;
+var lbResetArmTimer = null;
+
+function lbApiBase(){ return LEADERBOARD_API.replace(/\/+$/,""); }
+function lbLoadIdentity(){
+  try{
+    var raw = localStorage.getItem(LB_IDENTITY_KEY);
+    if(!raw) return null;
+    var id = JSON.parse(raw);
+    return lbValidIdentity(id) ? id : null;
+  }catch(err){ return null; }
+}
+function lbSaveIdentity(id){
+  try{ localStorage.setItem(LB_IDENTITY_KEY, JSON.stringify(id)); }catch(err){}
+}
+function lbValidIdentity(id){
+  return !!id && /^[A-Za-z0-9]{6}$/.test(String(id.classCode||"")) &&
+    Math.floor(+id.seat) >= 1 && Math.floor(+id.seat) <= 60 &&
+    String(id.nickname||"").trim().length > 0;
+}
+function lbNormalizeIdentity(id){
+  return { classCode:String(id.classCode).trim().toUpperCase(),
+           seat:Math.floor(+id.seat),
+           nickname:String(id.nickname).trim().slice(0,12) };
+}
+/* 進度彙整：與後端計分一致（地標 10／怪獸 15／主線 50／答對 2 上限 78 題／五區證書 100） */
+function lbProgress(){
+  var landmarkIds = {};
+  [LANDMARKS,MK_LANDMARKS,ZOO_LANDMARKS,RS_LANDMARKS,WF_LANDMARKS].forEach(function(list){
+    list.forEach(function(l){ landmarkIds[l.id]=true; });
+  });
+  var quests = [];
+  if(state.repaired) quests.push("street");
+  if(state.teaDone) quests.push("maokong");
+  if(state.zooDone) quests.push("zoo");
+  if(state.riverDone) quests.push("riverside");
+  if(state.trailDone) quests.push("xianjiyan");
+  return {
+    landmarks:Object.keys(state.visited).filter(function(id){ return landmarkIds[id]; }),
+    monsters:Object.keys(state.captured).filter(function(id){ return !!MONSTER_BY_ID[id]; }),
+    quests:quests,
+    quizCorrect:Math.max(0, Math.floor(+state.quizCorrect)||0)
+  };
+}
+function lbStarsFor(score){
+  var thresholds = [1,300,600,900,1100], stars = 0;
+  thresholds.forEach(function(t,i){ if(score >= t) stars = i+1; });
+  return stars;
+}
+function lbScorePreview(){
+  var p = lbProgress();
+  var quizCounted = Math.min(78, p.quizCorrect);
+  var certificate = p.quests.length >= 5 ? 1 : 0;
+  var score = p.landmarks.length*10 + p.monsters.length*15 + p.quests.length*50 +
+              quizCounted*2 + certificate*100;
+  return { progress:p, quizCounted:quizCounted, certificate:certificate,
+           score:score, stars:lbStarsFor(score) };
+}
+function lbStarsText(stars){
+  var s = "";
+  for(var i=1;i<=5;i++) s += i<=stars ? "★" : "☆";
+  return s;
+}
+function lbSetStatus(msg, warn){
+  var el = $("lbStatus");
+  el.textContent = msg || "";
+  el.className = "lb-status" + (warn ? " warn" : "");
+}
+function lbSetTeacherStatus(msg, warn){
+  var el = $("lbTeacherStatus");
+  el.textContent = msg || "";
+  el.className = "lb-status" + (warn ? " warn" : "");
+}
+function lbRenderPreview(){
+  var pv = lbScorePreview();
+  $("lbMyScore").textContent = pv.score;
+  var starsEl = $("lbMyStars");
+  starsEl.innerHTML = "";
+  for(var i=1;i<=5;i++){
+    var sp = document.createElement("span");
+    if(i > pv.stars) sp.className = "off";
+    sp.textContent = "★";
+    starsEl.appendChild(sp);
+  }
+  starsEl.setAttribute("aria-label", pv.stars + " 星（滿分 5 星）");
+  var nextText = "";
+  var thresholds = [1,300,600,900,1100];
+  if(pv.stars < 5) nextText = "・再 " + (thresholds[pv.stars] - pv.score) + " 分升到 " + (pv.stars+1) + " 星";
+  else nextText = "・已經是 5 星大調查員！";
+  $("lbBreakdown").textContent =
+    "地標 " + pv.progress.landmarks.length + " / 29・怪獸 " + pv.progress.monsters.length + " / 29・" +
+    "主線 " + pv.progress.quests.length + " / 5・答對 " + pv.quizCounted + " 題" +
+    (pv.certificate ? "・五區證書 +100" : "") + nextText;
+}
+function lbSyncPayload(id){
+  var p = lbProgress();
+  return { classCode:id.classCode, seat:id.seat, nickname:id.nickname,
+           landmarks:p.landmarks, monsters:p.monsters, quests:p.quests,
+           quizCorrect:p.quizCorrect };
+}
+/* 里程碑同步：失敗不擋遊戲、不跳錯誤視窗，只在排行榜面板顯示離線訊息 */
+function syncScore(){
+  if(!LEADERBOARD_API) return Promise.resolve(false);
+  var id = lbLoadIdentity();
+  if(!id) return Promise.resolve(false);
+  if(lbSyncInFlight){ lbSyncPending = true; return Promise.resolve(false); }
+  lbSyncInFlight = true;
+  lbLastSyncAt = Date.now();
+  return fetch(lbApiBase() + "/api/scores", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify(lbSyncPayload(id))
+  }).then(function(res){
+    return res.json().catch(function(){ return {}; }).then(function(data){
+      lbSyncInFlight = false;
+      if(res.ok && data.ok){
+        lbOffline = false;
+        if(!$("lbOverlay").hidden) lbSetStatus("成績已同步到班級排行榜！");
+        if(lbSyncPending){ lbSyncPending = false; return syncScore(); }
+        return true;
+      }
+      lbOffline = true;
+      if(!$("lbOverlay").hidden)
+        lbSetStatus(data.error ? ("同步沒有成功：" + data.error + "，請檢查班級代碼。") : LB_OFFLINE_MSG, true);
+      return false;
+    });
+  }).catch(function(){
+    lbSyncInFlight = false;
+    lbOffline = true;
+    if(!$("lbOverlay").hidden) lbSetStatus(LB_OFFLINE_MSG, true);
+    return false;
+  });
+}
+/* 答題同步節流：至少間隔 30 秒，期間的答對會在時間到時補送 */
+function syncScoreThrottled(){
+  if(!LEADERBOARD_API || !lbLoadIdentity()) return;
+  var wait = 30000 - (Date.now() - lbLastSyncAt);
+  if(wait <= 0){ syncScore(); return; }
+  if(lbThrottleTimer) return;
+  lbThrottleTimer = setTimeout(function(){
+    lbThrottleTimer = null;
+    syncScore();
+  }, wait);
+}
+/* 離開頁面時補送一次（keepalive，失敗就等下次連線） */
+function lbSyncOnLeave(){
+  if(!LEADERBOARD_API) return;
+  var id = lbLoadIdentity();
+  if(!id) return;
+  var body = JSON.stringify(lbSyncPayload(id));
+  try{
+    fetch(lbApiBase() + "/api/scores", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:body, keepalive:true
+    }).catch(function(){});
+  }catch(err){
+    if(navigator.sendBeacon){
+      navigator.sendBeacon(lbApiBase() + "/api/scores",
+        new Blob([body], { type:"application/json" }));
+    }
+  }
+}
+window.addEventListener("pagehide", lbSyncOnLeave);
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "hidden") lbSyncOnLeave();
+});
+
+function lbRow(rankLabel, whoText, whoSmall, ptsText, stars, cls){
+  var li = document.createElement("li");
+  li.className = "lb-row" + (cls ? " " + cls : "");
+  var rank = document.createElement("span");
+  rank.className = "lb-rank"; rank.textContent = rankLabel;
+  var who = document.createElement("span");
+  who.className = "lb-who"; who.textContent = whoText;
+  if(whoSmall){
+    var sm = document.createElement("small");
+    sm.textContent = " " + whoSmall;
+    who.appendChild(sm);
+  }
+  var pts = document.createElement("span");
+  pts.className = "lb-pts"; pts.textContent = ptsText;
+  if(stars !== null && stars !== undefined){
+    var st = document.createElement("small");
+    st.textContent = lbStarsText(stars);
+    pts.appendChild(st);
+  }
+  li.appendChild(rank); li.appendChild(who); li.appendChild(pts);
+  return li;
+}
+function lbRenderBoard(data, mySeat){
+  $("lbBoard").hidden = false;
+  $("lbClassTitle").textContent =
+    (data.className || "全班") + " 排行榜（共 " + (data.total||0) + " 人上榜）";
+  var topList = $("lbTopList");
+  topList.innerHTML = "";
+  if(!data.top || !data.top.length){
+    topList.appendChild(lbRow("—", "還沒有人上榜，你可以當第一個！", "", "", null, ""));
+  } else {
+    data.top.forEach(function(r){
+      var cls = (r.rank<=3 ? "r"+r.rank : "") + (r.seat===mySeat ? " mine" : "");
+      topList.appendChild(lbRow(
+        "第" + r.rank + "名",
+        r.nickname, "（" + r.seat + " 號）", r.score + " 分", r.stars, cls));
+    });
+  }
+  var mineLine = $("lbMineLine");
+  if(data.mine){
+    mineLine.textContent = "我的排名：第 " + data.mine.rank + " 名（共 " + data.total +
+      " 人）・" + data.mine.score + " 分・" + lbStarsText(data.mine.stars);
+  } else {
+    mineLine.textContent = "我還沒上榜：填好班級代碼、座號和暱稱，按「儲存並上榜」就會出現！";
+  }
+  var progList = $("lbProgressList");
+  progList.innerHTML = "";
+  if(!data.progress || !data.progress.length){
+    progList.appendChild(lbRow("—", "本週還沒有進步紀錄，繼續冒險吧！", "", "", null, ""));
+  } else {
+    data.progress.forEach(function(r, i){
+      progList.appendChild(lbRow(String(i+1), r.nickname, "（" + r.seat + " 號）",
+        "本週進步 +" + r.week_gain + " 分", null, r.seat===mySeat ? "mine" : ""));
+    });
+  }
+}
+function lbFetchBoard(){
+  if(!LEADERBOARD_API) return Promise.resolve(false);
+  var id = lbLoadIdentity();
+  if(!id){
+    $("lbBoard").hidden = true;
+    lbSetStatus("先填班級代碼、座號和暱稱，按「儲存並上榜」，就能看到全班排行榜！");
+    return Promise.resolve(false);
+  }
+  lbSetStatus("排行榜讀取中…");
+  var url = lbApiBase() + "/api/leaderboard?classCode=" +
+    encodeURIComponent(id.classCode) + "&seat=" + encodeURIComponent(id.seat);
+  return fetch(url).then(function(res){
+    return res.json().catch(function(){ return {}; }).then(function(data){
+      if(res.ok && data.ok){
+        lbOffline = false;
+        lbRenderBoard(data, id.seat);
+        lbSetStatus(lbOffline ? LB_OFFLINE_MSG : "排行榜已更新！", lbOffline);
+        return true;
+      }
+      lbSetStatus(data.error ? ("讀不到排行榜：" + data.error + "，請檢查班級代碼。") : LB_OFFLINE_MSG, true);
+      return false;
+    });
+  }).catch(function(){
+    lbOffline = true;
+    lbSetStatus(LB_OFFLINE_MSG, true);
+    return false;
+  });
+}
+function openLeaderboard(){
+  lbRenderPreview();
+  var id = lbLoadIdentity();
+  if(id){
+    $("lbClassCode").value = id.classCode;
+    $("lbSeat").value = id.seat;
+    $("lbNickname").value = id.nickname;
+  }
+  $("lbOverlay").hidden = false;
+  if(!LEADERBOARD_API){
+    $("lbComingSoon").hidden = false;
+    $("lbBoard").hidden = true;
+    lbSetStatus(id ? "你的資料已經記住了，老師開放後打開排行榜就會自動上榜！"
+                   : "可以先把班級代碼、座號和暱稱填好存起來，老師開放後就能直接上榜！");
+    return;
+  }
+  $("lbComingSoon").hidden = true;
+  /* 開啟排行榜時先同步自己的成績，再讀榜 */
+  syncScore().then(function(){ lbFetchBoard(); });
+}
+function closeLeaderboard(){
+  $("lbOverlay").hidden = true;
+  /* 管理密碼不保存：關閉面板就清掉 */
+  $("lbNewClassPw").value = "";
+  $("lbAdminPw").value = "";
+  lbDisarmReset();
+}
+$("lbBtn").addEventListener("click", openLeaderboard);
+$("lbCloseBtn").addEventListener("click", closeLeaderboard);
+$("lbSaveBtn").addEventListener("click", function(){
+  var id = {
+    classCode:$("lbClassCode").value.trim().toUpperCase(),
+    seat:Math.floor(+$("lbSeat").value),
+    nickname:$("lbNickname").value.trim().slice(0,12)
+  };
+  if(!/^[A-Z0-9]{6}$/.test(id.classCode)){
+    lbSetStatus("班級代碼是 6 碼，請跟老師確認後再填一次。", true);
+    $("lbClassCode").focus(); return;
+  }
+  if(!(id.seat >= 1 && id.seat <= 60)){
+    lbSetStatus("座號請填 1–60。", true);
+    $("lbSeat").focus(); return;
+  }
+  if(!id.nickname){
+    lbSetStatus("請填一個暱稱（不要填真名喔）。", true);
+    $("lbNickname").focus(); return;
+  }
+  lbSaveIdentity(id);
+  lbRenderPreview();
+  if(!LEADERBOARD_API){
+    lbSetStatus("已記住你的資料！" + LB_COMING_SOON_MSG);
+    return;
+  }
+  lbSetStatus("同步中…");
+  syncScore().then(function(){ lbFetchBoard(); });
+});
+$("lbRefreshBtn").addEventListener("click", function(){
+  lbRenderPreview();
+  if(!LEADERBOARD_API){ lbSetStatus(LB_COMING_SOON_MSG); return; }
+  syncScore().then(function(){ lbFetchBoard(); });
+});
+
+/* ---- 老師建班／管理（管理密碼不存入 localStorage） ---- */
+$("lbTeacherToggle").addEventListener("click", function(){
+  var box = $("lbTeacher");
+  box.hidden = !box.hidden;
+  this.setAttribute("aria-expanded", box.hidden ? "false" : "true");
+  if(!box.hidden && !LEADERBOARD_API) lbSetTeacherStatus(LB_COMING_SOON_MSG);
+});
+function lbTeacherReady(){
+  if(!LEADERBOARD_API){ lbSetTeacherStatus(LB_COMING_SOON_MSG, true); return false; }
+  return true;
+}
+function lbAdminCreds(){
+  return { classCode:$("lbAdminCode").value.trim().toUpperCase(),
+           adminPassword:$("lbAdminPw").value };
+}
+function lbAdminPost(path, payload){
+  return fetch(lbApiBase() + path, {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify(payload)
+  });
+}
+$("lbCreateClassBtn").addEventListener("click", function(){
+  if(!lbTeacherReady()) return;
+  var name = $("lbNewClassName").value.trim();
+  var pw = $("lbNewClassPw").value;
+  if(!name){ lbSetTeacherStatus("請輸入班級名稱。", true); $("lbNewClassName").focus(); return; }
+  if(pw.length < 4){ lbSetTeacherStatus("管理密碼至少 4 個字。", true); $("lbNewClassPw").focus(); return; }
+  lbSetTeacherStatus("建立中…");
+  lbAdminPost("/api/classes", { name:name, adminPassword:pw })
+    .then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(data){
+        if(res.ok && data.ok){
+          $("lbCreatedBox").hidden = false;
+          $("lbCreatedCode").textContent = data.classCode;
+          $("lbAdminCode").value = data.classCode;
+          $("lbClassCode").value = data.classCode;
+          lbSetTeacherStatus("班級「" + (data.name||name) + "」建立好了！");
+        } else {
+          lbSetTeacherStatus("建立失敗：" + (data.error || "請再試一次"), true);
+        }
+      });
+    })
+    .catch(function(){ lbSetTeacherStatus(LB_OFFLINE_MSG, true); });
+});
+$("lbDeleteSeatBtn").addEventListener("click", function(){
+  if(!lbTeacherReady()) return;
+  var creds = lbAdminCreds();
+  var seat = Math.floor(+$("lbAdminSeat").value);
+  if(!creds.classCode || !creds.adminPassword){
+    lbSetTeacherStatus("請輸入班級代碼和管理密碼。", true); return;
+  }
+  if(!(seat >= 1 && seat <= 60)){
+    lbSetTeacherStatus("請輸入要刪除的座號（1–60）。", true);
+    $("lbAdminSeat").focus(); return;
+  }
+  lbSetTeacherStatus("刪除中…");
+  lbAdminPost("/api/admin/delete",
+    { classCode:creds.classCode, adminPassword:creds.adminPassword, seat:seat })
+    .then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(data){
+        if(res.ok && data.ok){
+          lbSetTeacherStatus("已刪除 " + seat + " 號的紀錄。");
+          lbFetchBoard();
+        } else {
+          lbSetTeacherStatus("刪除失敗：" + (data.error || "請再試一次"), true);
+        }
+      });
+    })
+    .catch(function(){ lbSetTeacherStatus(LB_OFFLINE_MSG, true); });
+});
+function lbDisarmReset(){
+  lbResetArmed = false;
+  clearTimeout(lbResetArmTimer);
+  $("lbResetClassBtn").textContent = "重置全班紀錄";
+}
+$("lbResetClassBtn").addEventListener("click", function(){
+  if(!lbTeacherReady()) return;
+  var creds = lbAdminCreds();
+  if(!creds.classCode || !creds.adminPassword){
+    lbSetTeacherStatus("請輸入班級代碼和管理密碼。", true); return;
+  }
+  if(!lbResetArmed){
+    lbResetArmed = true;
+    this.textContent = "確定要清空全班紀錄？再按一次確認";
+    lbSetTeacherStatus("重置會刪掉全班所有成績紀錄，無法復原。確定請再按一次紅色按鈕。", true);
+    clearTimeout(lbResetArmTimer);
+    lbResetArmTimer = setTimeout(lbDisarmReset, 6000);
+    return;
+  }
+  lbDisarmReset();
+  lbSetTeacherStatus("重置中…");
+  lbAdminPost("/api/admin/delete",
+    { classCode:creds.classCode, adminPassword:creds.adminPassword })
+    .then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(data){
+        if(res.ok && data.ok){
+          lbSetTeacherStatus("全班紀錄已重置，學生下次同步就會重新上榜。");
+          lbFetchBoard();
+        } else {
+          lbSetTeacherStatus("重置失敗：" + (data.error || "請再試一次"), true);
+        }
+      });
+    })
+    .catch(function(){ lbSetTeacherStatus(LB_OFFLINE_MSG, true); });
+});
+$("lbExportBtn").addEventListener("click", function(){
+  if(!lbTeacherReady()) return;
+  var creds = lbAdminCreds();
+  if(!creds.classCode || !creds.adminPassword){
+    lbSetTeacherStatus("請輸入班級代碼和管理密碼。", true); return;
+  }
+  lbSetTeacherStatus("匯出中…");
+  lbAdminPost("/api/admin/export", creds)
+    .then(function(res){
+      if(!res.ok){
+        return res.json().catch(function(){ return {}; }).then(function(data){
+          lbSetTeacherStatus("匯出失敗：" + (data.error || "請再試一次"), true);
+        });
+      }
+      return res.blob().then(function(blob){
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "wenshan-leaderboard-" + creds.classCode + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+        lbSetTeacherStatus("CSV 已下載，可以用 Excel 或 Google 試算表打開。");
+      });
+    })
+    .catch(function(){ lbSetTeacherStatus(LB_OFFLINE_MSG, true); });
 });
 
 /* ============ Init ============ */
