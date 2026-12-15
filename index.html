@@ -4221,23 +4221,33 @@ function paintCanvas(canvas, id, silhouette){
    so they stay crisp with no jagged edges. */
 var W = 960, H = 640;
 /* Colliders cover each building's full visible footprint (walls, roof
-   eaves, porch, steps, stone lions, awnings, crates) so the player can
-   never walk through a wall or disappear behind a porch roof. */
+   eaves, porch, steps, stone lions, awnings, counters, crates, canopy)
+   so the player can never walk through a wall or stand under an eave.
+   The feet box in collides() is x±15, y+8..y+26, so a collider's south
+   edge sits at least 8px past the geometry's south face (the standing
+   point is then clear of the counter/eave), its north edge at least
+   26px before the north face, and its side edges within 15px of the
+   side faces. Every structure in all five areas was re-measured
+   against its 3D geometry for this. */
 var COLLIDERS = [
   {x:36,y:48,w:248,h:162},   /* school + roof eaves + steps (south edge past the steps) */
-  {x:388,y:48,w:224,h:170},  /* hall + roof + wooden porch + porch posts */
+  {x:388,y:42,w:226,h:184},  /* hall + roof + wooden porch + porch posts */
   {x:608,y:138,w:68,h:16},   /* hall side-garden fence */
   {x:376,y:164,w:52,h:40},   /* hall tea bushes (west) */
   {x:606,y:168,w:44,h:38},   /* hall tea bush (east) */
   {x:668,y:48,w:264,h:180},  /* temple + roof eaves + steps + stone lions */
-  {x:38,y:366,w:224,h:118},  /* market stalls + awnings + crates */
+  {x:38,y:366,w:224,h:118},  /* market stalls + awnings + counters + crates */
   {x:348,y:340,w:204,h:130}, /* old street houses + roof eaves */
   {x:400,y:496,w:72,h:16},   /* fence left */
   {x:488,y:496,w:72,h:16},   /* fence right */
   {x:344,y:486,w:40,h:28},   /* grandpa by the fence */
-  {x:216,y:506,w:48,h:20},   /* bench west */
-  {x:726,y:506,w:48,h:20},   /* bench east */
-  {x:36,y:214,w:150,h:54}    /* 貓空纜車站 (street station) */
+  {x:212,y:500,w:56,h:36},   /* bench west */
+  {x:722,y:500,w:56,h:36},   /* bench east */
+  {x:28,y:204,w:166,h:88},   /* 貓空纜車站 (street station) + roof + canopy */
+  {x:634,y:460,w:28,h:20},   /* 景美溪畔方向 signpost */
+  {x:636,y:210,w:24,h:24},   /* stake by the hall garden */
+  {x:670,y:450,w:24,h:24},   /* stake under the old tree */
+  {x:306,y:520,w:24,h:24}    /* stake by the river */
 ];
 var FENCE_GAP_COLLIDER = {x:468,y:496,w:24,h:16}; /* blocks once repaired */
 var LAMP_COLLIDERS = [
@@ -4278,17 +4288,19 @@ var GUIDE_POINT = {x:520,y:420,name:"登山志工爺爺"};
 var WF_RS_SIGN = {x:90,y:470,name:"沿登山步道回景美溪畔"};
 /* ---- 貓空茶山 gameplay layout (same 960x640 plane, second area) ---- */
 var MK_COLLIDERS = [
-  {x:52,y:392,w:150,h:104},  /* 貓空纜車站 building */
-  {x:76,y:176,w:148,h:96},   /* 相思木炭窯遺址 */
-  {x:452,y:96,w:216,h:110},  /* 茶葉研發推廣中心 */
-  {x:644,y:96,w:112,h:88},   /* 涼亭 */
-  {x:36,y:36,w:400,h:56},    /* NW tea terraces (raised) */
-  {x:680,y:36,w:244,h:48},   /* NE tea terraces (raised) */
-  {x:430,y:356,w:96,h:44},   /* withering racks 萎凋架 */
-  {x:516,y:420,w:88,h:44},   /* rolling table 揉捻桌 */
-  {x:214,y:420,w:76,h:44},   /* roaster 烘焙爐 */
+  {x:40,y:384,w:174,h:140},  /* 貓空纜車站 building + roof + canopy + tower */
+  {x:64,y:168,w:164,h:128},  /* 相思木炭窯遺址 dome + door + log pile */
+  {x:440,y:84,w:240,h:156},  /* 茶葉研發推廣中心 + roof + steps + bushes */
+  {x:636,y:78,w:128,h:134},  /* 涼亭 platform + pillars + cone roof */
+  {x:36,y:30,w:400,h:70},    /* NW tea terraces (raised) */
+  {x:680,y:30,w:244,h:62},   /* NE tea terraces (raised) */
+  {x:426,y:352,w:104,h:60},  /* withering racks 萎凋架 */
+  {x:512,y:396,w:96,h:100},  /* rolling table 揉捻桌 (round top) */
+  {x:212,y:404,w:70,h:84},   /* roaster 烘焙爐 + fire mouth + 指南宮站 sign */
+  {x:334,y:322,w:116,h:92},  /* tea house by the auntie + roof eaves */
   {x:366,y:426,w:52,h:40},   /* 茶農阿姨 */
-  {x:716,y:500,w:196,h:36}   /* pothole stream rocks */
+  {x:714,y:242,w:24,h:20},   /* 樟樹步道 signpost */
+  {x:716,y:496,w:196,h:60}   /* pothole stream + rock slabs */
 ];
 var MK_TREES = [
   {x:740,y:196,r:34},{x:866,y:176,r:30},{x:836,y:356,r:30},
@@ -4307,14 +4319,19 @@ var MK_GRASS_ZONES = [
 ];
 /* ---- 動物園與指南山 gameplay layout (same 960x640 plane, third area) ---- */
 var ZOO_COLLIDERS = [
-  {x:52,y:96,w:256,h:118},   /* 臺北市立動物園大門 + roof eaves */
-  {x:356,y:96,w:208,h:118},  /* 貓熊館 + bamboo grove */
-  {x:668,y:84,w:244,h:130},  /* 指南宮 + platform + steps */
-  {x:64,y:296,w:196,h:84},   /* west animal enclosure 欄舍 */
-  {x:316,y:296,w:196,h:84},  /* east conservation enclosure 保育欄舍 */
+  {x:40,y:84,w:280,h:172},   /* 臺北市立動物園大門 + roof + panda statues */
+  {x:330,y:84,w:268,h:148},  /* 貓熊館 + roof + glass front + bamboo groves */
+  {x:662,y:78,w:256,h:166},  /* 指南宮 + platform + lanterns + stone lions */
+  {x:614,y:232,w:24,h:24},   /* 指南宮山門 west pillar */
+  {x:690,y:232,w:24,h:24},   /* 指南宮山門 east pillar */
+  {x:60,y:292,w:204,h:100},  /* west animal enclosure 欄舍 + fence + hut */
+  {x:312,y:292,w:204,h:100}, /* east conservation enclosure 保育欄舍 */
   {x:620,y:288,w:130,h:150}, /* 指南山 slope west of the stairs */
   {x:830,y:288,w:82,h:150},  /* 指南山 slope east of the stairs */
-  {x:52,y:420,w:170,h:92},   /* 貓空纜車指南宮站 building */
+  {x:40,y:406,w:196,h:136},  /* 貓空纜車指南宮站 + roof + canopy + tower */
+  {x:125,y:522,w:24,h:24},   /* 動物園站方向 signpost */
+  {x:712,y:442,w:24,h:20},   /* 千階步道 signpost */
+  {x:808,y:468,w:24,h:20},   /* 景美溪畔方向 signpost */
   {x:494,y:426,w:52,h:40}    /* 保育員姐姐 */
 ];
 var ZOO_TREES = [
@@ -4335,14 +4352,22 @@ var ZOO_GRASS_ZONES = [
 
 /* ---- 景美溪畔 gameplay layout (same 960x640 plane, fourth area) ---- */
 var RS_COLLIDERS = [
-  {x:52,y:64,w:236,h:150},   /* 景美集應廟 + roof eaves + steps + stone lions */
-  {x:340,y:84,w:220,h:110},  /* 景尾老街 brick shophouses */
-  {x:612,y:64,w:300,h:120},  /* 景美夜市 stalls + awnings */
-  {x:120,y:300,w:180,h:80},  /* 河濱生態公園 pond */
-  {x:52,y:404,w:90,h:56},    /* 河濱涼亭 pavilion */
+  {x:40,y:58,w:260,h:186},   /* 景美集應廟 + double roof + lanterns + stone lions */
+  {x:332,y:80,w:236,h:132},  /* 景尾老街 shophouses + arcade 亭仔腳 + bushes */
+  {x:584,y:226,w:24,h:28},   /* 景尾 stone marker */
+  {x:594,y:58,w:336,h:132},  /* 景美夜市 stalls + awnings + counters + arch pillars */
+  {x:116,y:292,w:188,h:112}, /* 河濱生態公園 pond + egret statues */
+  {x:42,y:392,w:110,h:84},   /* 河濱涼亭 pavilion pillars + roof */
+  {x:78,y:458,w:24,h:24},    /* 回木柵老街區 signpost */
   {x:444,y:404,w:52,h:40},   /* 生態志工姐姐 */
-  {x:360,y:404,w:48,h:20},   /* park bench west */
-  {x:560,y:404,w:48,h:20},   /* park bench east */
+  {x:356,y:398,w:56,h:32},   /* park bench west */
+  {x:556,y:398,w:56,h:32},   /* park bench east */
+  {x:280,y:414,w:40,h:36},   /* bike rack west */
+  {x:320,y:414,w:40,h:36},   /* bike rack east */
+  {x:704,y:420,w:24,h:20},   /* 回動物園與指南山 signpost */
+  {x:228,y:456,w:24,h:20},   /* 仙跡岩方向 signpost */
+  {x:776,y:352,w:32,h:36},   /* 道南橋 west bridgehead stone lion */
+  {x:872,y:352,w:32,h:36},   /* 道南橋 east bridgehead stone lion */
   {x:800,y:380,w:10,h:180},  /* 道南橋 west railing */
   {x:870,y:380,w:10,h:180},  /* 道南橋 east railing */
   {x:806,y:524,w:68,h:16}    /* 道南橋 end railing over the river */
@@ -4365,23 +4390,30 @@ var RS_GRASS_ZONES = [
 
 /* ---- 仙跡岩 gameplay layout (same 960x640 plane, fifth area) ---- */
 var WF_COLLIDERS = [
-  {x:52,y:64,w:236,h:150},   /* 仙跡巖 temple + roof eaves + steps + stone lions */
-  {x:396,y:48,w:148,h:92},   /* 仙跡岩 summit boulder */
-  {x:566,y:106,w:28,h:28},   /* 一等衛星控制點 pillar */
-  {x:396,y:188,w:24,h:12},   /* summit mesa south wall (west of the stairs) */
-  {x:520,y:188,w:100,h:12},  /* summit mesa south wall (east of the stairs) */
-  {x:640,y:64,w:116,h:110},  /* 圳後山 west mound */
-  {x:796,y:64,w:116,h:110},  /* 圳後山 east mound */
+  {x:40,y:58,w:260,h:186},   /* 仙跡巖 temple + double roof + lanterns + stone lions */
+  {x:392,y:44,w:156,h:112},  /* 仙跡岩 summit boulder cluster */
+  {x:566,y:102,w:28,h:46},   /* 一等衛星控制點 pillar + sign board */
+  {x:396,y:188,w:24,h:20},   /* summit mesa south wall (west of the stairs) */
+  {x:520,y:188,w:100,h:20},  /* summit mesa south wall (east of the stairs) */
+  {x:640,y:44,w:116,h:152},  /* 圳後山 west mound */
+  {x:796,y:44,w:116,h:152},  /* 圳後山 east mound */
   {x:762,y:136,w:28,h:28},   /* 圳後山圖根點 stone pillar */
-  {x:64,y:320,w:176,h:76},   /* 步道生態觀察站 deck + sign boards */
-  {x:216,y:262,w:64,h:56},   /* 根抱石 root-wrapped boulder */
-  {x:356,y:316,w:110,h:60},  /* 步道涼亭 pavilion */
-  {x:676,y:296,w:76,h:92},   /* 竹林 west grove */
-  {x:800,y:296,w:112,h:92},  /* 竹林 east grove */
+  {x:764,y:234,w:24,h:20},   /* 圳後山 trail direction post */
+  {x:60,y:316,w:184,h:92},   /* 步道生態觀察站 deck + sign boards + flowers */
+  {x:200,y:240,w:96,h:104},  /* 根抱石 boulder + roots + canopy */
+  {x:344,y:300,w:134,h:100}, /* 步道涼亭 pavilion pillars + roof */
+  {x:672,y:292,w:80,h:108},  /* 竹林 west grove */
+  {x:796,y:292,w:116,h:108}, /* 竹林 east grove */
+  {x:724,y:394,w:24,h:20},   /* 竹林步道 direction post west */
+  {x:884,y:394,w:24,h:20},   /* 竹林步道 direction post east */
+  {x:536,y:438,w:56,h:32},   /* park bench by the guide */
+  {x:636,y:390,w:56,h:32},   /* park bench east */
   {x:494,y:400,w:52,h:40},   /* 登山志工爺爺 */
-  {x:424,y:496,w:28,h:34},   /* 仙跡岩登山口牌樓 west pillar */
-  {x:508,y:496,w:28,h:34},   /* 仙跡岩登山口牌樓 east pillar */
-  {x:330,y:548,w:300,h:20}   /* 登山口花籬 hedge */
+  {x:424,y:496,w:28,h:44},   /* 仙跡岩登山口牌樓 west pillar + base */
+  {x:508,y:496,w:28,h:44},   /* 仙跡岩登山口牌樓 east pillar + base */
+  {x:78,y:460,w:24,h:20},    /* 回景美溪畔 signpost */
+  {x:838,y:452,w:24,h:20},   /* 圳後山方向 signpost */
+  {x:330,y:532,w:300,h:36}   /* 登山口花籬 hedge */
 ];
 var WF_TREES = [
   {x:322,y:170,r:26},{x:636,y:150,r:24},{x:110,y:268,r:26},
@@ -4427,7 +4459,9 @@ var camFocus = null;
 var playerSprite = null, partnerSprite = null, grandpaSprite = null;
 var playerGhost = null, partnerGhost = null;  /* see-through outline when occluded */
 var playerOccluded = false, partnerOccluded = false;
-var playerShadow = null, partnerShadow = null, playerRing = null;
+var playerShadow = null, partnerShadow = null, playerRing = null, partnerRing = null;
+var charBillboards = [];     /* every character plane, re-aimed each frame */
+var charPlaneGeo = null;     /* shared unit plane, origin at the feet */
 var occluders = [];          /* buildings/trees that fade when hiding the player */
 var playerHeading = {x:1,y:0};   /* last world-space walk direction */
 var partnerHeading = {x:1,y:0};
@@ -4557,15 +4591,33 @@ function charTexture(id,view,flip){
   charTextures[key]=tex;
   return tex;
 }
+/* Characters are vertical planes (cylindrical billboards), NOT
+   THREE.Sprites. A sprite's whole quad takes the depth of its anchor
+   at the feet, so a stall counter or roof eave just behind the player
+   — closer to the raised camera than the feet — won the depth test
+   and ate the player's upper body even while standing in front of the
+   stall. A vertical plane has true per-fragment depth: standing in
+   front of a building the character renders in front of it, standing
+   behind it the building occludes (and then fades, see
+   updateOccluders). The plane is re-aimed at the camera azimuth and
+   stretched by 1/cos(elevation) each frame in updateCharTurn, so on
+   screen it keeps exactly the size and upright look the sprite had,
+   with the same smooth illustration texture. */
 function makeCharSprite(id,height){
-  var sp = new THREE.Sprite(new THREE.SpriteMaterial({
-    map:charTexture(id,"front",false),transparent:true,depthWrite:false}));
-  sp.center.set(0.5,0);
+  if(!charPlaneGeo){
+    charPlaneGeo = new THREE.PlaneGeometry(1,1);
+    charPlaneGeo.translate(0,0.5,0);   /* origin at the feet */
+  }
+  var sp = new THREE.Mesh(charPlaneGeo, new THREE.MeshBasicMaterial({
+    map:charTexture(id,"front",false),transparent:true,depthWrite:false,
+    alphaTest:0.01,side:THREE.DoubleSide,toneMapped:false}));
   sp.scale.set(height,height,1);
   sp.renderOrder = 5;
+  sp.rotation.order = "YXZ";
   sp.userData = {id:id,height:height,view:"front",flip:false,
                  targetView:"front",targetFlip:false,turn:1,zoomScale:1};
   scene3d.add(sp);
+  charBillboards.push(sp);
   return sp;
 }
 /* Ask a character to face a new direction; the turn itself is animated
@@ -4597,8 +4649,23 @@ function updateCharTurn(sp,dt){
   }
   var squash=u.turn<1?Math.max(0.14,Math.abs(Math.cos(Math.PI*u.turn))):1;
   var stretch=u.turn<1?1+0.07*Math.sin(Math.PI*u.turn):1;
-  sp.scale.set(u.height*u.zoomScale*squash,u.height*u.zoomScale*stretch,1);
-  sp.material.rotation=u.turn<1?Math.sin(Math.PI*u.turn)*0.07*(u.targetFlip?-1:1):0;
+  /* aim the plane at the camera (yaw only, staying vertical) and
+     stretch it against the camera elevation so its on-screen height
+     matches the old sprite in 俯視 / 平視 / 全景 alike */
+  var elevStretch=1;
+  if(camera3d){
+    var wp=new THREE.Vector3();
+    sp.getWorldPosition(wp);
+    var dx=camera3d.position.x-wp.x, dz=camera3d.position.z-wp.z;
+    var dy=camera3d.position.y-wp.y;
+    var horiz=Math.sqrt(dx*dx+dz*dz);
+    if(horiz>0.001)sp.rotation.y=Math.atan2(dx,dz);
+    var cosEl=horiz/Math.max(0.001,Math.sqrt(horiz*horiz+dy*dy));
+    elevStretch=clamp(1/Math.max(0.45,cosEl),0.95,1.95);
+  }
+  sp.scale.set(u.height*u.zoomScale*squash,
+               u.height*u.zoomScale*stretch*elevStretch,1);
+  sp.rotation.z=u.turn<1?Math.sin(Math.PI*u.turn)*0.07*(u.targetFlip?-1:1):0;
 }
 /* Pick front/back/side from a camera-relative heading (sx right, sy down),
    with hysteresis so diagonals do not flicker between views. */
@@ -4688,70 +4755,114 @@ function updateCamUI(){
                  : (inMaokong()? "3D 貓空茶山・拖曳轉視角・V 切換"
                                : "3D 老街區・拖曳轉視角・V 切換")))));
 }
-/* ---- occlusion fade: whenever a building or tree canopy sits on the
-   sight line between the camera and the player (or partner) — from any
-   orbit angle, in any camera mode — it turns translucent and the
-   character also shows as a see-through outline, so nobody can ever
-   vanish behind a wall, eave or tree. ---- */
+/* ---- occlusion fade: whenever a building, stall, pavilion, temple
+   eave or tree canopy sits on the sight line between the camera and
+   the player (or partner) — from any orbit angle, in any camera
+   mode — it turns translucent and the character also shows as a
+   see-through outline over a bright ground ring, so nobody can ever
+   vanish behind a wall, awning, eave or tree. Standing in FRONT of
+   a building never triggers this: the sight segment ends at the
+   character, before the building behind them. ---- */
 function registerOccluder(group,rect,fadeTo,height,area){
   var mats=[];
   group.traverse(function(o){
-    if(o.isMesh && o.material && mats.indexOf(o.material)<0)mats.push(o.material);
+    if(o.isMesh && o.material && !mats.some(function(e){return e.m===o.material;})){
+      /* remember each material's own opacity/flags (e.g. the panda
+         house glass) so fading restores them instead of forcing 1 */
+      mats.push({m:o.material,base:o.material.opacity,
+                 baseTransparent:o.material.transparent,
+                 baseDepthWrite:o.material.depthWrite});
+    }
   });
   occluders.push({group:group,rect:rect,mats:mats,opacity:1,
                   fadeTo:fadeTo||0.3,height:height||4,area:area||"street"});
 }
-/* Does the 3D sight line camera -> character head pass through this
-   occluder's footprint below its roof/canopy height? Sampled along the
-   segment; samples right at the character are ignored so standing
-   against a wall does not fade the wall behind you. */
-function sightBlocked(o,cam,tx,tz){
+/* Exact segment-vs-footprint test (slab method, no sampling gaps):
+   does any sight line from the camera to the character — centre and
+   both shoulders, at shin / waist / head height — cross this
+   occluder's footprint below its roof/canopy height? The previous
+   sampled test aimed only at the head and stepped over the exact
+   strip where a low stall awning or house eave hides the body in
+   俯視, so those never faded. */
+function sightBlocked(o,cam,charX,charY,groundH,charH){
   var r=o.rect;
-  for(var s=2;s<=22;s++){
-    var t=s/24;
-    var wx=cam.x+(tx-cam.x)*t, wz=cam.z+(tz-cam.z)*t;
-    var wy=cam.y+(1.55-cam.y)*t;
-    if(wy>=o.height)continue;
-    var mx=wx*20+480, my=wz*20+320;
-    if(mx>r.x&&mx<r.x+r.w&&my>r.y&&my<r.y+r.h)return true;
+  var camX=cam.x*20+480, camY=cam.z*20+320;
+  var dx=charX-camX, dy=charY-camY;
+  var len=Math.sqrt(dx*dx+dy*dy);
+  if(len<1)return false;
+  var perpX=-dy/len, perpY=dx/len;
+  var offsets=[-11,0,11];
+  var heights=[0.08,0.45,0.8];
+  for(var oi=0;oi<offsets.length;oi++){
+    var tx=charX+perpX*offsets[oi], ty=charY+perpY*offsets[oi];
+    /* a shoulder sample landing inside the footprint while the centre
+       stands clear in front is a plane-edge artifact of the diagonal
+       view, not occlusion; the centre sample still catches standing
+       truly under an arch or pavilion roof */
+    if(offsets[oi]!==0 && tx>r.x&&tx<r.x+r.w&&ty>r.y&&ty<r.y+r.h)continue;
+    var sx=tx-camX, sy=ty-camY;
+    var t0=0, t1=1;
+    /* slab clip against the footprint rect */
+    if(Math.abs(sx)<0.0001){ if(camX<r.x||camX>r.x+r.w)continue; }
+    else{
+      var ta=(r.x-camX)/sx, tb=(r.x+r.w-camX)/sx;
+      t0=Math.max(t0,Math.min(ta,tb)); t1=Math.min(t1,Math.max(ta,tb));
+    }
+    if(Math.abs(sy)<0.0001){ if(camY<r.y||camY>r.y+r.h)continue; }
+    else{
+      var tc=(r.y-camY)/sy, td=(r.y+r.h-camY)/sy;
+      t0=Math.max(t0,Math.min(tc,td)); t1=Math.min(t1,Math.max(tc,td));
+    }
+    if(t0>t1||t1<0.02||t0>0.99)continue;
+    var tA=Math.max(t0,0), tB=Math.min(t1,0.99);
+    for(var hi=0;hi<heights.length;hi++){
+      var targetH=groundH+charH*heights[hi];
+      var wyA=cam.y+(targetH-cam.y)*tA;
+      var wyB=cam.y+(targetH-cam.y)*tB;
+      if(Math.min(wyA,wyB)<o.height-0.04)return true;
+    }
   }
   return false;
 }
 function updateOccluders(dt){
   if(!camera3d)return;
   var cam=camera3d.position;
-  var px=W2X(state.player.x), pz=W2Z(state.player.y);
-  var qx=W2X(partner.x), qz=W2Z(partner.y);
+  var pGround=zooGroundH(state.player.x,state.player.y);
+  var qGround=zooGroundH(partner.x,partner.y);
   playerOccluded=false; partnerOccluded=false;
   for(var i=0;i<occluders.length;i++){
     var o=occluders[i];
     if(o.area!==state.area)continue;
-    var blockP=sightBlocked(o,cam,px,pz);
-    var blockQ=sightBlocked(o,cam,qx,qz);
+    var blockP=sightBlocked(o,cam,state.player.x,state.player.y,pGround,2.35);
+    var blockQ=sightBlocked(o,cam,partner.x,partner.y,qGround,1.75);
     if(blockP)playerOccluded=true;
     if(blockQ)partnerOccluded=true;
     var target=(blockP||blockQ)? o.fadeTo : 1;
-    o.opacity+=(target-o.opacity)*Math.min(1,dt*8);
+    o.opacity+=(target-o.opacity)*Math.min(1,dt*12);
     if(Math.abs(o.opacity-target)<0.01)o.opacity=target;
     var faded=o.opacity<0.99;
     for(var j=0;j<o.mats.length;j++){
-      var m=o.mats[j];
-      if(m.transparent!==faded){ m.transparent=faded; m.needsUpdate=true; }
-      m.opacity=o.opacity;
-      m.depthWrite=!faded;
+      var e=o.mats[j], m=e.m;
+      var wantTransparent=faded||e.baseTransparent;
+      if(m.transparent!==wantTransparent){ m.transparent=wantTransparent; m.needsUpdate=true; }
+      m.opacity=e.base*o.opacity;
+      m.depthWrite=faded? false : e.baseDepthWrite;
     }
   }
+  if(playerOccluded&&playerRing)playerRing.material.opacity=1;
+  if(partnerOccluded&&partnerRing)partnerRing.material.opacity=1;
   /* ghost outlines: fade in only while actually hidden */
   [[playerGhost,playerSprite,playerOccluded],
    [partnerGhost,partnerSprite,partnerOccluded]].forEach(function(g){
     var ghost=g[0], main=g[1];
     if(!ghost||!main)return;
-    var goal=g[2]? 0.45 : 0;
-    ghost.material.opacity+=(goal-ghost.material.opacity)*Math.min(1,dt*9);
+    var goal=g[2]? 0.6 : 0;
+    ghost.material.opacity+=(goal-ghost.material.opacity)*Math.min(1,dt*14);
     ghost.visible=ghost.material.opacity>0.02;
     if(ghost.visible){
       ghost.position.copy(main.position);
       ghost.scale.copy(main.scale);
+      ghost.rotation.copy(main.rotation);
       if(ghost.material.map!==main.material.map){
         ghost.material.map=main.material.map;
         ghost.material.needsUpdate=true;
@@ -4935,7 +5046,7 @@ function buildMaokongScene(){
   makeCabin(G,mkA,mkB,0.12,0x57b8d6);
   makeCabin(G,mkA,mkB,0.45,0xf2b33d);
   makeCabin(G,mkA,mkB,0.78,0xd9534f);
-  registerOccluder(station,{x:52,y:392,w:150,h:104},0.28,4.2,"maokong");
+  registerOccluder(station,{x:43,y:386,w:168,h:127},0.28,4.6,"maokong");
   /* ---- 相思木炭窯遺址 brick kiln ---- */
   var kiln=new THREE.Group();
   kiln.position.set(W2X(150),0,W2Z(224)); G.add(kiln);
@@ -4956,7 +5067,7 @@ function buildMaokongScene(){
     var log=cyl3(kiln,0.3,0.3,2.2,0x8a5a33,lp[0],0.32+(i===2?0.55:0),lp[1],{seg:10});
     log.rotation.z=Math.PI/2;
   });
-  registerOccluder(kiln,{x:76,y:176,w:148,h:96},0.3,3.4,"maokong");
+  registerOccluder(kiln,{x:56,y:173,w:156,h:111},0.3,3.6,"maokong");
   /* kiln smoke puffs (animated) */
   for(var sm=0;sm<5;sm++){
     var puff=ball3(G,0.42,0xffffff,W2X(150)+1.5,4.4,W2Z(224)-0.6,
@@ -4980,7 +5091,7 @@ function buildMaokongScene(){
   box3(center,4.2,0.32,1.2,0xe8d9ae,0,0.16,3.3);
   ball3(center,0.7,0x35a86b,-5.6,0.58,2.4);
   ball3(center,0.7,0x57a84f,5.6,0.58,2.4);
-  registerOccluder(center,{x:452,y:96,w:216,h:110},0.28,4.6,"maokong");
+  registerOccluder(center,{x:444,y:87,w:232,h:142},0.28,5.0,"maokong");
   /* ---- 涼亭 pavilion ---- */
   var pav=new THREE.Group();
   pav.position.set(W2X(700),0,W2Z(140)); G.add(pav);
@@ -4994,7 +5105,7 @@ function buildMaokongScene(){
   ball3(pav,0.3,0xf2b33d,0,5.1,0);
   box3(pav,4.4,0.18,0.7,0xa06a3a,0,0.95,1.55);
   box3(pav,4.4,0.18,0.7,0xa06a3a,0,0.95,-1.55);
-  registerOccluder(pav,{x:644,y:96,w:112,h:88},0.3,4.4,"maokong");
+  registerOccluder(pav,{x:642,y:82,w:116,h:116},0.3,5.2,"maokong");
   /* ---- 樟樹步道 boardwalk + signpost ---- */
   for(var bw=0;bw<9;bw++)
     patch3(G,742,196+bw*26,64,20,bw%2?0xc98d54:0xb57a45,0.04);
@@ -5028,14 +5139,14 @@ function buildMaokongScene(){
     cyl3(racks,0.06,0.06,1.25,0x7a4b28,rx-0.6,0.62,-0.9,{seg:8});
     cyl3(racks,0.06,0.06,1.25,0x7a4b28,rx+0.6,0.62,-0.9,{seg:8});
   });
-  registerOccluder(racks,{x:430,y:356,w:96,h:44},0.4,1.7,"maokong");
+  registerOccluder(racks,{x:433,y:356,w:90,h:44},0.4,1.7,"maokong");
   var table=new THREE.Group(); table.position.set(W2X(560),0,W2Z(442)); G.add(table);
   cyl3(table,2.1,2.1,0.22,0xa06a3a,0,1.05,0,{seg:20});
   cyl3(table,0.24,0.34,1,0x7a4b28,0,0.5,0,{seg:10});
   ball3(table,0.85,0x57a84f,0,1.32,0,{cast:false,sy:0.45});
   ball3(table,0.5,0x8fce62,-0.9,1.28,0.5,{cast:false,sy:0.45});
   ball3(table,0.5,0x35a86b,0.9,1.28,-0.4,{cast:false,sy:0.45});
-  registerOccluder(table,{x:516,y:420,w:88,h:44},0.4,1.8,"maokong");
+  registerOccluder(table,{x:518,y:400,w:84,h:84},0.4,1.9,"maokong");
   var roaster=new THREE.Group(); roaster.position.set(W2X(252),0,W2Z(442)); G.add(roaster);
   cyl3(roaster,1.5,1.7,1.5,0xc0392b,0,0.75,0,{seg:16});
   cyl3(roaster,1.62,1.62,0.22,0x7a2a20,0,1.55,0,{seg:16});
@@ -5043,17 +5154,18 @@ function buildMaokongScene(){
   ball3(roaster,0.4,0xf2994a,0,0.5,1.62,{cast:false,sy:0.85,
     material:new THREE.MeshBasicMaterial({color:0xf2994a})});
   cyl3(roaster,0.3,0.36,1.3,0x8a5a33,1.15,2.1,-0.5,{seg:10});
-  registerOccluder(roaster,{x:214,y:420,w:76,h:44},0.4,2.2,"maokong");
+  registerOccluder(roaster,{x:218,y:408,w:68,h:68},0.4,2.8,"maokong");
   /* tea house corner by the auntie */
   var teahouse=new THREE.Group(); teahouse.position.set(W2X(392),0,W2Z(392)); G.add(teahouse);
   box3(teahouse,4.6,2.4,3,0xf2e2c4,0,1.2,-1.4);
   roof3(teahouse,3.8,5.4,1,0x8a5a33,0,2.4,-1.4,Math.PI/2);
   windows3(teahouse,0,1.5,0.12,2,2.2,1.1,1,0x8a5a33,0xfff8e6);
+  registerOccluder(teahouse,{x:338,y:326,w:108,h:76},0.28,3.5,"maokong");
   /* trees + lamps */
   MK_TREES.forEach(function(t){
     var ts=1.05+t.r/55;
     var tg=tree3(G,W2X(t.x),W2Z(t.y),ts);
-    var cr=Math.round(36*ts);
+    var cr=Math.round(40*ts);  /* canopy extent in map px */
     registerOccluder(tg,{x:t.x-cr,y:t.y-cr,w:cr*2,h:cr*2},0.35,3.8*ts,"maokong");
   });
   [[-27,-13],[-27,-3],[-27,7],[27,-12],[27,-2],[27,7],[-19,-19],[-8,-20],[4,-20],[15,-19],
@@ -5189,7 +5301,7 @@ function buildZooScene(){
     ball3(zooGate,0.16,0x263238,sx-0.2,2.0,4.1,{cast:false});
     ball3(zooGate,0.16,0x263238,sx+0.2,2.0,4.1,{cast:false});
   });
-  registerOccluder(zooGate,{x:52,y:96,w:256,h:118},0.28,4.8,"zoo");
+  registerOccluder(zooGate,{x:44,y:89,w:272,h:155},0.28,5.2,"zoo");
   /* ---- 貓熊館 panda house + bamboo grove ---- */
   var pandaHouse=new THREE.Group();
   pandaHouse.position.set(W2X(460),0,W2Z(155)); G.add(pandaHouse);
@@ -5220,7 +5332,7 @@ function buildZooScene(){
     cyl3(pandaHouse,0.09,0.11,4.2,0x57a84f,bx3,2.1,bz3,{seg:8});
     ball3(pandaHouse,0.5,0x35a86b,bx3,4.3,bz3,{sy:0.7});
   }
-  registerOccluder(pandaHouse,{x:356,y:96,w:208,h:118},0.28,4.7,"zoo");
+  registerOccluder(pandaHouse,{x:330,y:89,w:260,h:132},0.28,5.3,"zoo");
   /* ---- animal enclosures 欄舍 ---- */
   function enclosure(cx,cy,west){
     var g=new THREE.Group(); g.position.set(W2X(cx),0,W2Z(cy)); G.add(g);
@@ -5273,18 +5385,20 @@ function buildZooScene(){
       ball3(g,0.65,0x35a86b,-0.9,0.5,-1.25);
       ball3(g,0.55,0x57a84f,1.9,0.45,1.35);
     }
-    registerOccluder(g,{x:cx-98,y:cy-42,w:196,h:84},0.4,2.6,"zoo");
+    registerOccluder(g,{x:cx-94,y:cy-40,w:188,h:80},0.4,3.9,"zoo");
     return g;
   }
   enclosure(162,338,true);
   enclosure(414,338,false);
   /* ---- 指南山 slope + 千階步道 stairs ---- */
   function hillBand(x,y,w,levels){
+    var hg=new THREE.Group(); G.add(hg);
     for(var i=0;i<levels;i++){
       var hy=y+i*16, hh=0.6+i*0.6;
-      var step=box3(G,w/20,hh,0.82,i%2?0x3f9142:0x4da866,W2X(x+w/2),hh/2,W2Z(hy+8));
+      var step=box3(hg,w/20,hh,0.82,i%2?0x3f9142:0x4da866,W2X(x+w/2),hh/2,W2Z(hy+8));
       step.castShadow=false;
     }
+    registerOccluder(hg,{x:x,y:y,w:w,h:levels*16},0.35,5.6,"zoo");
   }
   hillBand(620,282,130,9);
   hillBand(830,282,82,9);
@@ -5336,7 +5450,7 @@ function buildZooScene(){
     ball3(temple,0.44,0x7d94a6,sx,1.85,3.7);
   });
   box3(temple,4.4,0.32,1.1,0xd9c9a3,0,0.16,3.9);
-  registerOccluder(temple,{x:668,y:84,w:244,h:130},0.28,6.4,"zoo");
+  registerOccluder(temple,{x:662,y:83,w:252,h:152},0.28,7.0,"zoo");
   /* temple gate 牌樓 at the south-west corner (quest goal) */
   var gate=new THREE.Group(); gate.position.set(W2X(664),0,W2Z(244)); G.add(gate);
   cyl3(gate,0.2,0.24,3.6,0xc0392b,-1.9,1.8,0,{seg:10});
@@ -5345,6 +5459,7 @@ function buildZooScene(){
   roof3(gate,1.3,6.2,0.85,0xe07f2e,0,3.8,0,Math.PI/2);
   box3(gate,2.4,0.72,0.16,0x173b2a,0,2.95,0.24,{cast:false});
   ball3(gate,0.2,0xf2b33d,0,4.85,0);
+  registerOccluder(gate,{x:602,y:228,w:124,h:34},0.3,5.0,"zoo");
   /* ---- 貓空纜車指南宮站 ---- */
   var station=new THREE.Group();
   station.position.set(W2X(137),0,W2Z(466)); G.add(station);
@@ -5363,7 +5478,7 @@ function buildZooScene(){
   makeCabin(G,zooA,zooB,0.2,0xf2b33d);
   makeCabin(G,zooA,zooB,0.55,0x57b8d6);
   makeCabin(G,zooA,zooB,0.86,0xd9534f);
-  registerOccluder(station,{x:52,y:420,w:170,h:92},0.28,4.2,"zoo");
+  registerOccluder(station,{x:43,y:410,w:188,h:121},0.28,4.6,"zoo");
   /* sign toward 動物園站 / street, south of the station */
   cyl3(G,0.09,0.11,2.3,0x7a4b28,W2X(ZOO_STREET_SIGN.x),1.15,W2Z(ZOO_STREET_SIGN.y),{seg:8});
   box3(G,2.6,0.62,0.12,0x1d7a4f,W2X(ZOO_STREET_SIGN.x),2.1,W2Z(ZOO_STREET_SIGN.y),{ry:0.25});
@@ -5398,7 +5513,7 @@ function buildZooScene(){
   ZOO_TREES.forEach(function(t){
     var ts=1.05+t.r/55;
     var tg=tree3(G,W2X(t.x),W2Z(t.y),ts);
-    var cr=Math.round(36*ts);
+    var cr=Math.round(40*ts);  /* canopy extent in map px */
     registerOccluder(tg,{x:t.x-cr,y:t.y-cr,w:cr*2,h:cr*2},0.35,3.8*ts,"zoo");
   });
   [[-27,-13],[-27,-3],[-27,7],[27,-12],[27,-2],[27,7],[-19,-19],[-8,-20],[4,-20],[15,-19],
@@ -5577,7 +5692,7 @@ function buildRiversideScene(){
     ball3(temple,0.32,0x68879c,lx,2.16,3.9,{seg:12});
   });
   box3(temple,4.6,0.32,1.1,0xd9c9a3,0,0.16,4.1);
-  registerOccluder(temple,{x:52,y:64,w:236,h:150},0.28,6.2,"riverside");
+  registerOccluder(temple,{x:42,y:63,w:256,h:169},0.28,7.0,"riverside");
   /* ---- 景尾老街 brick shophouses with arcade ---- */
   var houses=new THREE.Group();
   houses.position.set(W2X(450),0,W2Z(139)); G.add(houses);
@@ -5596,7 +5711,7 @@ function buildRiversideScene(){
   box3(houses,10.9,0.3,1.15,0x7a4b28,0,2.32,2.2);
   ball3(houses,0.55,0x57a84f,-5.6,0.5,2.1);
   ball3(houses,0.5,0x35a86b,5.6,0.46,2.1);
-  registerOccluder(houses,{x:340,y:84,w:220,h:110},0.28,4.0,"riverside");
+  registerOccluder(houses,{x:338,y:87,w:224,h:114},0.28,4.3,"riverside");
   /* 景尾 stone marker by the old street */
   cyl3(G,0.16,0.2,1.5,0x8fa6b3,W2X(596),0.75,W2Z(238),{seg:10});
   ball3(G,0.34,0x7d94a6,W2X(596),1.68,W2Z(238));
@@ -5628,30 +5743,35 @@ function buildRiversideScene(){
       material:new THREE.MeshBasicMaterial({color:0xe85a54})});
     lanterns3d.push(sl);
   }
-  /* night-market arch */
-  cyl3(market,0.18,0.22,4.4,0xc0392b,-7.6,2.2,2.6,{seg:10});
-  cyl3(market,0.18,0.22,4.4,0xc0392b,7.6,2.2,2.6,{seg:10});
-  box3(market,16.4,0.55,0.45,0x8a5a33,0,4.35,2.6);
-  roof3(market,1.5,17.2,0.95,0xe07f2e,0,4.62,2.6,Math.PI/2);
-  box3(market,5.6,0.95,0.18,0x173b2a,0,3.55,2.86,{cast:false});
+  /* night-market arch + string lanterns: separate occluder group so
+     standing at a stall fades only the overhead arch/lanterns, while
+     standing behind the stalls fades the stalls themselves */
+  var archG=new THREE.Group();
+  archG.position.copy(market.position); G.add(archG);
+  cyl3(archG,0.18,0.22,4.4,0xc0392b,-7.6,2.2,2.6,{seg:10});
+  cyl3(archG,0.18,0.22,4.4,0xc0392b,7.6,2.2,2.6,{seg:10});
+  box3(archG,16.4,0.55,0.45,0x8a5a33,0,4.35,2.6);
+  roof3(archG,1.5,17.2,0.95,0xe07f2e,0,4.62,2.6,Math.PI/2);
+  box3(archG,5.6,0.95,0.18,0x173b2a,0,3.55,2.86,{cast:false});
   [-2.2,-0.75,0.75,2.2].forEach(function(lx){
-    ball3(market,0.26,0xf2b33d,lx,3.55,3.0,{cast:false,sz:0.4});
+    ball3(archG,0.26,0xf2b33d,lx,3.55,3.0,{cast:false,sz:0.4});
   });
   /* string lanterns across the market street */
   for(var row=0;row<2;row++){
     var lz=3.4+row*1.7;
-    beam3(market,new THREE.Vector3(-8.2,4.6-row*0.3,lz),
+    beam3(archG,new THREE.Vector3(-8.2,4.6-row*0.3,lz),
           new THREE.Vector3(8.2,4.6-row*0.3,lz),0.03,0x3d5566);
     for(var li=0;li<9;li++){
       var lx2=-7.2+li*1.8;
       var sag=Math.sin(li/8*Math.PI)*0.45;
-      var lant2=ball3(market,0.3,[0xd9534f,0xf2b33d,0xf2994a][li%3],
+      var lant2=ball3(archG,0.3,[0xd9534f,0xf2b33d,0xf2994a][li%3],
         lx2,4.25-row*0.3-sag,lz,{cast:false,sy:1.1,
         material:new THREE.MeshBasicMaterial({color:[0xe85a54,0xf6c453,0xf2994a][li%3]})});
       lanterns3d.push(lant2);
     }
   }
-  registerOccluder(market,{x:612,y:64,w:300,h:120},0.28,4.6,"riverside");
+  registerOccluder(market,{x:598,y:82,w:328,h:90},0.28,3.6,"riverside");
+  registerOccluder(archG,{x:594,y:164,w:336,h:72},0.3,5.6,"riverside");
   /* ---- 河濱生態公園 pond + pavilion + benches ---- */
   var pond=new THREE.Mesh(new THREE.CircleGeometry(3.6,26),
     new THREE.MeshStandardMaterial({color:0x57b8d6,roughness:0.25,metalness:0}));
@@ -5684,7 +5804,7 @@ function buildRiversideScene(){
   ball3(pav,0.24,0xf2b33d,0,3.85,0);
   box3(pav,3.4,0.18,0.7,0xa06a3a,0,0.62,0);
   box3(pav,3.4,0.5,0.14,0x8a5a33,0,1.0,-0.42);
-  registerOccluder(pav,{x:52,y:404,w:90,h:56},0.35,3.4,"riverside");
+  registerOccluder(pav,{x:47,y:396,w:100,h:72},0.35,3.8,"riverside");
   [[384,414],[584,414]].forEach(function(pp){
     box3(G,2.3,0.16,0.62,0xa06a3a,W2X(pp[0]),0.55,W2Z(pp[1]));
     box3(G,2.3,0.5,0.14,0x8a5a33,W2X(pp[0]),0.95,W2Z(pp[1])-0.3);
@@ -5784,7 +5904,7 @@ function buildRiversideScene(){
   RS_TREES.forEach(function(t){
     var ts=1.05+t.r/55;
     var tg=tree3(G,W2X(t.x),W2Z(t.y),ts);
-    var cr=Math.round(36*ts);
+    var cr=Math.round(40*ts);  /* canopy extent in map px */
     registerOccluder(tg,{x:t.x-cr,y:t.y-cr,w:cr*2,h:cr*2},0.35,3.8*ts,"riverside");
   });
   [[-27,-13],[-27,-3],[-27,7],[27,-12],[27,-2],[27,7],[-19,-19],[-8,-20],[4,-20],[15,-19],
@@ -5927,7 +6047,7 @@ function buildWanfangScene(){
     ball3(temple,0.32,0x68879c,lx,2.16,3.9,{seg:12});
   });
   box3(temple,4.6,0.32,1.1,0xd9c9a3,0,0.16,4.1);
-  registerOccluder(temple,{x:52,y:64,w:236,h:150},0.28,6.2,"wanfang");
+  registerOccluder(temple,{x:42,y:63,w:256,h:169},0.28,7.0,"wanfang");
   /* ---- 仙跡岩 summit mesa + boulder with footprint hollow ---- */
   var mesa=new THREE.Group(); G.add(mesa);
   box3(mesa,11.2,1.9,7.6,0x7d9a6b,W2X(508),0.95,W2Z(120));
@@ -5967,12 +6087,14 @@ function buildWanfangScene(){
   ball3(rock,0.55,0x57a84f,-1.7,2.35,0.9,{cast:false,sy:0.4});
   ball3(rock,0.45,0x35a86b,1.85,2.1,0.85,{cast:false,sy:0.4});
   ball3(rock,0.34,0x8fce62,1.15,3.15,-0.5,{cast:false,sy:0.7});
-  registerOccluder(rock,{x:396,y:48,w:148,h:92},0.3,5.6,"wanfang");
+  registerOccluder(rock,{x:394,y:46,w:150,h:99},0.3,5.6,"wanfang");
   /* 一等衛星控制點 pillar on the east plateau */
-  cyl3(G,0.34,0.44,1.5,0xd9d2c2,W2X(580),2.65,W2Z(120),{seg:10});
-  box3(G,0.85,0.22,0.85,0x8fa6b3,W2X(580),3.5,W2Z(120));
-  ball3(G,0.2,0xf2b33d,W2X(580),3.78,W2Z(120),{cast:false});
-  box3(G,1.5,0.9,0.1,0x173b2a,W2X(580),2.6,W2Z(136),{cast:false});
+  var pillarG=new THREE.Group(); G.add(pillarG);
+  cyl3(pillarG,0.34,0.44,1.5,0xd9d2c2,W2X(580),2.65,W2Z(120),{seg:10});
+  box3(pillarG,0.85,0.22,0.85,0x8fa6b3,W2X(580),3.5,W2Z(120));
+  ball3(pillarG,0.2,0xf2b33d,W2X(580),3.78,W2Z(120),{cast:false});
+  box3(pillarG,1.5,0.9,0.1,0x173b2a,W2X(580),2.6,W2Z(136),{cast:false});
+  registerOccluder(pillarG,{x:566,y:102,w:28,h:36},0.35,4.0,"wanfang");
   /* viewpoint railing along the plateau south edge */
   beam3(G,new THREE.Vector3(W2X(524),3.05,W2Z(194)),
         new THREE.Vector3(W2X(616),3.05,W2Z(194)),0.06,0x8a5a33);
@@ -6002,7 +6124,7 @@ function buildWanfangScene(){
   cyl3(hill,0.07,0.09,1.9,0x7a4b28,W2X(806),0.95,W2Z(178),{seg:8});
   box3(hill,2.0,0.85,0.1,0x173b2a,W2X(806),1.95,W2Z(178),{ry:-0.3});
   ball3(hill,0.24,0xf2b33d,W2X(806),1.95,W2Z(178)+0.12,{cast:false,sz:0.4});
-  registerOccluder(hill,{x:640,y:64,w:272,h:110},0.35,4.6,"wanfang");
+  registerOccluder(hill,{x:626,y:44,w:300,h:142},0.35,2.6,"wanfang");
   /* trail direction posts */
   [[776,244,0x2477a8],[736,404,0x1d7a4f],[896,404,0x2477a8]].forEach(function(pp){
     cyl3(G,0.07,0.09,2.2,0x3d5566,W2X(pp[0]),1.1,W2Z(pp[1]),{seg:8});
@@ -6035,7 +6157,7 @@ function buildWanfangScene(){
   });
   for(var st2=0;st2<6;st2++)
     ball3(bamboo,0.42,0xcbb98f,W2X(768+(st2%2)*16),0.1,W2Z(308+st2*14),{seg:10,sy:0.35,cast:false});
-  registerOccluder(bamboo,{x:676,y:296,w:236,h:92},0.35,4.4,"wanfang");
+  registerOccluder(bamboo,{x:672,y:292,w:240,h:99},0.35,5.2,"wanfang");
   /* ---- 步道生態觀察站: wooden deck, ecology sign boards, flower beds ---- */
   var eco=new THREE.Group();
   eco.position.set(W2X(152),0,W2Z(358)); G.add(eco);
@@ -6078,7 +6200,7 @@ function buildWanfangScene(){
   ball3(rootRock,1.05,0x35a86b,-1.05,3.55,0.3,{seg:12});
   ball3(rootRock,1.05,0x57a84f,1.05,3.6,-0.25,{seg:12});
   ball3(rootRock,0.7,0x8fce62,-0.35,4.75,0.4,{seg:12});
-  registerOccluder(rootRock,{x:216,y:262,w:64,h:56},0.35,4.6,"wanfang");
+  registerOccluder(rootRock,{x:205,y:245,w:86,h:90},0.35,5.5,"wanfang");
   /* ---- park pavilion + benches + flower beds ---- */
   var pav=new THREE.Group();
   pav.position.set(W2X(411),0,W2Z(346)); G.add(pav);
@@ -6089,7 +6211,7 @@ function buildWanfangScene(){
   ball3(pav,0.26,0xf2b33d,0,4.05,0);
   box3(pav,4.2,0.18,0.75,0xa06a3a,0,0.65,0);
   box3(pav,4.2,0.5,0.14,0x8a5a33,0,1.05,-0.48);
-  registerOccluder(pav,{x:356,y:316,w:110,h:60},0.35,3.6,"wanfang");
+  registerOccluder(pav,{x:349,y:304,w:124,h:84},0.35,4.1,"wanfang");
   [[560,452],[660,404]].forEach(function(pp){
     box3(G,2.3,0.16,0.62,0xa06a3a,W2X(pp[0]),0.55,W2Z(pp[1]));
     box3(G,2.3,0.5,0.14,0x8a5a33,W2X(pp[0]),0.95,W2Z(pp[1])-0.3);
@@ -6120,7 +6242,7 @@ function buildWanfangScene(){
       material:new THREE.MeshBasicMaterial({color:0xe85a54})});
     lanterns3d.push(lant2);
   });
-  registerOccluder(arch,{x:424,y:496,w:112,h:34},0.3,4.6,"wanfang");
+  registerOccluder(arch,{x:406,y:492,w:148,h:40},0.3,5.0,"wanfang");
   /* 長壽梯: broad stone steps climbing north from the arch */
   for(var ds2=0;ds2<5;ds2++){
     box3(G,3.2,0.22+ds2*0.1,0.85,ds2%2?0xd9c9a3:0xcbb98f,
@@ -6161,7 +6283,7 @@ function buildWanfangScene(){
   WF_TREES.forEach(function(t){
     var ts=1.05+t.r/55;
     var tg=tree3(G,W2X(t.x),W2Z(t.y),ts);
-    var cr=Math.round(36*ts);
+    var cr=Math.round(40*ts);  /* canopy extent in map px */
     registerOccluder(tg,{x:t.x-cr,y:t.y-cr,w:cr*2,h:cr*2},0.35,3.8*ts,"wanfang");
   });
   [[-27,-13],[-27,-3],[-27,7],[27,-12],[27,-2],[27,7],[-19,-19],[-8,-20],[4,-20],[15,-19],
@@ -6375,7 +6497,7 @@ function buildScene3D(){
   cyl3(school,0.05,0.05,3.4,0x7a4b28,4.9,5.4,1.6,{seg:8});
   flagMesh = box3(school,1.5,0.85,0.05,0x35a86b,5.7,6.65,1.6,{cast:false});
   ball3(school,0.22,0xf2b33d,5.35,6.65,1.66,{cast:false,sx:1,sy:1,sz:0.3});
-  registerOccluder(school,{x:36,y:48,w:248,h:162},0.28,4.7);
+  registerOccluder(school,{x:35,y:51,w:250,h:150},0.28,4.7);
 
   /* ---- 文山公民會館 hall (日治時期校長宿舍，1927 年興建) ---- */
   var hall = new THREE.Group(); hall.position.set(W2X(500),0,W2Z(118)); streetGroup.add(hall);
@@ -6391,7 +6513,7 @@ function buildScene3D(){
   ball3(hall,0.75,0x35a86b,-5.9,0.62,2.6);                 /* tea bushes */
   ball3(hall,0.6,0x57a84f,-5.2,0.5,3.5);
   ball3(hall,0.65,0x2e7d46,6.4,0.55,3.4);
-  registerOccluder(hall,{x:388,y:48,w:224,h:170},0.28,4.6);
+  registerOccluder(hall,{x:386,y:42,w:228,h:171},0.28,5.1);
 
   /* ---- 集應廟 temple ---- */
   var temple = new THREE.Group(); temple.position.set(W2X(800),0,W2Z(118)); streetGroup.add(temple);
@@ -6420,7 +6542,7 @@ function buildScene3D(){
     ball3(temple,0.46,0x7d94a6,lx,1.1,4.6,{seg:12});
     ball3(temple,0.3,0x68879c,lx,1.52,4.6,{seg:12});
   });
-  registerOccluder(temple,{x:668,y:48,w:264,h:180},0.28,5.4);
+  registerOccluder(temple,{x:668,y:44,w:264,h:174},0.28,5.4);
 
   /* ---- 木柵市場 market stalls ---- */
   var market = new THREE.Group(); market.position.set(W2X(150),0,W2Z(418)); streetGroup.add(market);
@@ -6449,7 +6571,7 @@ function buildScene3D(){
     box3(market,0.85,0.7,0.85,0xc98d54,sx-1.1,0.35,2.4);
     box3(market,0.85,0.7,0.85,0xa06a3a,sx+1.15,0.35,2.4);
   }
-  registerOccluder(market,{x:38,y:366,w:224,h:118},0.28,3.0);
+  registerOccluder(market,{x:41,y:366,w:218,h:109},0.28,3.1);
 
   /* ---- old-street houses ---- */
   var houses = new THREE.Group(); houses.position.set(W2X(450),0,W2Z(398)); streetGroup.add(houses);
@@ -6461,13 +6583,13 @@ function buildScene3D(){
   box3(houses,2,0.8,0.12,0x2477a8, 2.9,1.15,2.46,{cast:false});
   ball3(houses,0.6,0x57a84f,-5.1,0.5,1.8);
   ball3(houses,0.55,0x35a86b,5.1,0.46,1.8);
-  registerOccluder(houses,{x:348,y:340,w:204,h:130},0.28,3.6);
+  registerOccluder(houses,{x:348,y:338,w:204,h:120},0.28,3.9);
 
   /* ---- trees (gameplay trees + background ring) ---- */
   TREES.forEach(function(t){
     var ts=0.95+t.r/60;
     var tg=tree3(streetGroup,W2X(t.x),W2Z(t.y),ts);
-    var cr=Math.round(34*ts);  /* canopy radius in map px */
+    var cr=Math.round(40*ts);  /* canopy extent in map px */  /* canopy radius in map px */
     registerOccluder(tg,{x:t.x-cr,y:t.y-cr,w:cr*2,h:cr*2},0.35,3.6*ts);
   });
   [[-27,-13],[-27,-3],[-27,7],[27,-12],[27,-2],[27,7],[-19,-19],[-8,-20],[4,-20],[15,-19],
@@ -6519,6 +6641,8 @@ function buildScene3D(){
   for(var lf=0;lf<7;lf++)
     ball3(fenceFixedGroup,0.24,0x57a84f,W2X(420+lf*20),1.78,fenceZ,{cast:false});
   fenceFixedGroup.visible=false;
+  registerOccluder(fenceBrokenGroup,{x:400,y:492,w:160,h:24},0.35,1.9);
+  registerOccluder(fenceFixedGroup,{x:400,y:492,w:160,h:24},0.35,1.9);
 
   /* ---- collectible stakes ---- */
   STAKES.forEach(function(s){
@@ -6561,7 +6685,7 @@ function buildScene3D(){
         cableB.clone().add(new THREE.Vector3(0.7,0,0.5)),0.045,0x3d5566);
   makeCabin(streetGroup,cableA,cableB,0.32,0x57b8d6);
   makeCabin(streetGroup,cableA,cableB,0.78,0xf2b33d);
-  registerOccluder(gstation,{x:36,y:214,w:150,h:54},0.3,3.8);
+  registerOccluder(gstation,{x:31,y:207,w:160,h:74},0.3,4.1);
 
   /* ---- landmark labels ---- */
   makeLabel("school","木柵國小",160,92,7.6,4.1,streetGroup);
@@ -6600,26 +6724,35 @@ function buildScene3D(){
   /* see-through outlines shown only while a building/tree hides the
      character, so the player always knows where everyone is */
   function makeGhost(id,height){
-    var sp=new THREE.Sprite(new THREE.SpriteMaterial({
+    /* same vertical plane as the character, drawn through geometry */
+    var sp=new THREE.Mesh(charPlaneGeo,new THREE.MeshBasicMaterial({
       map:charTexture(id,"front",false),transparent:true,opacity:0,
-      depthTest:false,depthWrite:false}));
-    sp.center.set(0.5,0);
+      depthTest:false,depthWrite:false,alphaTest:0.01,
+      side:THREE.DoubleSide,toneMapped:false}));
     sp.scale.set(height,height,1);
     sp.renderOrder=8;
+    sp.rotation.order="YXZ";
     sp.visible=false;
     scene3d.add(sp);
     return sp;
   }
   playerGhost=makeGhost("investigator",2.35);
   partnerGhost=makeGhost("chabao",1.75);
-  /* golden ring under the player so they stay findable in panorama;
-     depthTest off so it also shows through a wall corner */
+  /* golden ring under the player (green under the partner) so they
+     stay findable in panorama; depthTest off so the rings also show
+     through a wall corner while occluded */
   playerRing = new THREE.Mesh(new THREE.RingGeometry(0.82,1.02,36),
     new THREE.MeshBasicMaterial({color:0xf2b33d,transparent:true,opacity:0.9,
       depthTest:false,depthWrite:false,side:THREE.DoubleSide}));
   playerRing.rotation.x=-Math.PI/2; playerRing.position.y=0.06;
   playerRing.renderOrder=3;
   scene3d.add(playerRing);
+  partnerRing = new THREE.Mesh(new THREE.RingGeometry(0.6,0.76,32),
+    new THREE.MeshBasicMaterial({color:0x35a86b,transparent:true,opacity:0.75,
+      depthTest:false,depthWrite:false,side:THREE.DoubleSide}));
+  partnerRing.rotation.x=-Math.PI/2; partnerRing.position.y=0.06;
+  partnerRing.renderOrder=3;
+  scene3d.add(partnerRing);
 
   /* nearby "!" marker */
   var markC=document.createElement("canvas"); markC.width=markC.height=160;
@@ -6798,7 +6931,6 @@ function render3D(time){
   var playerGroundH=zooGroundH(state.player.x,state.player.y);
   playerSprite.position.set(W2X(state.player.x),walkBob+playerGroundH,W2Z(state.player.y));
   playerSprite.userData.zoomScale=charBoost;
-  updateCharTurn(playerSprite,dt);
   playerShadow.position.set(W2X(state.player.x),0.04+playerGroundH,W2Z(state.player.y));
   playerShadow.scale.setScalar(charBoost);
   if(playerRing){
@@ -6813,33 +6945,34 @@ function render3D(time){
   var partnerGroundH=zooGroundH(partner.x,partner.y);
   partnerSprite.position.set(W2X(partner.x),pBob+partnerGroundH,W2Z(partner.y));
   partnerSprite.userData.zoomScale=charBoost;
-  updateCharTurn(partnerSprite,dt);
   partnerShadow.position.set(W2X(partner.x),0.04+partnerGroundH,W2Z(partner.y));
   partnerShadow.scale.setScalar(charBoost);
+  if(partnerRing){
+    partnerRing.position.x=W2X(partner.x);
+    partnerRing.position.y=0.06+partnerGroundH;
+    partnerRing.position.z=W2Z(partner.y);
+    partnerRing.scale.setScalar(charBoost);
+    partnerRing.material.opacity=0.45+(1-blend)*0.4;
+  }
   var gBob=reducedMotion?0:Math.sin(t/500)*0.05;
   grandpaSprite.position.y=gBob;
   if(auntieSprite){
     auntieSprite.position.y=reducedMotion?0:Math.sin(t/460)*0.05;
     auntieSprite.userData.zoomScale=1+(1-Math.max(blend,eyeBlend))*0.5;
-    updateCharTurn(auntieSprite,dt);
-  }
+    }
   grandpaSprite.userData.zoomScale=1+(1-Math.max(blend,eyeBlend))*0.5;
-  updateCharTurn(grandpaSprite,dt);
   if(keeperSprite){
     keeperSprite.position.y=reducedMotion?0:Math.sin(t/480)*0.05;
     keeperSprite.userData.zoomScale=1+(1-Math.max(blend,eyeBlend))*0.5;
-    updateCharTurn(keeperSprite,dt);
-  }
+    }
   if(volunteerSprite){
     volunteerSprite.position.y=reducedMotion?0:Math.sin(t/470)*0.05;
     volunteerSprite.userData.zoomScale=1+(1-Math.max(blend,eyeBlend))*0.5;
-    updateCharTurn(volunteerSprite,dt);
-  }
+    }
   if(guideSprite){
     guideSprite.position.y=reducedMotion?0:Math.sin(t/490)*0.05;
     guideSprite.userData.zoomScale=1+(1-Math.max(blend,eyeBlend))*0.5;
-    updateCharTurn(guideSprite,dt);
-  }
+    }
   /* stakes bob + spin */
   STAKES.forEach(function(s,i){
     var g=stakeMeshes[s.id]; if(!g||!g.visible)return;
@@ -6915,13 +7048,15 @@ function render3D(time){
   var fx=-Math.sin(camYaw), fz=-Math.cos(camYaw);
   var eyeD=eyeDist;
   if(eyeBlend>0.01){
-    /* pull in if a wall or tree is right behind the player, so the
-       camera never ends up inside a building */
-    eyeD=Math.max(3.2,eyeDist*0.45);
-    for(var tt=1;tt>=0.45;tt-=0.05){
+    /* pull in if a wall, stall or tree is right behind the player, so
+       the camera never ends up inside a building — search all the way
+       in to shoulder distance, since a stall counter can be only a
+       step behind the player when looking back at it */
+    eyeD=1.7;
+    for(var tt=1;tt>=0.2;tt-=0.04){
       var ccx=state.player.x-fx*eyeDist*tt*20;
       var ccy=state.player.y-fz*eyeDist*tt*20;
-      if(!pointBlocked(ccx,ccy,0)){ eyeD=eyeDist*tt; break; }
+      if(!pointBlocked(ccx,ccy,6)){ eyeD=Math.max(1.7,eyeDist*tt); break; }
     }
   }
   var eyeH=clamp(2.8+camPitch*4.4,1.35,5.2)+(eyeDist-eyeD)*0.5;
@@ -6940,6 +7075,9 @@ function render3D(time){
     scene3d.fog.near=Math.max(58,dist*2.6);
     scene3d.fog.far=Math.max(135,dist*6);
   }
+  /* aim every character plane at this frame's camera (player, partner,
+     NPCs and quest friends alike) before occlusion is judged */
+  charBillboards.forEach(function(sp){ updateCharTurn(sp,dt); });
   updateOccluders(dt);
   renderer3d.render(scene3d,camera3d);
 }
@@ -6995,7 +7133,7 @@ function pointBlocked(x,y,margin){
   }
   var trees=areaTrees();
   for(var j=0;j<trees.length;j++){
-    if(dist(x,y,trees[j].x,trees[j].y)<36+margin) return true;
+    if(dist(x,y,trees[j].x,trees[j].y)<48+margin) return true;
   }
   var lamps=areaLamps();
   for(var k=0;k<lamps.length;k++){
