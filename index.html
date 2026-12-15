@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="文山怪獸">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="文山怪獸大冒險：木柵老街區、貓空茶山、動物園・指南山、景美溪畔與仙跡岩 3D 冒險。修復木柵欄、找回製茶步驟、找回走失的小貓熊、守護景美溪，最後登上仙跡岩尋找仙人的足跡，答題或戰鬥收服原創怪獸。">
 <link rel="icon" href="data:,">
@@ -27,7 +32,9 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;background:var(--bg2)}
+:fullscreen .app{max-width:1600px}
+:-webkit-full-screen .app{max-width:1600px}
 body{
   margin:0; color:var(--ink);
   font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
@@ -72,6 +79,14 @@ h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:0;font-weight:900;lett
   background:var(--panel);color:var(--ink);font-weight:900;font-size:19px;box-shadow:var(--shadow);
 }
 .tab[aria-selected="true"]{background:var(--green);color:#fff}
+.tab.fs-tab{background:var(--blue);color:#fff}
+.tab.fs-tab[aria-pressed="true"]{background:var(--green)}
+.rotate-hint{
+  width:fit-content;max-width:100%;margin:0 auto 14px;text-align:center;
+  background:#fff3cf;color:#4a3205;border:3px dashed var(--gold);border-radius:999px;
+  padding:7px 20px;font-weight:900;font-size:17px;
+}
+@media (prefers-color-scheme: dark){.rotate-hint{background:#4a3a12;color:#ffe9a8}}
 .hud{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .chip{
   display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:3px solid var(--line);
@@ -415,6 +430,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
     <button class="tab" role="tab" id="tab-game" aria-selected="true" data-view="game" type="button">3D 冒險地圖</button>
     <button class="tab" role="tab" id="tab-dex" aria-selected="false" data-view="dex" type="button">怪獸圖鑑</button>
     <button class="tab lb-tab" id="lbBtn" type="button" aria-haspopup="dialog">★ 班級排行榜</button>
+    <button class="tab fs-tab" id="fullscreenBtn" type="button" aria-pressed="false">⛶ 全螢幕</button>
     <button class="tab" role="tab" id="tab-char" aria-selected="false" data-view="char" type="button">角色設定圖</button>
   </nav>
 
@@ -424,6 +440,8 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
     <span class="chip"><span class="dot" style="background:#57b8d6"></span>已調查地標 <span id="hudPlaces">0 / 5</span></span>
     <span class="chip quest-chip">任務：<span id="hudQuest">修復木柵欄</span></span>
   </div>
+
+  <p class="rotate-hint" id="rotateHint" hidden>小提示：橫放平板，畫面更大、更好玩！</p>
 
   <main>
     <section id="view-game" aria-labelledby="tab-game">
@@ -1616,10 +1634,10 @@ function wanfangComplete(){
 }
 
 var toastTimer = null;
-function toast(msg){
+function toast(msg, ms){
   var t = $("toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, ms || 3200);
 }
 
 /* ============ Smooth vector-style character art (all original, drawn in code) ============
@@ -7042,6 +7060,9 @@ function resize3D(){
   if(!renderer3d)return;
   var c=$("map3d"), w=c.clientWidth, h=c.clientHeight;
   if(!w||!h)return;
+  /* 全螢幕／旋轉後裝置像素比可能改變，同步更新保持畫面平滑清晰 */
+  var pr=Math.min(window.devicePixelRatio||1,1.75);
+  if(renderer3d.getPixelRatio&&renderer3d.getPixelRatio()!==pr)renderer3d.setPixelRatio(pr);
   var cur=renderer3d.getSize(new THREE.Vector2());
   if(Math.round(cur.x)!==w||Math.round(cur.y)!==h){
     renderer3d.setSize(w,h,false);
@@ -9551,6 +9572,72 @@ $("replayIntroBtn").addEventListener("click",function(){
   switchView("game");
   openDialogue(OPENING,"開場",function(){ state.seenOpening=true; });
 });
+
+/* ============ 全螢幕（平板／手機） ============
+   支援 Fullscreen API 的裝置（Android 平板、iPad 等）直接全螢幕；
+   不支援的裝置（例如 iPhone Safari）提示「加入主畫面」，
+   搭配 head 裡的 apple-mobile-web-app-capable 等 meta，
+   從主畫面圖示開啟也會全螢幕。 */
+var FS_FALLBACK_MSG = "這台裝置請用瀏覽器選單『加入主畫面』，再從主畫面圖示開啟，就會全螢幕";
+function fullscreenElement(){
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+function updateFullscreenUI(){
+  var on = !!fullscreenElement();
+  var btn = $("fullscreenBtn");
+  btn.textContent = on ? "⛶ 離開全螢幕" : "⛶ 全螢幕";
+  btn.setAttribute("aria-pressed", on ? "true" : "false");
+  /* 全螢幕切換後版面尺寸會變，等瀏覽器排版穩定再重算 3D 畫面 */
+  requestAnimationFrame(resize3D);
+  setTimeout(resize3D, 120);
+  setTimeout(resize3D, 400);
+  updateRotateHint();
+}
+function toggleFullscreen(){
+  if(fullscreenElement()){
+    var exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if(exit){
+      try{
+        var p = exit.call(document);
+        if(p && p.catch) p.catch(function(){ updateFullscreenUI(); });
+      }catch(err){ updateFullscreenUI(); }
+    }
+    return;
+  }
+  var el = document.documentElement;
+  var req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if(!req){ toast(FS_FALLBACK_MSG, 6500); return; }
+  try{
+    var r = req.call(el);
+    if(r && r.catch) r.catch(function(){
+      toast(FS_FALLBACK_MSG, 6500);
+      updateFullscreenUI();
+    });
+  }catch(err){
+    toast(FS_FALLBACK_MSG, 6500);
+    updateFullscreenUI();
+  }
+}
+$("fullscreenBtn").addEventListener("click", toggleFullscreen);
+document.addEventListener("fullscreenchange", updateFullscreenUI);
+document.addEventListener("webkitfullscreenchange", updateFullscreenUI);
+/* 直式平板輕提示：不擋操作，橫放後自動消失 */
+function updateRotateHint(){
+  var portrait = window.innerHeight > window.innerWidth;
+  var tabletSize = Math.min(window.innerWidth, window.innerHeight) >= 600;
+  var touch = ("ontouchstart" in window) || (navigator.maxTouchPoints || 0) > 0;
+  $("rotateHint").hidden = !(portrait && tabletSize && touch);
+}
+function handleViewportChange(){
+  resize3D();
+  updateRotateHint();
+  /* 旋轉時部分瀏覽器尺寸更新較慢，稍後再補算一次 */
+  setTimeout(function(){ resize3D(); updateRotateHint(); }, 250);
+}
+window.addEventListener("orientationchange", handleViewportChange);
+window.addEventListener("resize", updateRotateHint);
+if(window.visualViewport) window.visualViewport.addEventListener("resize", handleViewportChange);
+updateFullscreenUI();
 
 /* ============ 班級排行榜＋雲端進度（Cloudflare Workers + D1） ============
    後端部署完成後，把 Worker 網址填進 LEADERBOARD_API（例：

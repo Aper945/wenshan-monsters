@@ -1,0 +1,20 @@
+{
+  "name": "文山怪獸大冒險",
+  "short_name": "文山怪獸",
+  "description": "認識文山區家鄉的怪獸收集遊戲：木柵老街、貓空茶山、動物園與指南山、景美溪畔、仙跡岩",
+  "lang": "zh-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d5437",
+  "theme_color": "#0d5437",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
