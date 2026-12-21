@@ -9995,6 +9995,22 @@ function cloudSaveNow(opts){
     return res.json().catch(function(){ return {}; }).then(function(resp){
       cloudSaveInFlight = false;
       if(res.ok && resp.ok){
+        if(resp.kept === "best"){
+          /* 後端保留了雲端較完整的進度，沒有接受這次存上來的（例如空）進度：
+             不能把這份進度記成已同步（lastCloudSavedJson 不動、維持未同步），
+             否則之後會誤判已同步、不再載入雲端進度。 */
+          cloudReady = true;
+          cloudBlockedReason = "";
+          cloudBlockedSig = "";
+          cloudDirty = true;
+          lbSetSyncStatus("雲端保留了你較完整的進度，這台裝置的進度沒有覆蓋上去。" +
+            "重新登入就能載入雲端進度。", true);
+          if(cloudSavePending){
+            cloudSavePending = false;
+            return cloudSaveNow();
+          }
+          return false;
+        }
         lastCloudSavedJson = progressJson;
         cloudDirty = false;
         cloudReady = true;
@@ -10031,7 +10047,8 @@ function cloudSaveNow(opts){
     return false;
   });
 }
-/* 讀雲端存檔，和本機自動存檔比 updatedAt，載入較新的那份 */
+/* 讀雲端存檔並和本機進度合併：本機是空進度或別人的進度時一律載入雲端；
+   本機有真實進度且 owner 相同時，才比 updatedAt 載入較新的那份 */
 function cloudLoadAndMerge(opts){
   opts = opts || {};
   if(!LEADERBOARD_API) return Promise.resolve(false);
@@ -10048,6 +10065,9 @@ function cloudLoadAndMerge(opts){
   }).then(function(res){
     return res.json().catch(function(){ return {}; }).then(function(resp){
       cloudLoadInFlight = false;
+      /* 讀取期間身分已切換／登出：這份雲端進度不是目前身分的，不要套用 */
+      var currentId = lbLoadIdentity();
+      if(!currentId || lbOwnerKey(currentId) !== lbOwnerKey(id)) return false;
       if(res.status === 403 || (account && (res.status === 401 || res.status === 404))){
         cloudBlockPin(id, resp.error ||
           (account ? "帳號或密碼不正確" : "密碼不正確"));
@@ -10069,58 +10089,107 @@ function cloudLoadAndMerge(opts){
           toast("老師已重設你的密碼，請到排行榜面板設定新密碼。");
         return false;
       }
-      if(account){
+      /* 本機進度能不能拿來和雲端比新舊，先判斷、再比時間（兩種模式共用）：
+         - 空進度（重新登入／換裝置／登出後還沒玩）：本機時間視為 0，
+           一律載入雲端進度，絕不把空進度存上雲端蓋掉原存檔。
+           登入前看開場對話、移動或自動存檔把 updatedAt 寫成「現在」，
+           也不能讓空進度贏過雲端。
+         - 本機自動存檔的 owner 和目前登入身分不同（別人的進度，
+           或還沒登入就先玩的匿名進度）：不是這個帳號的進度，
+           同樣以雲端為準，不拿時間來比。
+         - 本機有真實進度且 owner 相同：才用 updatedAt 比新舊。 */
+      var savedLocal = readAutosave();
+      var localOwner = savedLocal ? String(savedLocal.owner || "") : "";
+      var localEmpty = !hasLocalProgress();
+      var otherOwner = !!localOwner && localOwner !== lbOwnerKey(id);
+      var staleLocal = localEmpty || localOwner !== lbOwnerKey(id);
+      if(account && resp.nickname && !opts.keepNickname && resp.nickname !== id.nickname){
         /* 暱稱以雲端為準（登入時有填新暱稱就保留，之後存檔更新） */
-        if(resp.nickname && !opts.keepNickname && resp.nickname !== id.nickname){
-          id.nickname = String(resp.nickname).slice(0,12);
-          lbSaveIdentity(id);
-          $("lbAccountNickname").value = id.nickname;
+        id.nickname = String(resp.nickname).slice(0,12);
+        lbSaveIdentity(id);
+        $("lbAccountNickname").value = id.nickname;
+      }
+      if(!resp.state && (account || !resp.exists)){
+        /* 雲端還沒有進度（剛註冊／第一次存檔同時設定密碼）：
+           把這台裝置目前的進度存上去；若本機是別人的進度，
+           先清掉再存，不要把別人的進度存進這個帳號。 */
+        if(otherOwner) resetLocalProgress();
+        cloudReady = true;
+        cloudBlockedReason = "";
+        cloudBlockedSig = "";
+        /* 認領這份本機進度（owner 改成目前身分），時間保留原本的存檔時間 */
+        writeAutosave(savedLocal ? (+savedLocal.updatedAt || 0) : 0);
+        return cloudSaveNow({ force:true });
+      }
+      if(!resp.state){
+        /* 班級雲端有紀錄、但還沒有進度存檔 */
+        cloudReady = true;
+        cloudBlockedReason = "";
+        cloudBlockedSig = "";
+        if(otherOwner){
+          resetLocalProgress();
+          lbRenderPreview();
+          lbSetSyncStatus("已切換到你的帳號，雲端還沒有進度，開始冒險吧！");
+          return true;
         }
-        if(!resp.state){
-          /* 帳號還沒有雲端進度（剛註冊）：把這台裝置目前的進度存上去 */
+        if(!localEmpty){
+          writeAutosave(savedLocal ? (+savedLocal.updatedAt || 0) : 0);
+          return cloudSaveNow({ force:true });
+        }
+        /* 空進度不要存上雲端，也不要記成已同步 */
+        lbSetSyncStatus("已連上雲端，開始冒險吧！進度會自動存到雲端。");
+        return true;
+      }
+      var cloudAt = +resp.updatedAt || 0;
+      var localAt = 0; /* 空進度／別人的進度：本機時間視為 0 */
+      if(!staleLocal){
+        /* 本機有真實進度且 owner 相同：先把這次遊玩的變化寫進本機，
+           時間比較才公平。空進度／別人的進度不寫，
+           免得 autosaveLocalNow 把 updatedAt 更新成現在而贏過雲端。 */
+        autosaveLocalNow();
+        localAt = localSaveUpdatedAt;
+      }
+      if(staleLocal || cloudAt > localAt){
+        try{
+          applyLoadedState(deserializeState(resp.state));
+        }catch(err){
+          if(staleLocal){
+            /* 雲端存檔讀不出來：不要用本機（空的／別人的）進度覆蓋雲端 */
+            cloudReady = false;
+            lbSetSyncStatus("雲端進度讀不出來，先不要存檔，請找老師協助。", true);
+            return false;
+          }
+          /* 本機是自己真實的進度：存上雲端修復讀不出來的存檔 */
           cloudReady = true;
           cloudBlockedReason = "";
           cloudBlockedSig = "";
           return cloudSaveNow({ force:true });
         }
-      } else if(!resp.exists){
-        /* 雲端還沒有存檔：把目前進度存上去，第一次存檔同時設定密碼 */
+        writeAutosave(cloudAt);
+        lastCloudSavedJson = serializeProgressJson();
         cloudReady = true;
         cloudBlockedReason = "";
         cloudBlockedSig = "";
-        return cloudSaveNow({ force:true });
+        cloudDirty = false;
+        lastCloudSyncAt = cloudAt;
+        if(!$("dialogueOverlay").hidden && dialogue.place === "開場")
+          closeDialogue(false);
+        /* 地標／怪獸／主線／HUD 立即反映載入的雲端進度 */
+        updateHUD();
+        updateNearHint();
+        if(currentView === "dex") renderDex();
+        lbRenderPreview();
+        lbSetSyncStatus("已載入雲端進度（" + lbTimeText(cloudAt) + " 的存檔），接著冒險吧！");
+        toast("已載入雲端進度，接著冒險吧！");
+        syncScore();
+        maybeStartFinale(1000);
+        return true;
       }
-      /* 先把這次遊玩的變化寫進本機，時間比較才公平 */
-      autosaveLocalNow();
-      var cloudAt = +resp.updatedAt || 0;
-      if(resp.state && cloudAt > localSaveUpdatedAt){
-        try{
-          applyLoadedState(deserializeState(resp.state));
-        }catch(err){
-          resp.state = null; /* 雲端存檔讀不出來就用本機的 */
-        }
-        if(resp.state){
-          writeAutosave(cloudAt);
-          lastCloudSavedJson = serializeProgressJson();
-          cloudReady = true;
-          cloudBlockedReason = "";
-          cloudBlockedSig = "";
-          cloudDirty = false;
-          lastCloudSyncAt = cloudAt;
-          if(!$("dialogueOverlay").hidden && dialogue.place === "開場")
-            closeDialogue(false);
-          lbRenderPreview();
-          lbSetSyncStatus("已載入雲端進度（" + lbTimeText(cloudAt) + " 的存檔），接著冒險吧！");
-          toast("已載入雲端進度，接著冒險吧！");
-          syncScore();
-          maybeStartFinale(1000);
-          return true;
-        }
-      }
+      /* 本機有真實進度、owner 相同，且不比雲端舊 */
       cloudReady = true;
       cloudBlockedReason = "";
       cloudBlockedSig = "";
-      if(localSaveUpdatedAt > cloudAt){
+      if(localAt > cloudAt){
         /* 本機比較新：把本機進度存上雲端 */
         return cloudSaveNow({ force:true });
       }
