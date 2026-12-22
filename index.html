@@ -79,6 +79,7 @@ h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:0;font-weight:900;lett
   background:var(--panel);color:var(--ink);font-weight:900;font-size:19px;box-shadow:var(--shadow);
 }
 .tab[aria-selected="true"]{background:var(--green);color:#fff}
+.tab.account-tab{background:#6a4c93;color:#fff;flex:1.5 1 215px;padding:11px 8px;word-break:break-all}
 .tab.fs-tab{background:var(--blue);color:#fff}
 .tab.fs-tab[aria-pressed="true"]{background:var(--green)}
 .rotate-hint{
@@ -400,6 +401,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
   .app{padding:10px 10px 30px}
   .brand-badge{width:46px;height:46px}
   .tab{flex-basis:100px;font-size:17px;padding:10px 6px}
+  .tab.account-tab{flex-basis:158px;font-size:16px;padding:10px 4px}
   .map-card{padding:8px;border-radius:18px}
   #map3d{aspect-ratio:1/1}
   .dpad{grid-template-columns:50px 50px 50px;grid-template-rows:50px 50px 50px}
@@ -438,6 +440,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
   <nav class="tabs" role="tablist" aria-label="遊戲頁面">
     <button class="tab" role="tab" id="tab-game" aria-selected="true" data-view="game" type="button">3D 冒險地圖</button>
     <button class="tab" role="tab" id="tab-dex" aria-selected="false" data-view="dex" type="button">怪獸圖鑑</button>
+    <button class="tab account-tab" id="accountBtn" type="button" aria-haspopup="dialog">👤 登入／我的帳號</button>
     <button class="tab lb-tab" id="lbBtn" type="button" aria-haspopup="dialog">★ 班級排行榜</button>
     <button class="tab fs-tab" id="fullscreenBtn" type="button" aria-pressed="false">⛶ 全螢幕</button>
     <button class="tab" role="tab" id="tab-char" aria-selected="false" data-view="char" type="button">角色設定圖</button>
@@ -499,6 +502,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
           <div class="card">
             <h2>怎麼玩</h2>
             <ul class="help-list">
+              <li>登入：點主畫面上方的「👤 登入／我的帳號」——一般玩家自己註冊、班級學生填班級代碼，進度會存雲端，換裝置也能接續。</li>
               <li>移動：<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 或 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>，手機用方向鈕。調查員和茶苞仔會朝著走的方向轉身，相機會跟著走。</li>
               <li>三種視角：按地圖右上角的「俯視／平視／全景」切換，或按 <kbd>V</kbd> 鍵輪流切換。左右拖曳 3D 畫面可以轉動視角，點兩下回到正後方。</li>
               <li>平視：相機降到主角背後平視街景，拖曳轉動看的方向，按 <kbd>↑</kbd> 就是朝畫面深處往前走。</li>
@@ -691,7 +695,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
 <div class="overlay" id="saveOverlay" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
     <h2 id="saveTitle">存檔碼</h2>
-    <p>遊戲會自動存檔；到「★ 班級排行榜」填好身分（班級學生：班級代碼＋座號＋密碼；一般玩家：自己註冊的帳號＋密碼），換裝置也能接續進度。存檔碼是備援方式：複製下面這串保存起來，下次把存檔碼貼回來按「讀取存檔」，也能接著冒險。</p>
+    <p>遊戲會自動存檔；到「👤 登入／我的帳號」填好身分（班級學生：班級代碼＋座號＋密碼；一般玩家：自己註冊的帳號＋密碼），換裝置也能接續進度。存檔碼是備援方式：複製下面這串保存起來，下次把存檔碼貼回來按「讀取存檔」，也能接著冒險。</p>
     <label for="saveCode" style="font-weight:900">你的存檔碼</label>
     <textarea id="saveCode" spellcheck="false"></textarea>
     <div class="modal-actions">
@@ -702,21 +706,11 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
   </div>
 </div>
 
-<!-- Class leaderboard -->
-<div class="overlay" id="lbOverlay" hidden>
-  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
-    <h2 id="lbTitle">★ 排行榜</h2>
-    <div class="lb-score-card">
-      <div>
-        <div style="font-weight:900">我的分數</div>
-        <div class="lb-score-num"><span id="lbMyScore">0</span><small> 分</small></div>
-      </div>
-      <div>
-        <div class="lb-stars" id="lbMyStars" aria-label="星級"></div>
-        <div class="lb-breakdown" id="lbBreakdown"></div>
-      </div>
-    </div>
-    <p class="lb-banner" id="lbComingSoon" hidden>排行榜即將開放，設定完成後就能上榜！</p>
+<!-- Login / my account -->
+<div class="overlay" id="accountOverlay" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+    <h2 id="accountTitle">👤 登入／我的帳號</h2>
+    <p class="lb-privacy" style="font-size:17px">一般玩家點「一般玩家」註冊就能開始，進度會存雲端、換裝置也能接續；班級學生選「班級學生」，填老師給的班級代碼就能上榜。</p>
     <div class="lb-seg" role="group" aria-label="身分模式">
       <button id="lbModeClassBtn" type="button" class="active" aria-pressed="true">班級學生</button>
       <button id="lbModeAccountBtn" type="button" aria-pressed="false">一般玩家</button>
@@ -769,11 +763,36 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
       </div>
     </div>
     <div class="modal-actions" style="justify-content:flex-start;margin-top:10px">
-      <button class="btn blue" id="lbRefreshBtn" type="button">重新整理排行榜</button>
+      <button class="btn blue" id="lbRefreshBtn" type="button">同步我的成績</button>
       <button class="btn" id="lbLogoutBtn" type="button">切換帳號／登出</button>
     </div>
     <p class="lb-status" id="lbStatus" role="status" aria-live="polite"></p>
     <p class="lb-status" id="lbSyncStatus" role="status" aria-live="polite"></p>
+    <div class="modal-actions">
+      <button class="btn gold" id="accountGoBoardBtn" type="button">★ 看排行榜</button>
+      <button class="btn primary" id="accountCloseBtn" type="button">關閉，繼續冒險</button>
+    </div>
+  </div>
+</div>
+
+<!-- Class leaderboard -->
+<div class="overlay" id="lbOverlay" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <h2 id="lbTitle">★ 排行榜</h2>
+    <div class="lb-score-card">
+      <div>
+        <div style="font-weight:900">我的分數</div>
+        <div class="lb-score-num"><span id="lbMyScore">0</span><small> 分</small></div>
+      </div>
+      <div>
+        <div class="lb-stars" id="lbMyStars" aria-label="星級"></div>
+        <div class="lb-breakdown" id="lbBreakdown"></div>
+      </div>
+    </div>
+    <p class="lb-banner" id="lbComingSoon" hidden>排行榜即將開放，設定完成後就能上榜！</p>
+    <div class="modal-actions" style="justify-content:flex-start;margin:10px 0">
+      <button class="btn" id="lbGoLoginBtn" type="button" style="background:#6a4c93;color:#fff">👤 還沒登入？點這裡登入／註冊（我的帳號）</button>
+    </div>
     <div class="lb-seg" role="group" aria-label="排行榜種類" style="margin-top:14px">
       <button id="lbBoardPublicBtn" type="button" class="active" aria-pressed="true">公開排行榜</button>
       <button id="lbBoardClassBtn" type="button" aria-pressed="false">班級排行榜</button>
@@ -824,7 +843,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
       <div id="lbCreatedBox" hidden>
         <p style="font-weight:900;margin:0">班級建立好了！班級代碼是：</p>
         <div class="lb-class-code" id="lbCreatedCode"></div>
-        <p style="font-weight:800;margin:0">請把代碼抄下來告訴學生，學生在上面填代碼、座號、暱稱和自己的密碼就能上榜，進度也會存在雲端。管理密碼也請自己記好。</p>
+        <p style="font-weight:800;margin:0">請把代碼抄下來告訴學生，學生點主畫面「👤 登入／我的帳號」選「班級學生」，填代碼、座號、暱稱和自己的密碼就能上榜，進度也會存在雲端。管理密碼也請自己記好。</p>
       </div>
       <h3>管理已有班級</h3>
       <div class="lb-form">
@@ -1446,6 +1465,7 @@ var OPENING = [
   {who:"chabao", name:"茶苞仔", place:"夥伴登場", text:"我是茶苞仔，從貓空茶園跑下來的茶芽怪獸！我會陪你一起調查、一起收服怪獸。"},
   {who:"grandpa", name:"阿柵爺爺", place:"主線任務", text:"想修好木柵欄，有兩個方法：收集 3 根木樁，或是收服柵欄獸。修好之後，西北邊的貓空纜車站就會開放，可以搭纜車去貓空茶山！"},
   {who:"investigator", name:"文山小小調查員", place:"出發準備", text:"我會先去調查木柵國小、公民會館、集應廟、木柵市場和景美溪畔，把家鄉的故事找回來！"},
+  {who:"chabao", name:"茶苞仔", place:"小提醒", text:"一般玩家點主畫面上方的「👤 登入／我的帳號」註冊就能開始，進度會存雲端；班級學生也在那裡填班級代碼登入喔！"},
   {who:"chabao", name:"茶苞仔", place:"小提醒", text:"在高草叢和蘆葦邊走動可能遇見怪獸。答對知識題就能收服，也可以戰鬥削弱後丟茶香球。走吧！"}
 ];
 
@@ -4462,42 +4482,41 @@ function paintCanvas(canvas, id, silhouette){
    the same smooth illustration sprites shown as billboards in the scene,
    so they stay crisp with no jagged edges. */
 var W = 960, H = 640;
-/* Colliders cover each building's full visible footprint (walls, roof
-   eaves, porch, steps, stone lions, awnings, counters, crates, canopy)
-   so the player can never walk through a wall or stand under an eave.
-   The feet box in collides() is x±15, y+8..y+26, so a collider's south
-   edge sits at least 8px past the geometry's south face (the standing
-   point is then clear of the counter/eave), its north edge at least
-   26px before the north face, and its side edges within 15px of the
-   side faces. Every structure in all five areas was re-measured
-   against its 3D geometry for this. */
+/* Colliders match each structure's visible footprint (walls, porch,
+   steps, stone lions, awnings, counters, crates) so the player can
+   never walk through a wall, stall or water, while small props
+   (signposts, stakes, benches, NPCs) only block their own body and
+   tree trunks / lamp poles block just the trunk / pole, not the
+   canopy. Road patches in each scene are drawn only on the walkable
+   corridors between these colliders, so a visible road always leads
+   somewhere the player can actually walk. */
 var COLLIDERS = [
-  {x:36,y:48,w:248,h:162},   /* school + roof eaves + steps (south edge past the steps) */
-  {x:388,y:42,w:226,h:184},  /* hall + roof + wooden porch + porch posts */
+  {x:36,y:48,w:248,h:158},   /* school + roof eaves + steps */
+  {x:388,y:42,w:226,h:176},  /* hall + roof + wooden porch + porch posts */
   {x:608,y:138,w:68,h:16},   /* hall side-garden fence */
-  {x:376,y:164,w:52,h:40},   /* hall tea bushes (west) */
-  {x:606,y:168,w:44,h:38},   /* hall tea bush (east) */
-  {x:668,y:48,w:264,h:180},  /* temple + roof eaves + steps + stone lions */
-  {x:38,y:366,w:224,h:118},  /* market stalls + awnings + counters + crates */
-  {x:348,y:340,w:204,h:130}, /* old street houses + roof eaves */
-  {x:400,y:496,w:72,h:16},   /* fence left */
-  {x:488,y:496,w:72,h:16},   /* fence right */
-  {x:344,y:486,w:40,h:28},   /* grandpa by the fence */
-  {x:212,y:500,w:56,h:36},   /* bench west */
-  {x:722,y:500,w:56,h:36},   /* bench east */
-  {x:28,y:204,w:166,h:88},   /* 貓空纜車站 (street station) + roof + canopy */
-  {x:634,y:460,w:28,h:20},   /* 景美溪畔方向 signpost */
-  {x:636,y:210,w:24,h:24},   /* stake by the hall garden */
-  {x:670,y:450,w:24,h:24},   /* stake under the old tree */
-  {x:306,y:520,w:24,h:24}    /* stake by the river */
+  {x:378,y:166,w:44,h:32},   /* hall tea bushes (west) */
+  {x:612,y:172,w:36,h:30},   /* hall tea bush (east) */
+  {x:668,y:48,w:264,h:174},  /* temple + roof eaves + steps + stone lions */
+  {x:38,y:366,w:224,h:112},  /* market stalls + awnings + counters + crates */
+  {x:348,y:340,w:204,h:114}, /* old street houses + roof eaves */
+  {x:400,y:500,w:72,h:12},   /* fence left */
+  {x:488,y:500,w:72,h:12},   /* fence right */
+  {x:350,y:492,w:28,h:24},   /* grandpa by the fence */
+  {x:218,y:516,w:44,h:20},   /* bench west */
+  {x:728,y:508,w:44,h:20},   /* bench east */
+  {x:28,y:204,w:166,h:82},   /* 貓空纜車站 (street station) + roof + canopy */
+  {x:640,y:462,w:16,h:16},   /* 景美溪畔方向 signpost */
+  {x:641,y:215,w:14,h:14},   /* stake by the hall garden */
+  {x:675,y:455,w:14,h:14},   /* stake under the old tree */
+  {x:311,y:525,w:14,h:14}    /* stake by the river */
 ];
-var FENCE_GAP_COLLIDER = {x:468,y:496,w:24,h:16}; /* blocks once repaired */
+var FENCE_GAP_COLLIDER = {x:468,y:500,w:24,h:12}; /* blocks once repaired */
 var LAMP_COLLIDERS = [
-  {x:290,y:300,r:13},{x:670,y:300,r:13},{x:290,y:456,r:13},{x:730,y:456,r:13}
+  {x:252,y:344,r:13},{x:688,y:344,r:13},{x:272,y:488,r:13},{x:716,y:488,r:13}
 ];
 var TREES = [
-  {x:330,y:96,r:30},{x:238,y:252,r:26},{x:905,y:268,r:30},{x:300,y:440,r:28},
-  {x:625,y:408,r:38},{x:880,y:452,r:28},{x:585,y:300,r:26}
+  {x:330,y:96,r:30},{x:238,y:252,r:26},{x:905,y:268,r:30},{x:276,y:368,r:28},
+  {x:625,y:408,r:38},{x:880,y:452,r:28},{x:600,y:352,r:26}
 ];
 var GRASS_ZONES = [
   {x:292,y:216,w:128,h:76,pool:["fence","tree","fence"]},
@@ -4530,26 +4549,34 @@ var GUIDE_POINT = {x:520,y:420,name:"登山志工爺爺"};
 var WF_RS_SIGN = {x:90,y:470,name:"沿登山步道回景美溪畔"};
 /* ---- 貓空茶山 gameplay layout (same 960x640 plane, second area) ---- */
 var MK_COLLIDERS = [
-  {x:40,y:384,w:174,h:140},  /* 貓空纜車站 building + roof + canopy + tower */
-  {x:64,y:168,w:164,h:128},  /* 相思木炭窯遺址 dome + door + log pile */
-  {x:440,y:84,w:240,h:156},  /* 茶葉研發推廣中心 + roof + steps + bushes */
-  {x:636,y:78,w:128,h:134},  /* 涼亭 platform + pillars + cone roof */
+  {x:42,y:388,w:170,h:122},  /* 貓空纜車站 building + roof + canopy + tower */
+  {x:60,y:172,w:156,h:116},  /* 相思木炭窯遺址 dome + door + log pile */
+  {x:444,y:88,w:232,h:144},  /* 茶葉研發推廣中心 + roof + steps + bushes */
+  {x:644,y:84,w:112,h:116},  /* 涼亭 platform + pillars + cone roof */
   {x:36,y:30,w:400,h:70},    /* NW tea terraces (raised) */
   {x:680,y:30,w:244,h:62},   /* NE tea terraces (raised) */
-  {x:426,y:352,w:104,h:60},  /* withering racks 萎凋架 */
-  {x:512,y:396,w:96,h:100},  /* rolling table 揉捻桌 (round top) */
-  {x:212,y:404,w:70,h:84},   /* roaster 烘焙爐 + fire mouth + 指南宮站 sign */
-  {x:334,y:322,w:116,h:92},  /* tea house by the auntie + roof eaves */
-  {x:366,y:426,w:52,h:40},   /* 茶農阿姨 */
-  {x:714,y:242,w:24,h:20},   /* 樟樹步道 signpost */
-  {x:716,y:496,w:196,h:60}   /* pothole stream + rock slabs */
+  {x:438,y:362,w:72,h:36},   /* withering racks 萎凋架 */
+  {x:520,y:404,w:80,h:80},   /* rolling table 揉捻桌 (round top) */
+  {x:228,y:420,w:48,h:48},   /* roaster 烘焙爐 + fire mouth */
+  {x:244,y:462,w:16,h:16},   /* 指南宮站方向 signpost */
+  {x:340,y:328,w:104,h:74},  /* tea house by the auntie + roof eaves */
+  {x:374,y:434,w:36,h:32},   /* 茶農阿姨 */
+  {x:718,y:244,w:16,h:16},   /* 樟樹步道 signpost */
+  {x:640,y:496,w:296,h:64},  /* pothole stream + rock slabs (whole water strip) */
+  /* tea-bush rows: low hedges with wide walking gaps at x252 / x668 */
+  {x:180,y:296,w:32,h:16},{x:308,y:296,w:76,h:16},
+  {x:564,y:296,w:54,h:16},{x:714,y:296,w:46,h:16},
+  {x:180,y:332,w:32,h:16},{x:308,y:332,w:76,h:16},
+  {x:564,y:332,w:54,h:16},{x:714,y:332,w:46,h:16},
+  {x:180,y:368,w:32,h:16},{x:308,y:368,w:76,h:16},
+  {x:564,y:368,w:54,h:16},{x:714,y:368,w:46,h:16}
 ];
 var MK_TREES = [
   {x:740,y:196,r:34},{x:866,y:176,r:30},{x:836,y:356,r:30},
-  {x:300,y:150,r:28},{x:620,y:250,r:26},{x:120,y:330,r:26},{x:660,y:420,r:28}
+  {x:300,y:150,r:28},{x:620,y:238,r:26},{x:64,y:360,r:26},{x:716,y:420,r:28}
 ];
 var MK_LAMP_COLLIDERS = [
-  {x:300,y:452,r:13},{x:640,y:330,r:13},{x:470,y:262,r:13}
+  {x:428,y:436,r:13},{x:612,y:428,r:13},{x:428,y:252,r:13}
 ];
 var MK_GRASS_ZONES = [
   {id:"teagarden",x:180,y:296,w:250,h:118,pool:["teabasket","tieguanyin","teabasket"]},
@@ -4561,27 +4588,28 @@ var MK_GRASS_ZONES = [
 ];
 /* ---- 動物園與指南山 gameplay layout (same 960x640 plane, third area) ---- */
 var ZOO_COLLIDERS = [
-  {x:40,y:84,w:280,h:172},   /* 臺北市立動物園大門 + roof + panda statues */
-  {x:330,y:84,w:268,h:148},  /* 貓熊館 + roof + glass front + bamboo groves */
-  {x:662,y:78,w:256,h:166},  /* 指南宮 + platform + lanterns + stone lions */
-  {x:614,y:232,w:24,h:24},   /* 指南宮山門 west pillar */
-  {x:690,y:232,w:24,h:24},   /* 指南宮山門 east pillar */
-  {x:60,y:292,w:204,h:100},  /* west animal enclosure 欄舍 + fence + hut */
-  {x:312,y:292,w:204,h:100}, /* east conservation enclosure 保育欄舍 */
-  {x:620,y:288,w:130,h:150}, /* 指南山 slope west of the stairs */
-  {x:830,y:288,w:82,h:150},  /* 指南山 slope east of the stairs */
-  {x:40,y:406,w:196,h:136},  /* 貓空纜車指南宮站 + roof + canopy + tower */
-  {x:125,y:522,w:24,h:24},   /* 動物園站方向 signpost */
-  {x:712,y:442,w:24,h:20},   /* 千階步道 signpost */
-  {x:808,y:468,w:24,h:20},   /* 景美溪畔方向 signpost */
-  {x:494,y:426,w:52,h:40}    /* 保育員姐姐 */
+  {x:44,y:92,w:272,h:146},   /* 臺北市立動物園大門 + roof + panda statues */
+  {x:330,y:92,w:260,h:140},  /* 貓熊館 + roof + glass front + bamboo groves */
+  {x:662,y:86,w:256,h:156},  /* 指南宮 + platform + lanterns + stone lions */
+  {x:620,y:236,w:12,h:16},   /* 指南宮山門 west pillar */
+  {x:696,y:236,w:12,h:16},   /* 指南宮山門 east pillar */
+  {x:66,y:296,w:192,h:84},   /* west animal enclosure 欄舍 fence + hut */
+  {x:318,y:296,w:192,h:84},  /* east conservation enclosure 保育欄舍 */
+  {x:620,y:288,w:130,h:142}, /* 指南山 slope west of the stairs */
+  {x:830,y:288,w:82,h:142},  /* 指南山 slope east of the stairs */
+  {x:44,y:414,w:188,h:104},  /* 貓空纜車指南宮站 + roof + canopy + tower */
+  {x:129,y:526,w:16,h:16},   /* 動物園站方向 signpost */
+  {x:716,y:444,w:16,h:16},   /* 千階步道 signpost */
+  {x:812,y:484,w:16,h:16},   /* 景美溪畔方向 signpost */
+  {x:500,y:432,w:40,h:32},   /* 保育員姐姐 */
+  {x:564,y:512,w:372,h:36}   /* 景美溪 water strip (south-east edge) */
 ];
 var ZOO_TREES = [
-  {x:592,y:150,r:28},{x:592,y:356,r:28},{x:884,y:452,r:28},
+  {x:592,y:150,r:28},{x:536,y:300,r:28},{x:884,y:496,r:28},
   {x:700,y:500,r:26},{x:420,y:500,r:26}
 ];
 var ZOO_LAMP_COLLIDERS = [
-  {x:330,y:262,r:13},{x:620,y:262,r:13},{x:330,y:440,r:13},{x:700,y:452,r:13}
+  {x:288,y:232,r:13},{x:632,y:232,r:13},{x:330,y:432,r:13},{x:700,y:432,r:13}
 ];
 var ZOO_GRASS_ZONES = [
   {id:"pandagrass",x:320,y:224,w:280,h:40,pool:["panda","bluemagpie","panda"]},
@@ -4594,32 +4622,34 @@ var ZOO_GRASS_ZONES = [
 
 /* ---- 景美溪畔 gameplay layout (same 960x640 plane, fourth area) ---- */
 var RS_COLLIDERS = [
-  {x:40,y:58,w:260,h:186},   /* 景美集應廟 + double roof + lanterns + stone lions */
-  {x:332,y:80,w:236,h:132},  /* 景尾老街 shophouses + arcade 亭仔腳 + bushes */
-  {x:584,y:226,w:24,h:28},   /* 景尾 stone marker */
-  {x:594,y:58,w:336,h:132},  /* 景美夜市 stalls + awnings + counters + arch pillars */
-  {x:116,y:292,w:188,h:112}, /* 河濱生態公園 pond + egret statues */
-  {x:42,y:392,w:110,h:84},   /* 河濱涼亭 pavilion pillars + roof */
-  {x:78,y:458,w:24,h:24},    /* 回木柵老街區 signpost */
-  {x:444,y:404,w:52,h:40},   /* 生態志工姐姐 */
-  {x:356,y:398,w:56,h:32},   /* park bench west */
-  {x:556,y:398,w:56,h:32},   /* park bench east */
-  {x:280,y:414,w:40,h:36},   /* bike rack west */
-  {x:320,y:414,w:40,h:36},   /* bike rack east */
-  {x:704,y:420,w:24,h:20},   /* 回動物園與指南山 signpost */
-  {x:228,y:456,w:24,h:20},   /* 仙跡岩方向 signpost */
-  {x:776,y:352,w:32,h:36},   /* 道南橋 west bridgehead stone lion */
-  {x:872,y:352,w:32,h:36},   /* 道南橋 east bridgehead stone lion */
-  {x:800,y:380,w:10,h:180},  /* 道南橋 west railing */
-  {x:870,y:380,w:10,h:180},  /* 道南橋 east railing */
+  {x:42,y:60,w:256,h:176},   /* 景美集應廟 + double roof + lanterns + stone lions */
+  {x:338,y:84,w:224,h:120},  /* 景尾老街 shophouses + arcade 亭仔腳 + bushes */
+  {x:588,y:230,w:16,h:16},   /* 景尾 stone marker */
+  {x:598,y:80,w:328,h:96},   /* 景美夜市 stalls + awnings + counters */
+  {x:604,y:170,w:12,h:16},   /* night-market arch west pillar */
+  {x:908,y:170,w:12,h:16},   /* night-market arch east pillar */
+  {x:124,y:300,w:172,h:80},  /* 河濱生態公園 pond + egret statues */
+  {x:56,y:404,w:82,h:56},    /* 河濱涼亭 pavilion pillars + bench */
+  {x:82,y:462,w:16,h:16},    /* 回木柵老街區 signpost */
+  {x:452,y:412,w:36,h:32},   /* 生態志工姐姐 */
+  {x:362,y:404,w:44,h:20},   /* park bench west */
+  {x:562,y:404,w:44,h:20},   /* park bench east */
+  {x:284,y:418,w:32,h:24},   /* bike rack west */
+  {x:324,y:418,w:32,h:24},   /* bike rack east */
+  {x:708,y:422,w:16,h:16},   /* 回動物園與指南山 signpost */
+  {x:232,y:458,w:16,h:16},   /* 仙跡岩方向 signpost */
+  {x:780,y:356,w:24,h:24},   /* 道南橋 west bridgehead stone lion */
+  {x:876,y:356,w:24,h:24},   /* 道南橋 east bridgehead stone lion */
+  {x:802,y:380,w:8,h:180},   /* 道南橋 west railing */
+  {x:870,y:380,w:8,h:180},   /* 道南橋 east railing */
   {x:806,y:524,w:68,h:16}    /* 道南橋 end railing over the river */
 ];
 var RS_TREES = [
-  {x:350,y:330,r:30},{x:540,y:340,r:26},{x:70,y:310,r:28},
-  {x:640,y:386,r:26},{x:902,y:262,r:26},{x:310,y:452,r:24}
+  {x:392,y:330,r:30},{x:540,y:340,r:26},{x:64,y:356,r:28},
+  {x:640,y:386,r:26},{x:902,y:262,r:26},{x:196,y:424,r:24}
 ];
 var RS_LAMP_COLLIDERS = [
-  {x:300,y:440,r:13},{x:620,y:440,r:13},{x:110,y:262,r:13},{x:560,y:262,r:13}
+  {x:300,y:436,r:13},{x:620,y:436,r:13},{x:96,y:252,r:13},{x:560,y:252,r:13}
 ];
 var RS_GRASS_ZONES = [
   {id:"rsreeds",x:150,y:492,w:220,h:34,pool:["egret","streamfish","egret"]},
@@ -4632,38 +4662,38 @@ var RS_GRASS_ZONES = [
 
 /* ---- 仙跡岩 gameplay layout (same 960x640 plane, fifth area) ---- */
 var WF_COLLIDERS = [
-  {x:40,y:58,w:260,h:186},   /* 仙跡巖 temple + double roof + lanterns + stone lions */
-  {x:392,y:44,w:156,h:112},  /* 仙跡岩 summit boulder cluster */
-  {x:566,y:102,w:28,h:46},   /* 一等衛星控制點 pillar + sign board */
+  {x:42,y:60,w:256,h:176},   /* 仙跡巖 temple + double roof + lanterns + stone lions */
+  {x:396,y:48,w:148,h:104},  /* 仙跡岩 summit boulder cluster */
+  {x:572,y:108,w:16,h:28},   /* 一等衛星控制點 pillar + sign board */
   {x:396,y:188,w:24,h:20},   /* summit mesa south wall (west of the stairs) */
   {x:520,y:188,w:100,h:20},  /* summit mesa south wall (east of the stairs) */
-  {x:640,y:44,w:116,h:152},  /* 圳後山 west mound */
-  {x:796,y:44,w:116,h:152},  /* 圳後山 east mound */
-  {x:762,y:136,w:28,h:28},   /* 圳後山圖根點 stone pillar */
-  {x:764,y:234,w:24,h:20},   /* 圳後山 trail direction post */
-  {x:60,y:316,w:184,h:92},   /* 步道生態觀察站 deck + sign boards + flowers */
-  {x:200,y:240,w:96,h:104},  /* 根抱石 boulder + roots + canopy */
-  {x:344,y:300,w:134,h:100}, /* 步道涼亭 pavilion pillars + roof */
-  {x:672,y:292,w:80,h:108},  /* 竹林 west grove */
-  {x:796,y:292,w:116,h:108}, /* 竹林 east grove */
-  {x:724,y:394,w:24,h:20},   /* 竹林步道 direction post west */
-  {x:884,y:394,w:24,h:20},   /* 竹林步道 direction post east */
-  {x:536,y:438,w:56,h:32},   /* park bench by the guide */
-  {x:636,y:390,w:56,h:32},   /* park bench east */
-  {x:494,y:400,w:52,h:40},   /* 登山志工爺爺 */
-  {x:424,y:496,w:28,h:44},   /* 仙跡岩登山口牌樓 west pillar + base */
-  {x:508,y:496,w:28,h:44},   /* 仙跡岩登山口牌樓 east pillar + base */
-  {x:78,y:460,w:24,h:20},    /* 回景美溪畔 signpost */
-  {x:838,y:452,w:24,h:20},   /* 圳後山方向 signpost */
-  {x:330,y:532,w:300,h:36}   /* 登山口花籬 hedge */
+  {x:648,y:52,w:100,h:136},  /* 圳後山 west mound */
+  {x:804,y:52,w:100,h:136},  /* 圳後山 east mound */
+  {x:768,y:142,w:16,h:16},   /* 圳後山圖根點 stone pillar */
+  {x:768,y:236,w:16,h:16},   /* 圳後山 trail direction post */
+  {x:90,y:364,w:124,h:20},   /* 步道生態觀察站 sign boards (deck itself is walkable) */
+  {x:214,y:256,w:76,h:76},   /* 根抱石 boulder + roots */
+  {x:362,y:314,w:98,h:64},   /* 步道涼亭 pavilion pillars + bench */
+  {x:682,y:300,w:62,h:92},   /* 竹林 west grove */
+  {x:804,y:300,w:108,h:92},  /* 竹林 east grove */
+  {x:728,y:396,w:16,h:16},   /* 竹林步道 direction post west */
+  {x:888,y:396,w:16,h:16},   /* 竹林步道 direction post east */
+  {x:538,y:442,w:44,h:20},   /* park bench by the guide */
+  {x:638,y:394,w:44,h:20},   /* park bench east */
+  {x:502,y:402,w:36,h:32},   /* 登山志工爺爺 */
+  {x:428,y:498,w:20,h:36},   /* 仙跡岩登山口牌樓 west pillar + base */
+  {x:512,y:498,w:20,h:36},   /* 仙跡岩登山口牌樓 east pillar + base */
+  {x:82,y:462,w:16,h:16},    /* 回景美溪畔 signpost */
+  {x:842,y:454,w:16,h:16},   /* 圳後山方向 signpost */
+  {x:330,y:540,w:300,h:28}   /* 登山口花籬 hedge */
 ];
 var WF_TREES = [
-  {x:322,y:170,r:26},{x:636,y:150,r:24},{x:110,y:268,r:26},
-  {x:268,y:486,r:24},{x:652,y:452,r:24},{x:700,y:112,r:24},
-  {x:856,y:112,r:24},{x:880,y:452,r:24}
+  {x:322,y:170,r:26},{x:636,y:150,r:24},{x:92,y:296,r:26},
+  {x:268,y:486,r:24},{x:652,y:428,r:24},{x:700,y:112,r:24},
+  {x:856,y:112,r:24},{x:892,y:428,r:24}
 ];
 var WF_LAMP_COLLIDERS = [
-  {x:300,y:440,r:13},{x:660,y:440,r:13},{x:386,y:262,r:13},{x:590,y:392,r:13}
+  {x:300,y:436,r:13},{x:612,y:436,r:13},{x:386,y:262,r:13},{x:590,y:392,r:13}
 ];
 var WF_GRASS_ZONES = [
   {id:"wftrail",x:292,y:216,w:84,h:190,pool:["footprint","muntjac","footprint"]},
@@ -5226,17 +5256,24 @@ function buildMaokongScene(){
     new THREE.MeshStandardMaterial({map:checkerTex,roughness:1,metalness:0}));
   ground.rotation.x=-Math.PI/2; ground.receiveShadow=true;
   G.add(ground);
-  /* winding mountain path */
-  patch3(G,0,452,W,40,0xe8d9ae,0.02);
-  patch3(G,120,268,44,224,0xe8d9ae,0.021);
-  patch3(G,430,206,44,286,0xe8d9ae,0.021);
-  patch3(G,760,184,44,308,0xe8d9ae,0.021);
-  patch3(G,0,262,W,36,0xe8d9ae,0.022);
-  patch3(G,164,368,266,34,0xdfcfa2,0.023);
-  patch3(G,474,402,286,34,0xdfcfa2,0.023);
-  for(var px=14;px<W;px+=52){
-    patch3(G,px,468,26,7,0xd9c48c,0.03);
-    patch3(G,px+20,276,26,7,0xd9c48c,0.03);
+  /* winding mountain path: segments follow the real corridors and the
+     gaps in the tea-bush rows, never under a building */
+  patch3(G,228,256,732,36,0xe8d9ae,0.02);        /* north path, kiln to camphor trail */
+  patch3(G,48,292,132,48,0xe8d9ae,0.021);        /* kiln-front plaza */
+  patch3(G,228,300,44,110,0xe8d9ae,0.021);
+  patch3(G,272,410,68,52,0xe8d9ae,0.021);        /* bend east of the roaster */       /* west tea-garden gap column */
+  patch3(G,452,232,44,108,0xe8d9ae,0.021);       /* centre link to the withering racks */
+  patch3(G,460,400,48,62,0xdfcfa2,0.021);        /* racks / rolling-table link */
+  patch3(G,644,300,48,152,0xe8d9ae,0.021);       /* east tea-garden gap column */
+  patch3(G,604,408,96,36,0xdfcfa2,0.021);       /* rolling table to east gap */
+  patch3(G,340,402,104,32,0xdfcfa2,0.021);
+  patch3(G,410,434,34,28,0xdfcfa2,0.021);       /* tea-house / auntie plaza */
+  patch3(G,752,430,52,42,0xe8d9ae,0.021);        /* boardwalk down to the stream bank */
+  patch3(G,214,462,452,32,0xe8d9ae,0.022);       /* south path, station to stream */
+  patch3(G,0,510,214,30,0xe8d9ae,0.022);         /* station-front plaza */
+  for(var px=240;px<W;px+=52){
+    patch3(G,px,270,26,7,0xd9c48c,0.03);
+    if(px<620)patch3(G,px,474,26,7,0xd9c48c,0.03);
   }
   /* stepped tea terraces (NW + NE raised bands) with bush rows */
   function terrace(x,y,w,levels){
@@ -5258,7 +5295,7 @@ function buildMaokongScene(){
   /* tea garden rows (encounter fields) with walking gaps */
   [[196,312,404],[196,348,404],[196,384,404],[572,312,764],[572,348,764],[572,384,764]].forEach(function(row){
     for(var gx=row[0];gx<row[2];gx+=30){
-      if(Math.abs(gx-252)<26||Math.abs(gx-668)<26)continue;
+      if(Math.abs(gx-252)<42||Math.abs(gx-668)<42)continue;
       bushSpots.push([gx,row[1],0.32]);
     }
   });
@@ -5511,15 +5548,19 @@ function buildZooScene(){
     new THREE.MeshStandardMaterial({map:checkerTex,roughness:1,metalness:0}));
   ground.rotation.x=-Math.PI/2; ground.receiveShadow=true;
   G.add(ground);
-  /* park paths */
-  patch3(G,0,222,W,46,0xe8d9ae,0.02);
-  patch3(G,222,436,W-222,48,0xe8d9ae,0.021);
-  patch3(G,308,214,48,270,0xe8d9ae,0.022);
-  patch3(G,564,214,56,270,0xe8d9ae,0.022);
-  patch3(G,52,512,170,32,0xe8d9ae,0.023);
+  /* park paths: only on walkable corridors (between the enclosures,
+     east of them, and along the building fronts) */
+  patch3(G,0,236,614,36,0xe8d9ae,0.02);          /* north promenade west */
+  patch3(G,714,236,246,36,0xe8d9ae,0.02);        /* north promenade east */
+  patch3(G,268,286,40,150,0xe8d9ae,0.021);       /* corridor between the enclosures */
+  patch3(G,36,372,232,30,0xdfcfa2,0.021);        /* enclosure / station link */
+  patch3(G,556,242,60,242,0xe8d9ae,0.021);       /* centre avenue to the keeper */
+  patch3(G,754,242,72,200,0xdfcfa2,0.021);       /* 千階步道 stair foot */
+  patch3(G,232,442,728,44,0xe8d9ae,0.022);       /* south road */
+  patch3(G,36,520,200,24,0xe8d9ae,0.023);        /* station-front plaza */
   for(var px=14;px<W;px+=52){
-    patch3(G,px,240,26,7,0xd9c48c,0.03);
-    patch3(G,px+20,454,26,7,0xd9c48c,0.03);
+    if(px<600||px>720)patch3(G,px,250,26,7,0xd9c48c,0.03);
+    if(px>220)patch3(G,px+20,460,26,7,0xd9c48c,0.03);
   }
   /* 景美溪 blue strip along the south-east edge */
   patch3(G,560,514,400,34,0x2f9ec4,0.028);
@@ -5864,19 +5905,23 @@ function buildRiversideScene(){
     new THREE.MeshStandardMaterial({map:checkerTex,roughness:1,metalness:0}));
   ground.rotation.x=-Math.PI/2; ground.receiveShadow=true;
   G.add(ground);
-  /* paths: main street, plaza links, bike lane, riverside walk */
-  patch3(G,0,228,W,40,0xe8d9ae,0.02);
-  patch3(G,150,268,44,178,0xe8d9ae,0.021);
-  patch3(G,448,268,44,178,0xe8d9ae,0.021);
-  patch3(G,742,268,44,112,0xe8d9ae,0.021);
-  patch3(G,780,330,140,52,0xe8d9ae,0.022);          /* bridgehead plaza */
+  /* paths: main street, plaza links, bike lane, riverside walk —
+     vertical links sit in the gaps beside the pond / park, not on them */
+  patch3(G,0,246,W,36,0xe8d9ae,0.02);                /* main street */
+  patch3(G,72,282,44,98,0xdfcfa2,0.021);            /* west of the pond */
+  patch3(G,160,384,120,62,0xdfcfa2,0.021);           /* pond / pavilion south link */
+  patch3(G,316,282,44,128,0xe8d9ae,0.021);
+  patch3(G,356,424,204,22,0xdfcfa2,0.021);       /* park south link */           /* park west link */
+  patch3(G,448,282,44,110,0xe8d9ae,0.021);           /* park centre link to the volunteer */
+  patch3(G,742,268,44,84,0xe8d9ae,0.021);            /* bridgehead link */
+  patch3(G,760,300,160,52,0xe8d9ae,0.022);           /* bridgehead plaza */
   patch3(G,0,446,W,28,0x3f8a9e,0.023);              /* 自行車道 bike lane */
   patch3(G,0,446,W,4,0xfbfff8,0.03);
   patch3(G,0,470,W,4,0xfbfff8,0.03);
   for(var bx=18;bx<W;bx+=56)patch3(G,bx,457,28,5,0xfbfff8,0.031);
   patch3(G,0,480,W,36,0xdfcfa2,0.024);              /* 河岸步道 */
   for(var px=14;px<W;px+=52){
-    patch3(G,px,242,26,7,0xd9c48c,0.03);
+    patch3(G,px,260,26,7,0xd9c48c,0.03);
     patch3(G,px+20,492,26,7,0xcbb98f,0.03);
   }
   /* grass slope bands in the park */
@@ -6254,17 +6299,21 @@ function buildWanfangScene(){
     new THREE.MeshStandardMaterial({map:checkerTex,roughness:1,metalness:0}));
   ground.rotation.x=-Math.PI/2; ground.receiveShadow=true;
   G.add(ground);
-  /* paths: south promenade, centre axis, west trail, ridge + bamboo trails */
-  patch3(G,0,444,W,42,0xe8d9ae,0.02);
-  patch3(G,448,300,44,186,0xe8d9ae,0.021);
-  patch3(G,120,214,44,256,0xdfcfa2,0.021);
-  patch3(G,640,196,272,36,0xdfcfa2,0.022);
-  patch3(G,756,150,40,346,0xdfcfa2,0.021);
-  patch3(G,300,388,612,32,0xe8d9ae,0.022);
-  patch3(G,292,214,84,192,0xdfcfa2,0.02);
+  /* paths: south promenade, centre axis, west trail, ridge + bamboo
+     trails — each segment sits in a real walkable corridor */
+  patch3(G,0,444,W,42,0xe8d9ae,0.02);            /* south promenade */
+  patch3(G,96,244,104,76,0xdfcfa2,0.021);        /* 仙跡巖 temple-front plaza */
+  patch3(G,36,320,48,124,0xdfcfa2,0.021);        /* west trail beside the ecology deck */
+  patch3(G,60,400,184,44,0xdfcfa2,0.021);        /* ecology-deck south link */
+  patch3(G,296,214,64,230,0xdfcfa2,0.02);        /* root-rock / pavilion trail */
+  patch3(G,436,208,68,108,0xe8d9ae,0.021);       /* summit stairs */
+  patch3(G,464,316,44,128,0xe8d9ae,0.021);       /* centre axis to the guide */
+  patch3(G,628,200,292,36,0xdfcfa2,0.022);       /* ridge trail */
+  patch3(G,756,150,40,294,0xdfcfa2,0.021);       /* bamboo trail + ridge stones */
+  patch3(G,448,486,64,54,0xe8d9ae,0.021);        /* trailhead arch steps */
   for(var px=14;px<W;px+=52){
     patch3(G,px,458,26,7,0xd9c48c,0.03);
-    patch3(G,px+20,208,26,6,0xc9c0aa,0.03);
+    if(px>620)patch3(G,px+20,214,26,6,0xc9c0aa,0.03);
   }
   /* encounter grass along the trail, forest, park and streets */
   var bladeGeo=new THREE.ConeGeometry(0.09,0.6,5);
@@ -6670,15 +6719,20 @@ function buildScene3D(){
     new THREE.MeshStandardMaterial({map:checkerTex,roughness:1,metalness:0}));
   ground.rotation.x=-Math.PI/2; ground.receiveShadow=true;
   streetGroup.add(ground);
-  /* sandy streets matching the 2D paths */
-  patch3(streetGroup,0,272,W,44,0xe8d9ae,0.02);
-  patch3(streetGroup,140,180,44,300,0xe8d9ae,0.021);
-  patch3(streetGroup,478,180,44,320,0xe8d9ae,0.021);
-  patch3(streetGroup,778,180,44,340,0xe8d9ae,0.021);
-  patch3(streetGroup,0,452,W,36,0xe8d9ae,0.022);
+  /* sandy streets: drawn only where the walkable corridors really are,
+     so a visible road never runs into a building wall */
+  patch3(streetGroup,0,290,W,40,0xe8d9ae,0.02);          /* main street */
+  patch3(streetGroup,212,210,72,80,0xe8d9ae,0.021);      /* school-front plaza (east of the station) */
+  patch3(streetGroup,478,218,44,80,0xe8d9ae,0.021);      /* hall-front link */
+  patch3(streetGroup,616,202,52,96,0xdfcfa2,0.021);      /* hall garden spur to the stake */
+  patch3(streetGroup,272,338,64,150,0xe8d9ae,0.021);     /* market / houses corridor */
+  patch3(streetGroup,760,222,64,302,0xe8d9ae,0.021);     /* temple front down to the river bank */
+  patch3(streetGroup,0,484,400,30,0xe8d9ae,0.022);       /* south promenade west */
+  patch3(streetGroup,400,456,160,28,0xe8d9ae,0.022);     /* fence-front plaza */
+  patch3(streetGroup,560,484,400,30,0xe8d9ae,0.022);     /* south promenade east */
   for(var px=10;px<W;px+=46){
-    patch3(streetGroup,px,290,24,7,0xd9c48c,0.03);
-    patch3(streetGroup,px+18,468,24,7,0xd9c48c,0.03);
+    patch3(streetGroup,px,306,24,7,0xd9c48c,0.03);
+    if(px<380||px>560)patch3(streetGroup,px+18,496,24,7,0xd9c48c,0.03);
   }
 
   /* ---- 景美溪 river + sandy bank ---- */
@@ -6877,12 +6931,12 @@ function buildScene3D(){
     tree3(streetGroup,p[0],p[1],1.15+seeded(i*9)*0.7);
   });
   /* street lamps + benches */
-  [[-9.5,-1],[9.5,-1],[-9.5,6.8],[12.5,6.8]].forEach(function(p){
+  [[-11.4,1.2],[10.4,1.2],[-10.4,8.4],[11.8,8.4]].forEach(function(p){
     cyl3(streetGroup,0.06,0.08,2.5,0x3d5566,p[0],1.25,p[1],{seg:8});
     ball3(streetGroup,0.26,0xfff3b0,p[0],2.65,p[1],{cast:false,
       material:new THREE.MeshBasicMaterial({color:0xfff3b0})});
   });
-  [[-12,9.9],[13.5,9.9]].forEach(function(p){
+  [[-12,10.3],[13.5,9.9]].forEach(function(p){
     box3(streetGroup,2.2,0.16,0.6,0xa06a3a,p[0],0.55,p[1]);
     box3(streetGroup,2.2,0.5,0.14,0x8a5a33,p[0],0.95,p[1]-0.3);
     box3(streetGroup,0.16,0.55,0.55,0x7a4b28,p[0]-0.9,0.28,p[1]);
@@ -7390,11 +7444,11 @@ function collides(x,y){
   }
   var trees=areaTrees();
   for(var j=0;j<trees.length;j++){
-    if(dist(x,y+14,trees[j].x,trees[j].y+10)<27) return true;
+    if(dist(x,y+14,trees[j].x,trees[j].y+10)<22) return true;
   }
   var lamps=areaLamps();
   for(var k=0;k<lamps.length;k++){
-    if(dist(x,y+14,lamps[k].x,lamps[k].y+8)<lamps[k].r+12) return true;
+    if(dist(x,y+14,lamps[k].x,lamps[k].y+8)<17) return true;
   }
   return false;
 }
@@ -7943,7 +7997,7 @@ function travelTo(area,spawn){
     maokong:{text:"搭貓空纜車前往貓空茶山……",
              sub:"全長約 4 公里的纜車慢慢上升，茶園和山路在腳下展開。",
              cabin:"貓空纜車",
-             x:300,y:470,toast:"到達貓空茶山！找茶農阿姨接製茶任務，或先調查地標。"},
+             x:330,y:478,toast:"到達貓空茶山！找茶農阿姨接製茶任務，或先調查地標。"},
     zoo:{text:"搭貓空纜車前往指南宮站……",
          sub:"纜車經過山林和溪谷，動物園和指南宮越來越近了。",
          cabin:"貓空纜車",
@@ -9451,6 +9505,7 @@ document.addEventListener("keydown",function(e){
   } else if(e.code==="Escape"){
     if(!$("travelOverlay").hidden){ /* gondola ride cannot be interrupted */ }
     else if(!$("quizOverlay").hidden){ $("quizOverlay").hidden=true; quizState=null; }
+    else if(!$("accountOverlay").hidden)closeAccount();
     else if(!$("lbOverlay").hidden)closeLeaderboard();
     else if(!$("saveOverlay").hidden)$("saveOverlay").hidden=true;
     else if(!$("resetOverlay").hidden)$("resetOverlay").hidden=true;
@@ -9754,6 +9809,26 @@ function lbLoadIdentity(){
 }
 function lbSaveIdentity(id){
   try{ localStorage.setItem(LB_IDENTITY_KEY, JSON.stringify(id)); }catch(err){}
+  lbUpdateAccountBtn();
+}
+/* 主畫面登入按鈕：一眼看出登入狀態（未登入／暱稱） */
+function lbUpdateAccountBtn(){
+  var btn = $("accountBtn");
+  if(!btn) return;
+  var id = lbLoadIdentity();
+  if(!id){
+    btn.textContent = "👤 登入／我的帳號";
+    btn.setAttribute("aria-label", "登入／我的帳號：一般玩家註冊、班級學生登入");
+    btn.title = "一般玩家註冊、班級學生登入，進度存雲端";
+  } else if(lbIsAccount(id)){
+    btn.textContent = "👤 " + id.nickname;
+    btn.setAttribute("aria-label", "我的帳號：" + id.nickname + "（一般玩家），點開可登出或切換帳號");
+    btn.title = "已登入（一般玩家 " + id.username + "），點開可登出或切換帳號";
+  } else {
+    btn.textContent = "👤 " + id.nickname + "（" + id.seat + "號）";
+    btn.setAttribute("aria-label", "我的帳號：" + id.nickname + "（班級學生 " + id.seat + " 號），點開可登出或切換帳號");
+    btn.title = "已登入（班級 " + id.classCode + "・" + id.seat + " 號），點開可登出或切換帳號";
+  }
 }
 function lbIsAccount(id){ return !!id && id.mode === "account"; }
 function lbValidIdentity(id){
@@ -9951,8 +10026,8 @@ function cloudBlockPin(id, errorMsg){
     (lbIsAccount(id) ? "請確認帳號和密碼後重新登入。"
                      : "請確認「我的密碼」，或請老師重設密碼。"), true);
   if($("lbOverlay").hidden)
-    toast(lbIsAccount(id) ? "雲端進度密碼不正確，請到排行榜面板確認帳號和密碼。"
-                          : "雲端進度密碼不正確，請到排行榜面板確認「我的密碼」。");
+    toast(lbIsAccount(id) ? "雲端進度密碼不正確，請到「👤 登入／我的帳號」確認帳號和密碼。"
+                          : "雲端進度密碼不正確，請到「👤 登入／我的帳號」確認「我的密碼」。");
 }
 function lbCloudSavePayload(id, data){
   if(lbIsAccount(id)){
@@ -10086,7 +10161,7 @@ function cloudLoadAndMerge(opts){
           "再按「儲存並上榜」，就會用新密碼把這台裝置的進度存上雲端。" +
           "注意：如果這台裝置還沒有你的進度，先不要按，請老師協助。", true);
         if($("lbOverlay").hidden)
-          toast("老師已重設你的密碼，請到排行榜面板設定新密碼。");
+          toast("老師已重設你的密碼，請到「👤 登入／我的帳號」設定新密碼。");
         return false;
       }
       /* 本機進度能不能拿來和雲端比新舊，先判斷、再比時間（兩種模式共用）：
@@ -10468,7 +10543,7 @@ function lbFetchBoard(){
     hint.hidden = false;
     hint.textContent = lbIsAccount(id)
       ? "你目前是一般玩家身分，成績在「公開排行榜」分頁；班級排行榜是給班級學生看的。"
-      : "先在上面選「班級學生」，填班級代碼、座號、暱稱和密碼，按「儲存並上榜」，就能看到全班排行榜！";
+      : "先點主畫面「👤 登入／我的帳號」，選「班級學生」填班級代碼、座號、暱稱和密碼，按「儲存並上榜」，就能看到全班排行榜！";
     return Promise.resolve(false);
   }
   lbSetStatus("排行榜讀取中…");
@@ -10541,9 +10616,9 @@ function lbSwitchCheck(newId, btnLabel){
   }
   return true;
 }
-function openLeaderboard(){
-  lbRenderPreview();
-  var id = lbLoadIdentity();
+/* 登入面板（主畫面「👤 登入／我的帳號」）：身分表單、註冊／登入、
+   登出／切換帳號與同步狀態都在這裡；雲端邏輯與搬家前完全相同。 */
+function lbFillIdentityForm(id){
   if(id && lbIsAccount(id)){
     $("lbUsername").value = id.username;
     $("lbAccountNickname").value = id.nickname;
@@ -10554,29 +10629,50 @@ function openLeaderboard(){
     $("lbNickname").value = id.nickname;
     $("lbPin").value = id.pin || "";
   }
-  lbSetMode(id && lbIsAccount(id) ? "account" : "class");
-  $("lbOverlay").hidden = false;
+}
+function openAccount(){
+  var id = lbLoadIdentity();
+  lbFillIdentityForm(id);
+  /* 已登入就顯示自己的模式；還沒登入先顯示一般玩家，方便自己註冊 */
+  lbSetMode(id ? (lbIsAccount(id) ? "account" : "class") : "account");
+  $("accountOverlay").hidden = false;
   if(!LEADERBOARD_API){
-    $("lbComingSoon").hidden = false;
-    $("lbBoard").hidden = true;
-    lbSetBoardTab("public");
     lbSetStatus(id ? "你的資料已經記住了，排行榜開放後打開就會自動上榜！"
                    : "可以先把身分資料填好存起來，排行榜開放後就能直接上榜！");
     return;
   }
-  $("lbComingSoon").hidden = true;
-  /* 班級學生先看班級榜；一般玩家和還沒登入的人先看公開排行榜 */
-  lbSetBoardTab(id && !lbIsAccount(id) ? "class" : "public");
-  /* 雲端存檔狀態：密碼錯誤／待重設的警告保留，不被一般訊息蓋掉 */
   if(id && !lbIsAccount(id) && !lbHasPin(id)){
     lbSetSyncStatus(LB_PIN_HINT_MSG);
   } else if(id && lbHasPin(id) && !cloudBlockedReason){
     if(lastCloudSyncAt && !cloudDirty)
       lbSetSyncStatus("進度已同步到雲端 " + lbTimeText(lastCloudSyncAt) + "。");
-    /* 還沒成功讀過雲端（例如剛才離線）就補讀一次；有未同步進度就補存 */
     if(!cloudReady) cloudLoadAndMerge();
     else if(cloudDirty) cloudSaveNow();
+  } else if(!id){
+    lbSetSyncStatus("還沒登入：一般玩家註冊帳號、或班級學生填班級代碼，進度就會存雲端。");
   }
+}
+function closeAccount(){
+  $("accountOverlay").hidden = true;
+  lbDisarmLogout();
+  lbSwitchArmedSig = "";
+}
+function openLeaderboard(){
+  lbRenderPreview();
+  var id = lbLoadIdentity();
+  $("lbGoLoginBtn").textContent = id
+    ? "👤 已登入：" + id.nickname + "（點這裡看我的帳號／切換帳號）"
+    : "👤 還沒登入？點這裡登入／註冊（我的帳號）";
+  $("lbOverlay").hidden = false;
+  if(!LEADERBOARD_API){
+    $("lbComingSoon").hidden = false;
+    $("lbBoard").hidden = true;
+    lbSetBoardTab("public");
+    return;
+  }
+  $("lbComingSoon").hidden = true;
+  /* 班級學生先看班級榜；一般玩家和還沒登入的人先看公開排行榜 */
+  lbSetBoardTab(id && !lbIsAccount(id) ? "class" : "public");
   /* 開啟排行榜時先同步自己的成績，再讀榜（公開榜不用登入也會讀） */
   syncScore().then(function(){
     if(lbBoardTab === "class") lbFetchBoard();
@@ -10594,6 +10690,14 @@ function closeLeaderboard(){
   lbSwitchArmedSig = "";
 }
 $("lbBtn").addEventListener("click", openLeaderboard);
+$("accountBtn").addEventListener("click", openAccount);
+$("accountCloseBtn").addEventListener("click", closeAccount);
+$("lbGoLoginBtn").addEventListener("click", function(){
+  closeLeaderboard(); openAccount();
+});
+$("accountGoBoardBtn").addEventListener("click", function(){
+  closeAccount(); openLeaderboard();
+});
 $("lbModeClassBtn").addEventListener("click", function(){ lbSetMode("class"); });
 $("lbModeAccountBtn").addEventListener("click", function(){ lbSetMode("account"); });
 $("lbBoardPublicBtn").addEventListener("click", function(){ lbSetBoardTab("public"); });
@@ -10783,6 +10887,7 @@ $("lbLogoutBtn").addEventListener("click", function(){
   }
   lbDisarmLogout();
   try{ localStorage.removeItem(LB_IDENTITY_KEY); }catch(err){}
+  lbUpdateAccountBtn();
   clearAutosave();
   cloudReady = false;
   cloudBlockedReason = "";
@@ -11009,6 +11114,7 @@ if(autosaveLoaded){
     toast("用方向鍵或方向鈕移動，先去調查地標，或到草叢遇怪！");
   });
 }
+lbUpdateAccountBtn();
 /* 身分（含密碼）已記住時，開啟遊戲就讀一次雲端進度；
    雲端比較新會自動載入，本機比較新會存上雲端。 */
 cloudLoadAndMerge();
