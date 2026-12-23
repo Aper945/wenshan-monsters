@@ -82,6 +82,8 @@ h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:0;font-weight:900;lett
 .tab.account-tab{background:#6a4c93;color:#fff;flex:1.5 1 215px;padding:11px 8px;word-break:break-all}
 .tab.fs-tab{background:var(--blue);color:#fff}
 .tab.fs-tab[aria-pressed="true"]{background:var(--green)}
+.tab.music-tab{background:#2e8b74;color:#fff;flex:0.7 1 130px}
+.tab.music-tab[aria-pressed="false"]{background:#8a94a0}
 .rotate-hint{
   width:fit-content;max-width:100%;margin:0 auto 14px;text-align:center;
   background:#fff3cf;color:#4a3205;border:3px dashed var(--gold);border-radius:999px;
@@ -443,6 +445,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
     <button class="tab account-tab" id="accountBtn" type="button" aria-haspopup="dialog">👤 登入／我的帳號</button>
     <button class="tab lb-tab" id="lbBtn" type="button" aria-haspopup="dialog">★ 班級排行榜</button>
     <button class="tab fs-tab" id="fullscreenBtn" type="button" aria-pressed="false">⛶ 全螢幕</button>
+    <button class="tab music-tab" id="musicBtn" type="button" aria-pressed="true" title="音樂開啟中，點一下關閉">🔊 音樂</button>
     <button class="tab" role="tab" id="tab-char" aria-selected="false" data-view="char" type="button">角色設定圖</button>
   </nav>
 
@@ -11118,6 +11121,286 @@ lbUpdateAccountBtn();
 /* 身分（含密碼）已記住時，開啟遊戲就讀一次雲端進度；
    雲端比較新會自動載入，本機比較新會存上雲端。 */
 cloudLoadAndMerge();
+</script>
+<script>
+/* ================= 背景音樂（WebAudio 即時合成，無外部音檔） =================
+   五區五聲音階主題 + 戰鬥曲 + 勝利音效。第一次點擊/觸控後才啟動，
+   音量偏小；不支援 WebAudio 時靜默略過，不影響遊戲。 */
+(function(){
+"use strict";
+var LS_KEY="wenshan-music-muted-v1";
+var muted=false;
+try{ muted=window.localStorage.getItem(LS_KEY)==="1"; }catch(e){}
+var ctx=null, master=null, sfxGain=null, noiseBuf=null;
+var started=false, timer=null, voice=null;
+var desiredArea="street", mode="area"; /* mode: area | battle */
+var PENTA=[0,2,4,7,9];
+function deg(root,d){ var oct=Math.floor(d/5), i=((d%5)+5)%5; return root+PENTA[i]+12*oct; }
+function mf(m){ return 440*Math.pow(2,(m-69)/12); }
+/* melody/bass: 五聲音階級數，null=休止；每格為八分音符，32 格一循環 */
+var THEMES={
+ street:{bpm:112,root:60,wave:"triangle",vol:.16,noise:"murmur",noiseVol:.012,
+  melody:[4,null,5,4, 2,null,4,null, 5,null,7,5, 4,2,null,null, 4,null,5,4, 7,null,5,4, 2,4,2,1, 0,null,null,null],
+  bass:[0,null,null,4, null,null,2,null, 3,null,null,4, null,null,2,null, 0,null,null,4, null,null,2,null, 3,null,2,null, 0,null,null,null],
+  perc:[0,4,8,12,16,20,24,28]},
+ maokong:{bpm:72,root:62,wave:"sine",vol:.15,noise:"wind",noiseVol:.014,bird:true,
+  melody:[4,null,null,5, null,null,4,null, 2,null,null,null, 4,null,null,null, 5,null,null,7, null,null,5,null, 4,null,2,null, 0,null,null,null],
+  bass:[0,null,null,null, null,null,null,null, 3,null,null,null, null,null,null,null, 0,null,null,null, null,null,null,null, 2,null,null,null, 0,null,null,null]},
+ zoo:{bpm:126,root:64,wave:"triangle",vol:.15,noise:null,noiseVol:0,
+  melody:[0,2,4,null, 5,4,2,null, 4,null,5,7, 5,null,4,null, 0,2,4,null, 7,5,4,2, 4,2,1,2, 0,null,null,null],
+  bass:[0,null,0,null, 3,null,3,null, 4,null,4,null, 3,null,2,null, 0,null,0,null, 3,null,3,null, 4,null,2,null, 0,null,null,null],
+  perc:[2,6,10,14,18,22,26,30]},
+ riverside:{bpm:84,root:59,wave:"sine",vol:.14,noise:"water",noiseVol:.03,
+  melody:[0,2,4,5, 7,5,4,2, 4,5,7,9, 7,5,4,null, 0,2,4,5, 7,9,7,5, 4,2,4,2, 0,null,null,null],
+  bass:[0,null,null,null, null,null,3,null, 4,null,null,null, null,null,2,null, 0,null,null,null, null,null,3,null, 2,null,null,null, 0,null,null,null]},
+ wanfang:{bpm:60,root:57,wave:"sine",vol:.14,noise:"wind",noiseVol:.02,bell:true,
+  melody:[7,null,null,null, null,null,5,null, null,null,4,null, null,null,null,null, 5,null,null,null, null,7,null,null, 4,null,2,null, 0,null,null,null],
+  bass:[0,null,null,null, null,null,null,null, null,null,null,null, 3,null,null,null, null,null,null,null, null,null,null,null, 2,null,null,null, 0,null,null,null]},
+ battle:{bpm:156,root:57,wave:"square",vol:.07,noise:null,noiseVol:0,
+  melody:[0,null,0,2, 4,null,2,0, 5,null,4,2, 7,null,5,4, 0,null,0,2, 4,null,7,5, 4,2,1,2, 0,null,2,null],
+  bass:[0,0,0,0, 3,3,3,3, 4,4,4,4, 2,2,2,2, 0,0,0,0, 3,3,3,3, 4,4,2,2, 0,0,0,0],
+  perc:[0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30]}
+};
+function btn(){ return document.getElementById("musicBtn"); }
+function refreshBtn(){
+  var b=btn(); if(!b)return;
+  b.textContent=(muted?"🔇":"🔊")+" 音樂";
+  b.setAttribute("aria-pressed",muted?"false":"true");
+  b.title=muted?"音樂已關閉，點一下開啟":"音樂開啟中，點一下關閉";
+}
+function saveMuted(){ try{ window.localStorage.setItem(LS_KEY,muted?"1":"0"); }catch(e){} }
+function ensureCtx(){
+  if(ctx)return true;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return false;
+  try{
+    ctx=new AC();
+    master=ctx.createGain(); master.gain.value=0.18; /* 整體音量適中偏小 */
+    if(ctx.createDynamicsCompressor){
+      var comp=ctx.createDynamicsCompressor();
+      master.connect(comp); comp.connect(ctx.destination);
+    }else master.connect(ctx.destination);
+    sfxGain=ctx.createGain(); sfxGain.gain.value=0.9; sfxGain.connect(master);
+    var len=ctx.sampleRate*2, buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+    noiseBuf=buf;
+    return true;
+  }catch(e){ ctx=null; return false; }
+}
+function tone(dest,freq,t,dur,type,vol,attack){
+  var o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(vol,0.0002),t+(attack||0.02));
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(dest);
+  o.start(t); o.stop(t+dur+0.05);
+  return o;
+}
+function bell(dest,freq,t,vol){
+  tone(dest,freq,t,2.4,"sine",vol,0.005);
+  tone(dest,freq*2.76,t,1.1,"sine",vol*0.35,0.005);
+  tone(dest,freq*5.4,t,0.5,"sine",vol*0.12,0.005);
+}
+function birdChirp(dest,t){
+  var base=2400+Math.random()*900, n=2+Math.floor(Math.random()*3);
+  for(var i=0;i<n;i++){
+    var o=ctx.createOscillator(), g=ctx.createGain(), st=t+i*0.14;
+    o.type="sine";
+    o.frequency.setValueAtTime(base,st);
+    o.frequency.exponentialRampToValueAtTime(base*1.35,st+0.05);
+    o.frequency.exponentialRampToValueAtTime(base*0.92,st+0.11);
+    g.gain.setValueAtTime(0.0001,st);
+    g.gain.exponentialRampToValueAtTime(0.035,st+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,st+0.12);
+    o.connect(g); g.connect(dest); o.start(st); o.stop(st+0.15);
+  }
+}
+function startAmbience(v,th){
+  if(!th.noise||!noiseBuf)return;
+  try{
+    var src=ctx.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+    var f=ctx.createBiquadFilter(), g=ctx.createGain(), lfo=ctx.createOscillator(), lg=ctx.createGain();
+    if(th.noise==="water"){ f.type="bandpass"; f.frequency.value=900; f.Q.value=0.6; lfo.frequency.value=0.35; }
+    else if(th.noise==="murmur"){ f.type="bandpass"; f.frequency.value=500; f.Q.value=0.4; lfo.frequency.value=0.8; }
+    else { f.type="lowpass"; f.frequency.value=420; lfo.frequency.value=0.12; } /* wind */
+    g.gain.value=th.noiseVol; lg.gain.value=th.noiseVol*0.55;
+    lfo.connect(lg); lg.connect(g.gain);
+    src.connect(f); f.connect(g); g.connect(v.gain);
+    src.start(); lfo.start();
+    v.noiseNodes=[src,lfo];
+  }catch(e){}
+}
+function stopVoice(v,delaySec){
+  if(!v)return;
+  var nodes=v.noiseNodes||[];
+  setTimeout(function(){
+    nodes.forEach(function(n){ try{n.stop();}catch(e){} });
+    try{v.gain.disconnect();}catch(e){}
+  },Math.max(0,delaySec*1000)+150);
+}
+function switchTheme(name,fadeSec){
+  if(!ctx||!THEMES[name])return;
+  if(voice&&voice.name===name)return;
+  var t=ctx.currentTime, old=voice;
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(1,t+fadeSec);
+  g.connect(master);
+  voice={name:name,gain:g,step:0,nextTime:t+0.06,noiseNodes:[]};
+  startAmbience(voice,THEMES[name]);
+  if(old){
+    try{
+      old.gain.gain.cancelScheduledValues(t);
+      old.gain.gain.setValueAtTime(Math.max(old.gain.gain.value,0.0002),t);
+      old.gain.gain.exponentialRampToValueAtTime(0.0001,t+fadeSec);
+    }catch(e){}
+    stopVoice(old,fadeSec);
+  }
+}
+function scheduleStep(v,th,step,t){
+  var stepDur=60/th.bpm/2, s=step%32;
+  var m=th.melody[s];
+  if(m!==null&&m!==undefined){
+    var f=mf(deg(th.root,m));
+    if(th.bell)bell(v.gain,f,t,0.11);
+    else tone(v.gain,f,t,stepDur*1.7,th.wave,th.vol,0.03);
+    if(th.noise==="murmur"&&s%8===4) /* 市集木魚/攤位敲擊感 */
+      tone(v.gain,1150,t,0.09,"triangle",0.05,0.004);
+  }
+  var b=th.bass[s];
+  if(b!==null&&b!==undefined)
+    tone(v.gain,mf(deg(th.root-12,b)),t,stepDur*1.9,"triangle",0.11,0.02);
+  if(s===0||s===16){ /* 柔和和聲墊 */
+    tone(v.gain,mf(deg(th.root-12,0)),t,stepDur*15,"sine",0.035,0.6);
+    tone(v.gain,mf(deg(th.root-12,4)),t,stepDur*15,"sine",0.028,0.6);
+  }
+  if(th.perc&&th.perc.indexOf(s)>=0&&noiseBuf){
+    try{
+      var src=ctx.createBufferSource(); src.buffer=noiseBuf;
+      var f2=ctx.createBiquadFilter(); f2.type="highpass"; f2.frequency.value=6000;
+      var g2=ctx.createGain();
+      g2.gain.setValueAtTime(0.018,t);
+      g2.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+      src.connect(f2); f2.connect(g2); g2.connect(v.gain);
+      src.start(t); src.stop(t+0.07);
+    }catch(e){}
+  }
+  if(th.bird&&s%16===6&&Math.random()<0.75)birdChirp(v.gain,t+0.1);
+}
+function scheduler(){
+  if(!ctx||!voice||muted||document.hidden)return;
+  var th=THEMES[voice.name], stepDur=60/th.bpm/2;
+  if(voice.nextTime<ctx.currentTime-0.1)voice.nextTime=ctx.currentTime+0.05;
+  while(voice.nextTime<ctx.currentTime+0.28){
+    scheduleStep(voice,th,voice.step,voice.nextTime);
+    voice.step++; voice.nextTime+=stepDur;
+  }
+}
+function start(){
+  if(muted||started&&ctx&&ctx.state==="running")return;
+  if(!ensureCtx())return;
+  started=true;
+  if(ctx.resume)ctx.resume();
+  if(!voice)switchTheme(mode==="battle"?"battle":desiredArea,1.2);
+  else if(voice.nextTime<ctx.currentTime)voice.nextTime=ctx.currentTime+0.05;
+  if(!timer)timer=setInterval(scheduler,90);
+}
+function setArea(area){
+  if(!THEMES[area]||area==="battle")return;
+  desiredArea=area;
+  if(mode!=="battle"&&started&&!muted)switchTheme(area,1.4); /* 切區淡入淡出 */
+}
+function startBattleMusic(){ mode="battle"; if(started&&!muted)switchTheme("battle",0.35); }
+function endBattleMusic(){ mode="area"; if(started&&!muted)switchTheme(desiredArea,0.8); }
+function jingle(notes,stepDur,type,vol,grand){
+  if(!started||muted||!ctx)return;
+  var t=ctx.currentTime+0.03;
+  notes.forEach(function(d,i){
+    var f=mf(deg(72,d));
+    if(grand)bell(sfxGain,f,t+i*stepDur,vol);
+    else tone(sfxGain,f,t+i*stepDur,stepDur*2.2,type||"triangle",vol,0.015);
+  });
+  if(grand){ /* 證書：低音和弦 + 上行琶音收尾 */
+    [0,4,7].forEach(function(d){ tone(sfxGain,mf(deg(48,d)),t,2.6,"triangle",0.12,0.05); });
+    [0,2,4,5,7,9,10].forEach(function(d,i){
+      bell(sfxGain,mf(deg(72,d)),t+notes.length*stepDur+i*0.13,0.09);
+    });
+  }
+}
+function playCapture(){ jingle([4,7,9,10],0.13,"triangle",0.16,false); }
+function playEvolution(){ jingle([0,2,4,5,7,9,10,12],0.16,"sine",0.17,false); }
+function playQuestVictory(){ jingle([0,2,4,7,9,7,10],0.17,"triangle",0.17,false); }
+function playCertificate(grand){ jingle(grand?[0,4,7,9,10,12]:[0,4,7,10],grand?0.24:0.18,"triangle",0.18,!!grand); }
+function toggle(){
+  muted=!muted; saveMuted(); refreshBtn();
+  if(muted){
+    if(ctx&&ctx.suspend)ctx.suspend();
+  }else{
+    start();
+    if(ctx&&ctx.resume)ctx.resume();
+    if(voice)voice.nextTime=ctx?ctx.currentTime+0.05:0;
+  }
+}
+/* ---- 初始化：讀目前區域、綁按鈕、首次互動啟動、切換分頁暫停/恢復 ---- */
+try{ if(window.state&&THEMES[state.area])desiredArea=state.area; }catch(e){}
+refreshBtn();
+var mb=btn();
+if(mb)mb.addEventListener("click",toggle);
+["pointerdown","touchstart","click"].forEach(function(ev){
+  document.addEventListener(ev,function(){ if(!muted)start(); },true);
+});
+document.addEventListener("visibilitychange",function(){
+  if(!ctx||!started)return;
+  if(document.hidden){ if(ctx.suspend)ctx.suspend(); }
+  else if(!muted){
+    if(ctx.resume)ctx.resume();
+    if(voice)voice.nextTime=ctx.currentTime+0.05;
+  }
+});
+/* 區域輪詢（雲端載入/重開等未經 applyArea 的切區也能跟上） */
+setInterval(function(){
+  try{
+    if(window.state&&state.area&&state.area!==desiredArea)setArea(state.area);
+  }catch(e){}
+},700);
+/* ---- 掛鉤既有函數（只加音樂，不改原邏輯） ---- */
+function wrap(name,before,after){
+  var orig=window[name];
+  if(typeof orig!=="function")return;
+  window[name]=function(){
+    var info=before?before.apply(this,arguments):null;
+    var r=orig.apply(this,arguments);
+    if(after)after.call(this,info,arguments,r);
+    return r;
+  };
+}
+wrap("applyArea",null,function(){ try{ setArea(state.area); }catch(e){} });
+wrap("startBattle",null,function(){ startBattleMusic(); });
+wrap("endBattle",null,function(){ endBattleMusic(); });
+wrap("captureMonster",
+  function(){ try{ return {id:battle&&battle.id,isNew:!!(battle&&!state.captured[battle.id])}; }catch(e){ return {}; } },
+  function(info){
+    if(info&&info.id==="gondolaevo"&&info.isNew)playEvolution(); else playCapture();
+    endBattleMusic(); /* 收服成功即回該區主題 */
+  });
+wrap("completeTeaStep",
+  function(){ try{ return !!state.teaDone; }catch(e){ return false; } },
+  function(wasDone){ try{ if(!wasDone&&state.teaDone)playEvolution(); }catch(e){} });
+wrap("showQuestComplete",null,function(){ playQuestVictory(); });
+wrap("openCertificate",null,function(info,args){ playCertificate(!!(args&&args[0])); });
+window.WenshanMusic={
+  start:start,toggle:toggle,setArea:setArea,
+  startBattle:startBattleMusic,endBattle:endBattleMusic,
+  playCapture:playCapture,playEvolution:playEvolution,
+  playQuestVictory:playQuestVictory,playCertificate:playCertificate,
+  isMuted:function(){ return muted; },
+  getState:function(){ return {started:started,muted:muted,mode:mode,
+    area:desiredArea,theme:voice?voice.name:null,
+    ctxState:ctx?ctx.state:null}; },
+  themes:Object.keys(THEMES)
+};
+})();
 </script>
 </body>
 </html>
