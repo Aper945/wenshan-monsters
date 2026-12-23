@@ -719,7 +719,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
       <button id="lbModeAccountBtn" type="button" aria-pressed="false">一般玩家</button>
     </div>
     <div id="lbClassPanel">
-      <p class="lb-privacy">用座號、暱稱和自己的密碼上榜就好，不要填真名喔。第一次先填下面四格，之後會自動記住。</p>
+      <p class="lb-privacy">用座號、暱稱和自己的密碼上榜就好，不要填真名喔。第一次先填下面四格；之後換裝置只要填班級代碼、座號和密碼，暱稱會自動帶出來。</p>
       <div class="lb-form">
         <div>
           <label for="lbClassCode">班級代碼（6 碼）</label>
@@ -730,8 +730,8 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
           <input id="lbSeat" type="number" min="1" max="60" inputmode="numeric" placeholder="1–60">
         </div>
         <div class="lb-nick-field">
-          <label for="lbNickname">暱稱</label>
-          <input id="lbNickname" type="text" maxlength="12" autocomplete="off" placeholder="例：茶山小隊長">
+          <label for="lbNickname">暱稱（第一次登入才需要填）</label>
+          <input id="lbNickname" type="text" maxlength="12" autocomplete="off" placeholder="第一次登入才需要填，例：茶山小隊長">
         </div>
         <div class="lb-pin-field">
           <label for="lbPin">我的密碼（4–20 個字）</label>
@@ -846,7 +846,7 @@ footer{margin-top:22px;color:var(--muted);font-weight:700;text-align:center;font
       <div id="lbCreatedBox" hidden>
         <p style="font-weight:900;margin:0">班級建立好了！班級代碼是：</p>
         <div class="lb-class-code" id="lbCreatedCode"></div>
-        <p style="font-weight:800;margin:0">請把代碼抄下來告訴學生，學生點主畫面「👤 登入／我的帳號」選「班級學生」，填代碼、座號、暱稱和自己的密碼就能上榜，進度也會存在雲端。管理密碼也請自己記好。</p>
+        <p style="font-weight:800;margin:0">請把代碼抄下來告訴學生，學生點主畫面「👤 登入／我的帳號」選「班級學生」，填代碼、座號和自己的密碼（暱稱第一次登入才需要填）就能上榜，進度也會存在雲端。管理密碼也請自己記好。</p>
       </div>
       <h3>管理已有班級</h3>
       <div class="lb-form">
@@ -10181,11 +10181,12 @@ function cloudLoadAndMerge(opts){
       var localEmpty = !hasLocalProgress();
       var otherOwner = !!localOwner && localOwner !== lbOwnerKey(id);
       var staleLocal = localEmpty || localOwner !== lbOwnerKey(id);
-      if(account && resp.nickname && !opts.keepNickname && resp.nickname !== id.nickname){
-        /* 暱稱以雲端為準（登入時有填新暱稱就保留，之後存檔更新） */
+      if(resp.nickname && !opts.keepNickname && resp.nickname !== id.nickname){
+        /* 暱稱以雲端為準（登入時有填新暱稱就保留，之後存檔更新）；
+           班級學生第二次登入沒填暱稱時，靠這裡把伺服器記住的暱稱帶回身分 */
         id.nickname = String(resp.nickname).slice(0,12);
         lbSaveIdentity(id);
-        $("lbAccountNickname").value = id.nickname;
+        $(account ? "lbAccountNickname" : "lbNickname").value = id.nickname;
       }
       if(!resp.state && (account || !resp.exists)){
         /* 雲端還沒有進度（剛註冊／第一次存檔同時設定密碼）：
@@ -10524,7 +10525,7 @@ function lbRenderBoard(data, mySeat){
     mineLine.textContent = "我的排名：第 " + data.mine.rank + " 名（共 " + data.total +
       " 人）・" + data.mine.score + " 分・" + lbStarsText(data.mine.stars);
   } else {
-    mineLine.textContent = "我還沒上榜：填好班級代碼、座號、暱稱和密碼，按「儲存並上榜」就會出現！";
+    mineLine.textContent = "我還沒上榜：填好班級代碼、座號和密碼（暱稱第一次登入才需要填），按「儲存並上榜」就會出現！";
   }
   var progList = $("lbProgressList");
   progList.innerHTML = "";
@@ -10546,7 +10547,7 @@ function lbFetchBoard(){
     hint.hidden = false;
     hint.textContent = lbIsAccount(id)
       ? "你目前是一般玩家身分，成績在「公開排行榜」分頁；班級排行榜是給班級學生看的。"
-      : "先點主畫面「👤 登入／我的帳號」，選「班級學生」填班級代碼、座號、暱稱和密碼，按「儲存並上榜」，就能看到全班排行榜！";
+      : "先點主畫面「👤 登入／我的帳號」，選「班級學生」填班級代碼、座號和密碼（暱稱第一次登入才需要填），按「儲存並上榜」，就能看到全班排行榜！";
     return Promise.resolve(false);
   }
   lbSetStatus("排行榜讀取中…");
@@ -10723,44 +10724,83 @@ $("lbSaveBtn").addEventListener("click", function(){
     lbSetStatus("座號請填 1–60。", true);
     $("lbSeat").focus(); return;
   }
-  if(!id.nickname){
-    lbSetStatus("請填一個暱稱（不要填真名喔）。", true);
-    $("lbNickname").focus(); return;
-  }
   if(id.pin && (id.pin.length < 4 || id.pin.length > 20)){
     lbSetStatus("「我的密碼」請設定 4–20 個字。", true);
     $("lbPin").focus(); return;
   }
-  if(!lbSwitchCheck(id, "儲存並上榜")) return;
-  lbSaveIdentity(id);
-  lbRenderPreview();
-  if(!LEADERBOARD_API){
-    lbSetStatus("已記住你的資料！" + LB_COMING_SOON_MSG);
-    return;
-  }
-  lbSetStatus("同步中…");
-  if(lbHasPin(id)){
-    if(cloudBlockedReason === "need-pin-setup" &&
-       cloudBlockedSig.split(":").slice(0,3).join(":") === lbOwnerKey(id)){
-      /* 老師已重設密碼：用新密碼把這台裝置的進度存上雲端，順便設定新密碼 */
+  /* 暱稱選填：第一次登入才需要填。第二次登入（換裝置）沒填暱稱時，
+     先用班級代碼＋座號＋密碼向伺服器查回之前記住的暱稱再登入；
+     查不到（第一次登入）就請學生填暱稱，不建立空暱稱身分。 */
+  var filledNickname = !!id.nickname;
+  var proceed = function(){
+    if(!lbSwitchCheck(id, "儲存並上榜")) return;
+    lbSaveIdentity(id);
+    lbRenderPreview();
+    if(!LEADERBOARD_API){
+      lbSetStatus("已記住你的資料！" + LB_COMING_SOON_MSG);
+      return;
+    }
+    lbSetStatus("同步中…");
+    if(lbHasPin(id)){
+      if(cloudBlockedReason === "need-pin-setup" &&
+         cloudBlockedSig.split(":").slice(0,3).join(":") === lbOwnerKey(id)){
+        /* 老師已重設密碼：用新密碼把這台裝置的進度存上雲端，順便設定新密碼 */
+        cloudBlockedReason = "";
+        cloudBlockedSig = "";
+        cloudSaveNow({ force:true, setPin:true }).then(function(){
+          syncScore().then(function(){ lbFetchBoard(); lbFetchPublicBoard(); });
+        });
+        return;
+      }
+      /* 身分填好後立即讀一次雲端，載入較新的進度，再同步成績讀榜；
+         有填暱稱以填的為準，沒填則由雲端回應帶回舊暱稱 */
+      cloudReady = false;
       cloudBlockedReason = "";
       cloudBlockedSig = "";
-      cloudSaveNow({ force:true, setPin:true }).then(function(){
+      cloudLoadAndMerge({ keepNickname:filledNickname }).then(function(){
         syncScore().then(function(){ lbFetchBoard(); lbFetchPublicBoard(); });
       });
       return;
     }
-    /* 身分填好後立即讀一次雲端，載入較新的進度，再同步成績讀榜 */
-    cloudReady = false;
-    cloudBlockedReason = "";
-    cloudBlockedSig = "";
-    cloudLoadAndMerge().then(function(){
-      syncScore().then(function(){ lbFetchBoard(); lbFetchPublicBoard(); });
-    });
-    return;
+    lbSetSyncStatus(LB_PIN_HINT_MSG);
+    syncScore().then(function(){ lbFetchBoard(); lbFetchPublicBoard(); });
+  };
+  if(filledNickname){ proceed(); return; }
+  /* 同一台裝置記住的身分就是這個座號：直接沿用記住的暱稱 */
+  var prev = lbLoadIdentity();
+  if(prev && !lbIsAccount(prev) && prev.classCode === id.classCode && prev.seat === id.seat){
+    id.nickname = prev.nickname;
+    $("lbNickname").value = id.nickname;
+    proceed(); return;
   }
-  lbSetSyncStatus(LB_PIN_HINT_MSG);
-  syncScore().then(function(){ lbFetchBoard(); lbFetchPublicBoard(); });
+  if(!lbHasPin(id) || !LEADERBOARD_API){
+    lbSetStatus("第一次登入請填暱稱（不要填真名喔）。已經登入過的同學，請填「我的密碼」再按一次，暱稱會自動帶出來。", true);
+    $("lbNickname").focus(); return;
+  }
+  lbSetStatus("登入中…");
+  fetch(lbApiBase() + "/api/load", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({ classCode:id.classCode, seat:id.seat, pin:id.pin })
+  }).then(function(res){
+    return res.json().catch(function(){ return {}; }).then(function(resp){
+      if(res.ok && resp.ok && resp.nickname){
+        /* 伺服器記得這個座號的暱稱：帶回身分，學生不用再填 */
+        id.nickname = String(resp.nickname).trim().slice(0,12);
+        $("lbNickname").value = id.nickname;
+        proceed(); return;
+      }
+      if(res.ok && resp.ok){
+        /* 雲端查不到暱稱（第一次登入）：請填暱稱，不建立空暱稱身分 */
+        lbSetStatus("第一次登入請填暱稱（不要填真名喔），填好再按一次「儲存並上榜」。", true);
+        $("lbNickname").focus(); return;
+      }
+      lbSetStatus(resp.error ? ("登入沒有成功：" + resp.error + "，請確認班級代碼、座號和密碼。")
+                              : LB_OFFLINE_MSG, true);
+    });
+  }).catch(function(){
+    lbSetStatus(LB_OFFLINE_MSG + "，連線後再試一次，或先填暱稱登入。", true);
+  });
 });
 /* ---- 一般玩家：自建帳號註冊／登入 ---- */
 function lbReadAccountForm(requireNickname){
