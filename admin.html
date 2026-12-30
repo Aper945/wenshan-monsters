@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>文山怪獸大冒險｜老師管理後台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+         background: #fffaf0; color: #1b2b22; padding: 16px; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header { background: #0d5437; color: #fff; border-radius: 24px; padding: 24px 20px; text-align: center; }
+  header h1 { font-size: clamp(24px, 5.5vw, 38px); letter-spacing: 2px; }
+  header p { color: #f5b731; font-weight: bold; margin-top: 6px; font-size: clamp(14px, 3.5vw, 18px); }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 2px 10px rgba(13,84,55,.08);
+          padding: 20px; margin: 16px 0; }
+  .notice { background: #fff3d6; border: 1px solid #f5b731; border-radius: 12px;
+            padding: 12px 14px; margin: 16px 0; line-height: 1.7; font-size: 15px; }
+  h2 { color: #0d5437; margin: 24px 0 10px; font-size: 22px; }
+  label { display: block; font-weight: bold; color: #0d5437; margin-bottom: 6px; }
+  input[type="password"] { width: 100%; font-size: 18px; padding: 12px; border: 2px solid #bcd8c8;
+          border-radius: 12px; margin-bottom: 12px; }
+  button { font-family: inherit; cursor: pointer; border: none; border-radius: 12px;
+           font-weight: bold; }
+  .btn-main { width: 100%; background: #f5b731; color: #0d5437; font-size: 18px; padding: 13px; }
+  .btn-sub { background: #e2f2e9; color: #0d5437; font-size: 15px; padding: 9px 16px; }
+  .btn-danger { background: #fde8e8; color: #b3261e; font-size: 14px; padding: 7px 12px; white-space: nowrap; }
+  .btn-danger:disabled { opacity: .45; cursor: default; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 16px 0 4px; }
+  .toolbar .spacer { flex: 1; }
+  .meta { color: #5a6b60; font-size: 14px; }
+  .err { color: #b3261e; font-weight: bold; margin-top: 10px; line-height: 1.6; }
+  .ok-msg { background: #e2f2e9; border: 1px solid #0d5437; border-radius: 12px;
+            padding: 12px 14px; margin: 16px 0; line-height: 1.8; font-size: 16px; word-break: break-all; }
+  .ok-msg code { background: #fff; border: 1px dashed #0d5437; border-radius: 8px;
+                 padding: 2px 8px; font-size: 18px; font-weight: bold; }
+  .table-scroll { overflow-x: auto; border-radius: 16px; box-shadow: 0 2px 10px rgba(13,84,55,.08); }
+  table { width: 100%; border-collapse: collapse; background: #fff; min-width: 560px; }
+  th, td { padding: 11px 10px; text-align: left; font-size: 16px; white-space: nowrap; }
+  th { background: #e2f2e9; color: #0d5437; }
+  tr:nth-child(even) td { background: #f6fbf7; }
+  td.code { font-weight: bold; letter-spacing: 1px; color: #0d5437; }
+  td.score { font-weight: bold; text-align: right; }
+  td.stars { color: #e8a10c; }
+  td.dim, .dim { color: #8a978e; }
+  .pin-yes { color: #0d5437; font-weight: bold; }
+  .pin-no { color: #b3261e; font-weight: bold; }
+  tr.class-row { cursor: pointer; }
+  tr.class-row:hover td { background: #eaf6ef; }
+  tr.detail-row > td { background: #fffdf5; padding: 12px; white-space: normal; }
+  tr.detail-row table { min-width: 640px; box-shadow: none; border: 1px solid #e2f2e9; }
+  .empty { text-align: center; padding: 28px 16px; color: #5a6b60; background: #fff; border-radius: 16px; }
+  footer { text-align: center; color: #8a978e; font-size: 14px; margin: 22px 0 8px; line-height: 1.7; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>文山怪獸大冒險</h1>
+    <p>老師管理後台</p>
+  </header>
+
+  <div class="notice">
+    🔒 <strong>密碼只存加密雜湊，無法查看原文，只能重設。</strong><br>
+    這裡可以看各班級的登錄代碼、學生座號與暱稱、一般玩家帳號，並幫忘記密碼的學生重設；重設不會刪掉遊戲進度與成績。
+  </div>
+
+  <!-- 登入 -->
+  <div class="card" id="loginCard">
+    <label for="teacherKey">老師專屬密碼</label>
+    <input type="password" id="teacherKey" autocomplete="current-password"
+           placeholder="請輸入老師專屬密碼">
+    <button class="btn-main" id="loginBtn">進入後台</button>
+    <p class="err hidden" id="loginErr"></p>
+    <p class="meta" style="margin-top:10px">密碼只存在這個分頁（sessionStorage），關閉分頁或按登出就會清除，不會留在裝置上。</p>
+  </div>
+
+  <!-- 後台內容 -->
+  <div id="adminArea" class="hidden">
+    <div class="toolbar">
+      <span class="meta" id="meta"></span>
+      <span class="spacer"></span>
+      <button class="btn-sub" id="refreshBtn">重新整理</button>
+      <button class="btn-sub" id="logoutBtn">登出</button>
+    </div>
+    <div id="msg"></div>
+
+    <h2>🏫 班級與登錄代碼</h2>
+    <p class="meta" style="margin-bottom:8px">點班級那一列展開學生名單（座號、暱稱、密碼狀態）。</p>
+    <div id="classes"><div class="empty">載入中…</div></div>
+
+    <h2>👤 一般玩家帳號</h2>
+    <div id="accounts"><div class="empty">載入中…</div></div>
+  </div>
+
+  <footer>
+    本頁僅供老師管理使用，請勿把連結與老師專屬密碼給學生<br>
+    學生入口：<a href="./">文山怪獸大冒險</a>・<a href="./leaderboard.html">公開排行榜</a>
+  </footer>
+</div>
+
+<script>
+const API = "https://wenshan-monsters-leaderboard.hiroho.workers.dev";
+const KEY_STORAGE = "wenshan-admin-teacher-key";
+const esc = s => String(s ?? "").replace(/[&<>\"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stars = n => n == null ? "—" : "★".repeat(n) + "☆".repeat(5 - n);
+const fmtTime = ts => ts == null ? "—" : new Date(ts).toLocaleString("zh-TW", {
+  timeZone: "Asia/Taipei", month: "numeric", day: "numeric",
+  hour: "2-digit", minute: "2-digit", hour12: false,
+});
+
+let teacherKey = sessionStorage.getItem(KEY_STORAGE) || "";
+let overview = null;
+const expanded = new Set(); // 已展開的班級代碼
+
+const $ = id => document.getElementById(id);
+
+async function api(path, body) {
+  const res = await fetch(API + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ teacherKey, ...body }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 403) { logout(true); throw new Error("老師專屬密碼不正確，請重新輸入。"); }
+  if (!res.ok || !data.ok) throw new Error(data.error || ("連線失敗（HTTP " + res.status + "）"));
+  return data;
+}
+
+function showMsg(html) {
+  $("msg").innerHTML = html ? `<div class="ok-msg">${html}</div>` : "";
+  if (html) $("msg").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function logout(silent) {
+  teacherKey = "";
+  overview = null;
+  expanded.clear();
+  sessionStorage.removeItem(KEY_STORAGE);
+  $("adminArea").classList.add("hidden");
+  $("loginCard").classList.remove("hidden");
+  $("teacherKey").value = "";
+  if (!silent) showLoginErr("");
+}
+
+function showLoginErr(text) {
+  const el = $("loginErr");
+  el.textContent = text;
+  el.classList.toggle("hidden", !text);
+}
+
+async function login() {
+  const key = $("teacherKey").value.trim();
+  if (!key) { showLoginErr("請輸入老師專屬密碼。"); return; }
+  teacherKey = key;
+  $("loginBtn").disabled = true;
+  try {
+    await loadOverview();
+    sessionStorage.setItem(KEY_STORAGE, key);
+    showLoginErr("");
+    $("loginCard").classList.add("hidden");
+    $("adminArea").classList.remove("hidden");
+  } catch (e) {
+    teacherKey = "";
+    sessionStorage.removeItem(KEY_STORAGE);
+    showLoginErr(e.message);
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+}
+
+async function loadOverview() {
+  overview = await api("/api/admin/overview", {});
+  renderOverview();
+  // 重新整理時保留已展開的班級
+  for (const code of [...expanded]) await loadClass(code);
+}
+
+function renderOverview() {
+  const classes = overview.classes || [];
+  const accounts = overview.accounts || [];
+  $("meta").textContent = `共 ${classes.length} 個班級、${accounts.length} 個一般玩家帳號・更新於 ${fmtTime(Date.now())}`;
+
+  $("classes").innerHTML = classes.length ? `
+    <div class="table-scroll"><table>
+      <thead><tr><th>登錄代碼</th><th>班級名稱</th><th>學生人數</th><th>建立時間</th><th></th></tr></thead>
+      <tbody>${classes.map(c => `
+        <tr class="class-row" data-code="${esc(c.classCode)}">
+          <td class="code">${esc(c.classCode)}</td>
+          <td>${esc(c.name)}</td>
+          <td>${c.studentCount} 人</td>
+          <td class="dim">${fmtTime(c.createdAt)}</td>
+          <td>${expanded.has(c.classCode) ? "▲ 收合" : "▼ 學生名單"}</td>
+        </tr>
+        <tr class="detail-row ${expanded.has(c.classCode) ? "" : "hidden"}" id="detail-${esc(c.classCode)}">
+          <td colspan="5"><div class="empty">載入中…</div></td>
+        </tr>`).join("")}
+      </tbody>
+    </table></div>`
+    : `<div class="empty">還沒有任何班級</div>`;
+
+  document.querySelectorAll("tr.class-row").forEach(row => {
+    row.addEventListener("click", () => toggleClass(row.dataset.code));
+  });
+
+  $("accounts").innerHTML = accounts.length ? `
+    <div class="table-scroll"><table>
+      <thead><tr><th>帳號</th><th>暱稱</th><th>分數</th><th>星級</th><th>最後更新</th><th>密碼</th></tr></thead>
+      <tbody>${accounts.map(a => `
+        <tr>
+          <td class="code">${esc(a.username)}</td>
+          <td>${esc(a.nickname)}</td>
+          <td class="score">${a.score}</td>
+          <td class="stars">${stars(a.stars)}</td>
+          <td class="dim">${fmtTime(a.updatedAt)}</td>
+          <td><button class="btn-danger" data-reset-account="${esc(a.username)}"
+                data-nickname="${esc(a.nickname)}">重設密碼</button></td>
+        </tr>`).join("")}
+      </tbody>
+    </table></div>`
+    : `<div class="empty">還沒有一般玩家帳號</div>`;
+
+  document.querySelectorAll("[data-reset-account]").forEach(btn => {
+    btn.addEventListener("click", () => resetAccount(btn.dataset.resetAccount, btn.dataset.nickname));
+  });
+}
+
+async function toggleClass(code) {
+  if (expanded.has(code)) {
+    expanded.delete(code);
+    renderOverview();
+    return;
+  }
+  expanded.add(code);
+  renderOverview();
+  await loadClass(code);
+}
+
+async function loadClass(code) {
+  const cell = document.querySelector(`#detail-${CSS.escape(code)} > td`);
+  if (!cell) return;
+  try {
+    const d = await api("/api/admin/class", { classCode: code });
+    const students = d.students || [];
+    cell.innerHTML = students.length ? `
+      <div class="table-scroll"><table>
+        <thead><tr><th>座號</th><th>暱稱</th><th>分數</th><th>星級</th><th>密碼狀態</th>
+        <th>進度更新</th><th>成績更新</th><th></th></tr></thead>
+        <tbody>${students.map(s => `
+          <tr>
+            <td>${s.seat} 號</td>
+            <td>${s.nickname ? esc(s.nickname) : '<span class="dim">（未上榜）</span>'}</td>
+            <td class="score">${s.score == null ? "—" : s.score}</td>
+            <td class="stars">${stars(s.stars)}</td>
+            <td>${!s.hasSave ? '<span class="dim">尚無雲端存檔</span>'
+                  : s.hasPin ? '<span class="pin-yes">已設定</span>'
+                  : '<span class="pin-no">待學生重新設定</span>'}</td>
+            <td class="dim">${fmtTime(s.progressUpdatedAt)}</td>
+            <td class="dim">${fmtTime(s.scoreUpdatedAt)}</td>
+            <td><button class="btn-danger" data-reset-seat="${s.seat}"
+                  ${s.hasSave && s.hasPin ? "" : "disabled"}>重設密碼</button></td>
+          </tr>`).join("")}
+        </tbody>
+      </table></div>`
+      : `<div class="empty">這個班還沒有學生紀錄</div>`;
+    cell.querySelectorAll("[data-reset-seat]").forEach(btn => {
+      btn.addEventListener("click", ev => {
+        ev.stopPropagation();
+        resetSeat(code, d.className, Number(btn.dataset.resetSeat));
+      });
+    });
+  } catch (e) {
+    cell.innerHTML = `<div class="empty">載入失敗：${esc(e.message)}</div>`;
+  }
+}
+
+async function resetSeat(code, className, seat) {
+  if (!confirm(`確定要重設「${className}」${seat} 號學生的密碼嗎？\n\n遊戲進度與成績會保留；學生下次登入時要用班級代碼＋座號登入，並重新設定新密碼。`)) return;
+  try {
+    await api("/api/admin/teacher-reset-pin", { classCode: code, seat });
+    showMsg(`✅ 已重設「${esc(className)}」${seat} 號的密碼。請學生下次登入（班級代碼 <code>${esc(code)}</code>＋座號 ${seat}）時重新設定新密碼，進度與成績都保留。`);
+    await loadClass(code);
+  } catch (e) {
+    alert("重設失敗：" + e.message);
+  }
+}
+
+function genTempPassword() {
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  return "muzha" + String(1000 + (buf[0] % 9000));
+}
+
+async function resetAccount(username, nickname) {
+  const input = prompt(
+    `重設一般玩家「${nickname}」（帳號 ${username}）的密碼。\n` +
+    `輸入新密碼（4–20 個字），或留空自動產生臨時密碼：`, "");
+  if (input === null) return;
+  const newPin = input.trim() || genTempPassword();
+  if (newPin.length < 4 || newPin.length > 20) { alert("新密碼請設定 4–20 個字。"); return; }
+  if (!confirm(`確定把帳號 ${username} 的密碼重設為「${newPin}」嗎？遊戲進度會保留。`)) return;
+  try {
+    const d = await api("/api/account/admin-reset", { username, newPin });
+    showMsg(`✅ 已重設「${esc(d.nickname)}」的密碼。請把新密碼轉交學生：帳號 <code>${esc(username)}</code>，新密碼 <code>${esc(newPin)}</code>（進度保留，登入後建議自行保管好）。`);
+  } catch (e) {
+    alert("重設失敗：" + e.message);
+  }
+}
+
+$("loginBtn").addEventListener("click", login);
+$("teacherKey").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+$("logoutBtn").addEventListener("click", () => logout(false));
+$("refreshBtn").addEventListener("click", async () => {
+  try { showMsg(""); await loadOverview(); }
+  catch (e) { alert("重新整理失敗：" + e.message); }
+});
+
+// 同一分頁重新整理時，若 sessionStorage 還有密碼就直接驗證進入
+if (teacherKey) {
+  loadOverview()
+    .then(() => {
+      $("loginCard").classList.add("hidden");
+      $("adminArea").classList.remove("hidden");
+    })
+    .catch(() => logout(true));
+}
+</script>
+</body>
+</html>
